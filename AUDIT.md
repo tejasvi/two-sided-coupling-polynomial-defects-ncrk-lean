@@ -1,16 +1,25 @@
 # Audits of the Lean record of Paper VIII
 
-This file contains the independent audits of this record, each followed by its re-verifications:
+This file contains the independent audits of this record, each followed by its re-verifications or final
+checks, where there were any:
 - Part 1, version 1: Lemma 2.1, Theorem 1.1 (2) and the residual form of Paper VI, Lemma 3.1 (1);
 - Part 2, version 2, first stage: Theorem 1.2 (1) (explicit bound) and Theorem 1.1 (1);
 - Part 3, version 2, second stage: Theorem 1.2 (2) (explicit bound) and Theorem 1.2 (3) for the exponents
-  `3/8` and `39/100`.
+  `3/8` and `39/100`;
+- Part 4, version 3, first stage: the partition-rank bounds of Theorem 1.2 (3) under the paper's
+  hypothesis;
+- Part 5, version 3, second stage: the root `α₁*` of Theorem 1.1, and the fixes made after Part 4 (its
+  "final sources" are those of the second stage, and the pack checked there was superseded);
+- Part 6, version 3, final sources: the existence claim of Theorem 1.2 (1) and the root `α_{2A}*`, and the
+  fixes made after Part 5.
 
 Each part refers to the files and logs as they were at the time of its checks. In Part 1, `logs/full/` means
-the logs shipped with version 1. In Part 2, it means the logs of the final clean build of the first stage of
-version 2, which was not released on its own. The logs shipped with this version, in `logs/full/`, are those
-of the final clean build of version 2, checked in Part 3. They are sanitized, and the internal checksum list
-of the build and the list of source hashes recorded with it are not shipped.
+the logs shipped with version 1, and in Parts 2 and 3 those of version 2 (in Part 2, the logs of the final
+clean build of its first stage, which was not released on its own). The logs shipped with this version, in
+`logs/full/`, are those of the final clean build of version 3, checked in Part 6; the clean builds checked in
+Parts 4 and 5 belong to earlier stages of version 3, which were not released on their own. The shipped logs are
+sanitized, and the internal checksum list of the build and the list of source hashes recorded with it are
+not shipped.
 
 ---
 
@@ -3111,3 +3120,1894 @@ contain no absolute path or internal name either.
 - No finding, verdict or number of the audits is altered or lost.
 - There is no BLOCKER, MAJOR or MINOR finding. The six nits need no change before publication. Findings 1–5, if
   fixed, need only the wrappers and the public audit files regenerated, not a new build.
+
+
+---
+
+# Part 4: version 3, first stage
+
+# Audit of version 3: Paper VIII, Theorem 1.2 (3), the partition-rank bounds under the paper's hypothesis
+
+Scope:
+- the new module `src/PaperVIII/PartitionInf.lean` (84 lines), with `deltaM_mlnc_le`, `pr_any_of`, `pr38_any` and
+  `pr39_any`;
+- the changed files `src/AxiomsCheck/PaperVIIIAxioms.lean` (one new import and three new `#print axioms` lines) and
+  `src/DEPS.txt` (a new entry, and a new dependency of the axiom-check entry);
+- the claim that nothing else changed between version 2 and version 3;
+- the clean build of version 3;
+- the documents `FORMALIZATION.md`, `NOVELTY.md` and the release description, in their pre-release form, against
+  those of version 2.
+
+Everything audited for version 2 (in the audit of version 2) was checked only for being unchanged.
+
+Sources and method:
+- Paper VIII, `main.tex`, read as text:
+  - the definitions of `M_F̄(r)` and `M(r) := M_F̄(r)` (lines 56–62);
+  - Theorem 1.2 (lines 96–126), with part (3) at lines 115–124 and its field hypothesis at line 119;
+  - the proof of part (3) (lines 429–435).
+- Paper III, `main.tex`, read as text:
+  - `𝓜_d`-matrices, `MRk_F`, `CR` and `PR_F` (lines 72–80);
+  - `M(r)`, the maximum over all fields and matrix formats (lines 131–133);
+  - Theorem 1.3 (lines 173–191: `δ_M` at line 179, the hypothesis at line 181, the bounds at line 183) and the
+    partition-rank part of its proof (lines 636–637).
+- The included modules used by the new module:
+  - `MLNC/Spec.lean`, `Spec2.lean`, `Spec5.lean`, `Spec9.lean` and `MLNC/Main.lean`;
+  - `Bridge/Iface.lean`, `Bridge/Main.lean` and `Bridge/Mmax.lean`;
+  - `PaperIV/Thm13PR.lean` and `PaperVII/LogArith.lean`;
+  - `PaperVIII/Partition.lean`, `Partition39.lean` and `Main.lean`.
+- The version-2 tree and documents.
+  - By `diff -r`, the version-2 tree equals the `lean/` tree of the tarball shipped with version 2.
+  - The version-2 `FORMALIZATION.md` and `NOVELTY.md` are byte-identical to the shipped ones.
+  - The template of the version-2 release description differs from the shipped one only in its placeholders.
+- I built nothing and ran no Lean or Lake. All checks are read-only: `diff`, `cmp`, `sha256sum`, `grep`, `tar`
+  (extraction into a scratch folder outside the source tree), and Python checks of my own, run outside the source
+  tree:
+  - an import checker for `DEPS.txt` that understands both `import` and `public import`;
+  - a log checker (names, exit codes, dependency order, commands);
+  - a parser for the axiom lines;
+  - line-length, wording and byte scans;
+  - an in-memory run of the log sanitization of the packaging tool.
+- I re-derived every step of the new proofs by hand. That the Lean steps compile I take from the clean build, which
+  I checked (part (c)).
+
+---
+
+## (a) Statements: PASS
+
+### The new theorems and all their hypotheses
+
+Below, `PR`, `CR`, `MRk` are `MLNC.partitionRank M`, `MLNC.commRank M`, `MLNC.maxRank M`, cast to `ℝ`. The powers
+are `Real.rpow`. The numerals in `2 / 3` and `1 / 2` elaborate in `ℝ`, and `c * d * x` parses as `(c · d) · x`.
+
+| Lean (`PartitionInf.lean`) | Conclusion | Every hypothesis |
+|---|---|---|
+| `deltaM_mlnc_le` (`:21`) | `MLNC.deltaM r ≤ 2r` | `r : ℕ` |
+| `pr_any_of` (`:25-31`) | `(d = 2 → PR ≤ 4 CR − c CR^α) ∧ (3 ≤ d → PR ≤ 2^d CR − c d CR^α)` | `c α : ℝ`; `hδ : ∀ r : ℕ, 2 ≤ r → c r^α ≤ PaperIV.deltaM r`; `F : Type`, `[Field F]`; `d : ℕ` (implicit), `n : Fin d → ℕ`; `a b : Type` with `Fintype` and `DecidableEq`; `M : MLNC.MdMatrix F n a b`; `hk : 2 ≤ CR`; `hF : Infinite F ∨ MRk = CR` |
+| `pr38_any` (`:62-68`) | as `pr_any_of`, with `c = 2/3`, `α = 3/8` | as `pr_any_of`, without `c`, `α` and `hδ` |
+| `pr39_any` (`:75-81`) | as `pr_any_of`, with `c = 1/2`, `α = 39/100` | as `pr38_any` |
+
+- No theorem takes a `Prop`-valued argument besides those listed. The type-class arguments are `Field`, `Fintype`
+  and `DecidableEq`.
+  - `DecidableEq a`, `DecidableEq b` are harmless. The definitions in the conclusions do not use them
+    (`Matrix.rank` needs only `Fintype`), and they always exist classically.
+  - So `pr38_any` and `pr39_any` have no named input, as the documents say. `pr_any_of` has one, the bound on
+    `δ_M`, as the statements table says.
+- The theorems are not vacuous. By `MLNC.thm_tight_ranks`, the matrix `kronX F 1 2` has `MRk = CR = 4` and
+  `PR = 9` over every field `F`, so `hk` and `hF` hold for it. Its bound is `16 − (2/3) 4^{3/8} ≈ 14.88`. In the
+  same way `kronX F 1 d` has `MRk = CR = 2^d` for every `d ≥ 3`.
+
+### Comparison with Theorem 1.2 (3) (`main.tex:115-124`)
+
+- **Conclusions.** The two conjuncts of `pr38_any` and `pr39_any` are the four displayed bounds (lines 120–124),
+  for `d = 2` and `d ≥ 3`. For `d ≤ 1` both conjuncts are vacuous, and the paper assumes `d ≥ 2`.
+- **`r`.** `hk` is the paper's `r := CR(M) ≥ 2`.
+- **The field hypothesis.** The paper assumes "either that `F` is infinite or that `F` is finite with
+  `MRk_F(M) = r`" (line 119); Paper III says `MRk_F(M) = CR(M) = r` (line 181). The Lean assumes
+  `Infinite F ∨ maxRank M = commRank M`.
+  - These are equivalent: `I ∨ (¬I ∧ P)` is equivalent to `I ∨ P`, and in Lean `¬ Infinite F` is `Finite F`
+    (`not_infinite_iff_finite`).
+  - Since `r` is `commRank M`, `P` is the paper's `MRk_F(M) = r`. The Lean hypothesis is neither stronger nor
+    weaker.
+- **Universe.** The theorems are for `F, a, b : Type`.
+  - The index types are arbitrary finite types, which covers the paper's `a × b` matrices (`Fin a`, `Fin b`).
+  - The field is restricted to universe 0, so fields in higher universes are not covered. This is the restriction
+    of `MLNC.thm_pr_ub` itself (`stmt_thm_pr_ub` quantifies over `F α β : Type`, `MLNC/Spec9.lean:28`), and of
+    `pr38`, `pr39` in version 2.
+  - It is disclosed in the docstrings (`PartitionInf.lean:60`, `:72`) and in Differences, item 10. The new section
+    of the release description does not repeat it ((e), finding 6).
+- **The derivation.** The paper substitutes the pairs `(2/3, 3/8)` and `(1/2, 39/100)` into Paper III,
+  Theorem 1.3 (2) (line 435). The Lean does the same, with `MLNC.thm_pr_ub` as Theorem 1.3 (2).
+- **Which `M(r)`.**
+  - The paper's `δ_M` is built from `M = M_F̄` (line 62).
+  - Paper III's Theorem 1.3 (2) uses the maximum over all fields (lines 131–133).
+  - The substitution is valid because the bound on `M_F̄` holds for every `F`. The Lean makes this step explicit
+    (part (b)): `PaperIV.Mmax` is the supremum over all algebraically closed `K : Type`, and it dominates
+    `MLNC.Mmax`.
+
+### The definitions (the MLNC encoding)
+
+- **`MdMatrix`** (`MLNC/Spec.lean:21`). `MdMatrix F n a b := a → b → ((i : Fin d) → Fin (n i)) → F`: `M a b j` is
+  the coefficient of `∏_i x_{i, j_i}` in entry `(a, b)`.
+  - These monomials form a basis of `𝓜_d` (polynomials individually linear in each `x_i`).
+  - So the encoding is a bijection with the paper's `𝓜_d`-matrices (Paper III, lines 72–74).
+- **`partitionRank`** (`:23-32`). `IsPR1 P` asks for `S ⊆ [d]`, `u : a → (∏_{i ∈ S} Fin (n i)) → F` and
+  `v : b → (∏_{i ∉ S} Fin (n i)) → F` with `P a b j = u a (j|_S) · v b (j|_{[d] ∖ S})`.
+  - This is exactly `P = u vᵀ` with `u ∈ 𝓜_S^a` and `v ∈ 𝓜_{[d] ∖ S}^b`, for any `S`, including `∅` (`𝓜_∅ = F`)
+    and `[d]`.
+  - `partitionRank M` is the `sInf` of the `R` for which `M` is a sum of `R` such terms: Paper III, line 78.
+  - The set is non-empty: `M` is the sum over the rows `α` of `e_α · (row α of M)`, `|a|` terms of this form with
+    `S = ∅`. So `sInf` is the minimum. This matters, because the theorems are upper bounds on `PR`: an empty set
+    would give `sInf = 0` and make them trivial.
+- **`maxRank`** (`:38-40`). It is the `sSup` over `x ∈ ∏_i F^{n_i}` of `rank_F M(x)`, where
+  `evalAt M x = Σ_j M a b j ∏_i x_i(j_i)`.
+  - The set is non-empty and bounded by the number of columns, so this is the maximum.
+  - This is `MRk_F` (Paper III, line 76), over `F` and not over `F̄`.
+- **`commRank`** (`:43-49`). It is the rank of `generic M` over
+  `FractionRing (MvPolynomial ((i : Fin d) × Fin (n i)) F)`, that is over `F(x)`, with entries the images of the
+  polynomials `Σ_j M a b j ∏_i x_{i, j_i}`. The map into the fraction field is injective, so this is `CR`
+  (Paper III, line 77).
+- **`MLNC.Mmax`** (`MLNC/Spec9.lean:15-17`). It is the `sSup`, over all fields `K : Type` and all `𝓜_1`-matrices
+  `L` over `K` (formats `Fin c × Fin b`) with `commRank L = r`, of the minimal compression size of the coefficient
+  matrices over `AlgebraicClosure K`.
+  - This is Paper III's `M(r)` (lines 131–133; `ncrk(L) := ncrk_F̄(L)`, line 80), restricted to `Type`.
+- **`PaperIV.Mmax`** (`PaperIV/Thm13PR.lean:40-43`). It is the `sSup`, over algebraically closed `K : Type` and
+  spaces `L ⊆ Mat_{m×n}(K)` with `crk L = r`, of `ncrk L`. This set is bounded by `2r`.
+- **The two defects.** `MLNC.deltaM` (`Spec9.lean:20-22`) and `PaperIV.deltaM` (`Thm13PR.lean:46-48`) are the same
+  formula `2r − max_{x+y ≤ r} (min(r, M x) + min(r, M y))`, applied to the respective `Mmax`. The maximum is at most
+  `2r`, so the subtraction is exact.
+- **What the statements depend on.**
+  - `pr38_any` and `pr39_any` mention neither `Mmax` nor `deltaM`. Their faithfulness rests only on `MdMatrix`,
+    `partitionRank`, `commRank` and `maxRank`, which are the paper's notions.
+  - The hypothesis of `pr_any_of` bounds `PaperIV.deltaM`, the same `δ_M` as `deltaM38`, `deltaM39` of version 2.
+    Reading it as Paper III's `δ_M` uses the unformalized remark of the included Paper IV module, as in version 2.
+
+### Findings
+
+No finding.
+
+Informational: `pr_any_of` assumes a bound on `PaperIV.deltaM`, which is at most `MLNC.deltaM`. With a hypothesis on
+`MLNC.deltaM` it would be formally slightly more general. That is not needed for `pr38_any` and `pr39_any`.
+
+---
+
+## (b) Proofs: PASS
+
+### `deltaM_mlnc_le` (`PartitionInf.lean:21`)
+
+`MLNC.deltaM r` unfolds to `2r − S` in `ℕ`, and `Nat.sub_le` gives `2r − S ≤ 2r`.
+
+### The transfer of the defect (`MLNCBridge.mmax_le`, `MLNCBridge.deltaM_le`)
+
+- **`mmax_le`** (`Bridge/Mmax.lean:142-156`): `MLNC.Mmax r ≤ PaperIV.Mmax r`. Let `s` be a member of the MLNC set,
+  the minimal compression size over `K̄ = AlgebraicClosure K` of the coefficient matrices of `L`, with
+  `commRank L = r`. Then `s` is a member of the Paper IV set.
+  - The witness is the `K̄`-span of the images of the coefficient matrices; `K̄ : Type` is algebraically closed.
+  - `ncrk_span_eq`: a spanning set and its span have the same compressions, so `ncrk` of the span is `s`.
+  - `crk_span_eq` (`K̄` is infinite): the members of the span are the evaluations of the base change; over an
+    infinite field their maximal rank is the generic rank; and `commRank` is unchanged by base change
+    (`commRank_bc`). So `crk` of the span is `r`.
+
+  The Paper IV set is bounded by `2r`, so `le_csSup` applies, and `csSup_le'` gives the claim. In `ℕ` this also
+  holds if the MLNC set is empty.
+- **`deltaM_le`** (`Bridge/Main.lean:13-18`): `PaperIV.deltaM r ≤ MLNC.deltaM r`.
+  - From `mmax_le`, `min(r, MLNC.Mmax x) ≤ min(r, PaperIV.Mmax x)` pointwise.
+  - So the MLNC maximum is at most the Paper IV maximum (`Finset.sup_mono_fun`).
+  - Then `Nat.sub_le_sub_left` gives the claim.
+- **Why this is the right direction.**
+  - `δ_M` is antitone in `M`. `MLNC.Mmax` is the smaller function, so `MLNC.deltaM` is the larger defect.
+  - `MLNC.thm_pr_ub` bounds `PR` by `4r − MLNC.deltaM r` and `2^d r − d · MLNC.deltaM r`, so a lower bound on
+    `MLNC.deltaM` is what is needed.
+  - `deltaM38` and `deltaM39` bound the smaller defect `PaperIV.deltaM` from below, and a lower bound on the smaller
+    defect is one on the larger. The opposite inequality would be of no use here.
+  - The lower bound is available for `PaperIV.deltaM` because `coupled38` and `coupled39` bound every space over
+    every infinite field, hence the larger supremum over all algebraically closed `K : Type`.
+
+### `pr_any_of`, case `d = 2` (`PartitionInf.lean:32-43`)
+
+Write `r = CR(M)`, `δ = MLNC.deltaM r` and `δ' = PaperIV.deltaM r`.
+1. `MLNC.thm_pr_ub` gives `PR ≤ 4r − δ` in `ℕ`.
+2. `δ ≤ 2r ≤ 4r` (`deltaM_mlnc_le`, then `omega`), so `Nat.cast_sub` gives `((4r − δ : ℕ) : ℝ) = 4r − δ`. The
+   natural subtraction does not truncate, and the real bound is exactly the natural one.
+3. `c r^α ≤ δ' ≤ δ`: `hδ` at `r`, allowed by `hk : 2 ≤ r`, then the cast of `deltaM_le`.
+4. Hence `PR ≤ 4r − δ ≤ 4r − c r^α`, by `linarith`.
+
+### Case `d ≥ 3` (`:44-57`)
+
+1. `2d < 2^d` for `d ≥ 3` (`PaperVII.two_mul_lt_two_pow`, `PaperVII/LogArith.lean:133`), so `2d ≤ 2^d`.
+2. `dδ ≤ d · 2r = 2d · r ≤ 2^d r`. So `Nat.cast_sub` gives `((2^d r − dδ : ℕ) : ℝ) = 2^d r − dδ`, again without
+   truncation. The cast normalization turns `((2^d r : ℕ) : ℝ)` into `2^d · r` and `((dδ : ℕ) : ℝ)` into `d · δ`.
+3. Since `d ≥ 0`, `d · (c r^α) ≤ d · δ` (`mul_le_mul_of_nonneg_left`).
+4. `c · d · r^α = d · (c r^α)` (`ring`), and `PR ≤ 2^d r − dδ ≤ 2^d r − c d r^α`.
+
+No sign condition on `c` or `α` is needed: `c r^α` enters only through the inequality `c r^α ≤ δ` (step 3 of the
+case `d = 2`), which in the case `d ≥ 3` is multiplied by `d ≥ 0`.
+
+### `pr38_any`, `pr39_any` (`:69`, `:82`)
+
+Both apply `pr_any_of` with `hδ := fun _ hr => deltaM38 hr`, resp. `deltaM39 hr`.
+- `deltaM38 : 2 ≤ r → (2/3) r^{3/8} ≤ PaperIV.deltaM r` (`Partition.lean:110`), so `c = 2/3` and `α = 3/8`.
+- `deltaM39 : 2 ≤ r → (1/2) r^{39/100} ≤ PaperIV.deltaM r` (`Partition39.lean:64`), so `c = 1/2` and
+  `α = 39/100`.
+- The conclusion of `pr_any_of` is then literally that of `pr38_any`, resp. `pr39_any`.
+- Both lower bounds hold for `r ≥ 2`, the range that `hδ` requires and that the paper uses.
+- `deltaM38` and `deltaM39` are those of version 2 (audited there), and they are unchanged.
+
+### Paper and Lean
+
+The Lean proof is the paper's (line 435), with two additional steps:
+- the comparison of the two `δ_M` (`deltaM_le`), which the paper leaves implicit (its `δ_M` uses `M_F̄`, Paper III's
+  uses the maximum over all fields);
+- the side conditions of the natural-number subtractions. The paper works in `ℝ` and does not need them.
+
+### Findings
+
+No finding.
+
+---
+
+## (c) Build: PASS
+
+- **Changes.** `diff -rq` of the version-2 and version-3 trees reports exactly three differences:
+  - the new file `PaperVIII/PartitionInf.lean`;
+  - `AxiomsCheck/PaperVIIIAxioms.lean`: the import at line 7 and the `#print axioms` lines 69–71 for `pr_any_of`,
+    `pr38_any` and `pr39_any`;
+  - `DEPS.txt`: `PaperVIII/PartitionInf.lean` is added to the axiom-check entry (line 49), and there is the new
+    entry `PaperVIII/PartitionInf.lean PaperVIII/Partition39.lean` (line 168).
+
+  There are no symbolic links. The 38 `PaperIII` modules, the 104 included modules and the other 23 `PaperVIII`
+  modules are byte-identical to version 2.
+- **`RESULTS.txt`.**
+  - It has 170 lines: `START`, 168 lines with `rc=0` and `ALLDONE`. The build ran from 07:03:18 to 07:16:20 UTC.
+  - The 168 names are exactly the 168 source modules, each once.
+  - No module started before every module it imports (by `DEPS.txt`) had finished. `PartitionInf` was compiled
+    after `Partition39`, and the axiom check after `PartitionInf`.
+- **Per-module files.**
+  - There are 168 `.out` and 168 `.time` files. All `.time` files report `Exit status: 0`, and each compiles the
+    source file of its name.
+  - All runs use the same Lean `v4.35.0` binary with `-DElab.async=false -DautoImplicit=false
+    -DrelaxedAutoImplicit=false --threads=1`.
+  - Only `AxiomsCheck_PaperIIIAxioms.out` and `AxiomsCheck_PaperVIIIAxioms.out` are non-empty. No output contains
+    `warning`, `error` or `sorry`.
+- **Axiom lines.**
+  - `PaperVIII`: 63 lines, each `[propext, Classical.choice, Quot.sound]`, matching the 63 `#print axioms` lines
+    one-to-one and in order. The last three are `pr_any_of`, `pr38_any` and `pr39_any`.
+  - `deltaM_mlnc_le` is not printed. It is used by `pr_any_of`, so its axioms are part of that line.
+  - `PaperIII`: 161 lines, matching its axiom check in order. 156 have the three axioms above, and 5 have
+    `[propext, Quot.sound]` (`H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le`, `defect_ge_of_threshold`),
+    as in version 2.
+- **Sources.**
+  - `SOURCES.sha256` has 169 entries: the 168 `.lean` files and `DEPS.txt`. Every hash matches the version-3 tree,
+    and the entry set equals its file set. No source file is newer than the list.
+  - The 169 source hashes in the internal checksum list of the build agree with it. `DEPS.txt` in the log folder
+    equals `src/DEPS.txt`.
+  - So the clean build ran on exactly the audited sources.
+- **`DEPS.txt`.** For all 168 modules, the entry equals the local imports, read from both `import` and
+  `public import` lines. The only external root is `Mathlib`. The new module has one import,
+  `PaperVIII.Partition39`, which is what line 168 lists.
+- **Release copy.** I applied the four substitutions of the packaging tool in memory to the 338 files it would
+  ship (all except `SOURCES.sha256` and the internal checksum list).
+  - 169 files change: the 168 `.time` files and `RESULTS.txt`.
+  - None keeps an absolute path, or a user, folder, build-run or machine name.
+
+### Findings
+
+No finding.
+
+---
+
+## (d) Hygiene: PASS with nits
+
+- **Forbidden constructs.**
+  - In the new module, `grep` finds none of `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `opaque`,
+    `implemented_by`, `extern`, `macro`, `elab`, `syntax`, `unsafe`, `instance`, `attribute`, `variable` or `open`.
+    There is no `open`: names outside the namespace `PaperVIII` are written in full.
+  - In `PaperIII/`, `PaperVIII/` and `AxiomsCheck/`, `grep -w` finds none of `sorry`, `axiom`, `native_decide`,
+    `set_option`, `admit`, `opaque`, `implemented_by`, `extern`, `macro`, `elab`, `syntax`, `run_cmd`, `#eval` or
+    `unsafe`, apart from the `#print axioms` lines.
+  - In the included modules the only hit is still `set_option linter.unusedSectionVars false`
+    (`MLNC/TightSup.lean:14`).
+- **Layout.**
+  - The new module has lines of at most 114 characters (15 lines over 100, none over 120), no tabs and no trailing
+    whitespace, and it ends with a newline.
+  - Like `Partition.lean` and `Partition39.lean`, it uses plain `import`, without a `module` header.
+- **Docstrings.** The module docstring (`:3-16`) is accurate:
+  - `MLNC.thm_pr_ub` covers `CR(M) ≥ 2` with `F` infinite or `MRk_F(M) = CR(M)`;
+  - `MLNC.deltaM` is at least `PaperIV.deltaM`, by `deltaM_le` with `mmax_le`;
+  - the three bullets describe the three theorems.
+
+  The docstrings of `deltaM_mlnc_le`, `pr38_any` and `pr39_any` state their conclusions and hypotheses correctly,
+  including `F, a, b : Type` and "no named input". For `pr_any_of`, see finding 1.
+
+### Findings
+
+1. **NIT, `PartitionInf.lean:3-16` and `:23-24`.**
+   - The module docstring does not list `deltaM_mlnc_le`.
+   - It writes `δ_M` both for the defect of the MLNC modules (`:20`) and for `PaperIV.deltaM` (`:10`, `:12`, `:24`).
+   - The docstring of `pr_any_of` does not mention `CR(M) ≥ 2` (`hk`), and does not say which `δ_M` its hypothesis
+     bounds.
+   - Fix (optional; the module and the axiom check would have to be compiled again):
+     - in `:23-24`, write "…from `PaperIV.deltaM r ≥ c r^α` for `r ≥ 2`, for an `𝓜_d`-matrix with `CR(M) ≥ 2`
+       over a field `F` that is infinite or has `MRk_F(M) = CR(M)`";
+     - in the module docstring, add "`deltaM_mlnc_le` — `MLNC.deltaM r ≤ 2r`, for the natural-number
+       subtractions".
+2. **NIT, `PaperVIII/Main.lean:42-53` (unchanged since version 2).** The library summary is now incomplete.
+   - It says that Theorem 1.2 (2)–(3) are in `Coupled39.lean`, `Partition.lean` and `Partition39.lean`.
+   - It lists the partition-rank bounds only "over a finite field with `MRk_F(M) = r` (`pr38`, `pr39`)".
+   - Nothing it says is false, but it does not mention `PartitionInf.lean`, `pr38_any` or `pr39_any`.
+   - Fix, either:
+     - add "and, under the paper's hypothesis (`F` infinite or `MRk_F(M) = r`), in the encoding of the MLNC
+       modules (`pr38_any`, `pr39_any`, `PartitionInf.lean`)". This needs a new clean build, since the axiom check
+       imports `Main.lean`; or
+     - leave `Main.lean` as it is, and say in `FORMALIZATION.md` that its summary describes versions 1 and 2.
+
+---
+
+## (e) Documents: PASS with nits
+
+### What I checked
+
+- **Counts.**
+  - Modules: 38 `PaperIII`, 24 `PaperVIII` and 104 included (18/10/37/21/14/4), plus 2 axiom checks, 168 in all.
+    So `FORMALIZATION.md:28` and `:316-317` are right, as are the release description, line 17 and the release description, line 129.
+  - Axiom check: 63 declarations = 16 + 47.
+    - The first 16 printed are those of version 1, all named in `Main.lean`.
+    - The other 47 (the 44 of version 2 and the 3 new ones) are all in the Lean column of the statements table.
+    - So `FORMALIZATION.md:30-31` and the release description, line 24 are right. The `PaperIII` check has 161.
+- **Placeholders.** `NLINES8`, `NLINESALL`, `DOI_P7LEAN`, `DOI_P8V1` and `DOI_P8V2` each occur once, all in
+  the release description (lines 17, 27, 21, 34 and 34), and nowhere in the other two documents.
+  - For packing: the 24 `PaperVIII` modules have 4,810 lines (version 2: 4,726, plus 84).
+  - All 168 files have 36,575 lines (version 2: 36,487, plus 84 for the new module and 4 for the axiom check).
+  - The DOI of version 1 of this record is `10.5281/zenodo.25510861`, as in the version-2 release description.
+- **The new table row** (`FORMALIZATION.md:74`) names the right theorems, file, conclusions, field hypothesis
+  and inputs. For nits, see finding 4.
+- **The new bullet of note 19** (`FORMALIZATION.md:227-231`) is right in every claim:
+  - `MLNC.thm_pr_ub` covers the paper's hypothesis;
+  - the four names of the MLNC encoding are correct;
+  - `MLNC.deltaM ≥ PaperIV.deltaM`, by `MLNCBridge.deltaM_le` with `MLNCBridge.mmax_le`.
+
+  For nits, see finding 3.
+- **Differences, item 10** (`FORMALIZATION.md:288-295`) is right:
+  - the two encodings, with the theorems in each;
+  - `F, a, b : Type`, which holds for both;
+  - the unchanged sentence on the first claim.
+- **"Not formalized"** (`FORMALIZATION.md:302-312`).
+  - The line "In Theorem 1.2 (3), the partition-rank bounds over an infinite field" is removed. That is correct,
+    since `pr38_any` and `pr39_any` cover every infinite field.
+  - The remaining items are still accurate. For Theorem 1.2 (3), only the first claim for `39/100 < α < α₂*` is
+    missing, since the paper states partition-rank bounds only for the two explicit pairs.
+- **The Build section** (`FORMALIZATION.md:314-318`) gives 168 modules, correctly.
+- **The section "What is new in version 3"** (the release description, lines 32–42) is right:
+  - the bounds, the names, the module and the encoding;
+  - `MLNC.thm_pr_ub`;
+  - the comparison with version 2;
+  - the list of changed files, by `diff -rq`.
+
+  For nits, see findings 5–7.
+- **The section "What version 2 added"** (the release description, lines 44–72) is the version-2 section "What is new in version 2"
+  with only the heading and the first sentence changed. Its DOI sentence moved to line 34.
+  - It is accurate as a record of version 2.
+  - Its closing sentence on the files of version 1 still holds in version 3, since `Main.lean` is unchanged.
+- **The summaries.** "What is formalized" (the release description, lines 86–89) and "Not formalized" (the release description, lines 114–124)
+  are updated consistently with `FORMALIZATION.md`.
+- **`NOVELTY.md:12-13`** is right. The rest is unchanged. I did not repeat the web searches that its date line
+  says were repeated for this version.
+- **Public wording.**
+  - The three documents, the new module and the changed axiom check contain none of the following:
+    - an absolute path;
+    - an internal name of a work folder, agent, session or build run;
+    - a generic reference to AI developers;
+    - either of the two words excluded for results stated without hypotheses;
+    - build-machine jargon.
+  - "No named input" is used throughout.
+  - The remaining matches are generic:
+    - "from-scratch" (`FORMALIZATION.md:316`);
+    - "AI agents" in the acknowledgement (the release description, line 166), unchanged, and accepted in the audit of version 2;
+    - the name of a cast tactic inside the Lean proof.
+  - None of the strings that the packaging tool rejects occurs.
+  - No document has a byte-order mark, a carriage return, a tab or a control character.
+
+### Findings
+
+1. **MINOR, the release description, lines 136–137.** The Layout says that `AUDIT.md` and `AUDIT_RESOLUTION.md` contain "the
+   independent audits (of versions 1 and 2) and the responses to them". Once this audit is shipped in `AUDIT.md`,
+   as intended, that is wrong. Fix: "(of versions 1, 2 and 3)", or "(of each version)".
+2. **NIT, `FORMALIZATION.md:24-25`.**
+   - The list of what the included modules provide still ends with "Paper III, Theorem 1.3 (1)–(2) for finite
+     fields as proved there (`MLNCBridge.PaperIII_Thm13_holds`, used for the partition-rank bounds)".
+   - The partition-rank bounds of version 3 use `MLNC.thm_pr_ub`, over every field under the paper's hypothesis,
+     with `MLNCBridge.deltaM_le` and `MLNCBridge.mmax_le`.
+   - Fix: "…and Paper III, Theorem 1.3 (2) as proved there: in the MLNC encoding under the paper's hypothesis
+     (`MLNC.thm_pr_ub`, used for `pr38_any`, `pr39_any`), and for finite fields in the Paper IV encoding
+     (`MLNCBridge.PaperIII_Thm13_holds`, used for `pr38`, `pr39`)".
+3. **NIT, `FORMALIZATION.md:218-234` (note 19).**
+   - The heading (`:218`) names only `Partition.lean` and `Partition39.lean`. Add `PartitionInf.lean`.
+   - Line 221 says "`pr38` and `pr39` do not depend on it" (the identification of `PaperIV.Mmax` with Paper III's
+     `M(r)`). Neither do `pr38_any` and `pr39_any`, which are stated with `PR`, `CR` and `MRk`. Reading the
+     hypothesis of `pr_any_of`, a bound on `PaperIV.deltaM`, as a bound on Paper III's `δ_M` does. Fix: "`pr38`,
+     `pr39`, `pr38_any` and `pr39_any` do not depend on it; the hypothesis of `pr_any_of` is a bound on
+     `PaperIV.deltaM`".
+   - The new bullet says "combine it" (`:227`), referring back over the previous bullet. The old bullet, which now
+     follows it, says "`pr38` and `pr39` combine this" (`:232`), where "this" now reads as the new bullet. Fix:
+     "combine these bounds on `δ_M` with" in both bullets, or move the new bullet after the old one.
+4. **NIT, `FORMALIZATION.md:74`.**
+   - "from `δ_M(r) ≥ c r^α`" omits the range `r ≥ 2` of the hypothesis of `pr_any_of` (`PartitionInf.lean:25`).
+     The neighbouring row (`:73`) gives such ranges.
+   - Fix: "from `δ_M(r) ≥ c r^α` (`r ≥ 2`)".
+   - Optionally, add "in the encoding of the Paper IV modules" to row `:72`, to set it apart from row `:74`.
+5. **NIT, the release description, line 34.** The line has 111 characters now, and 141 once the two 23-character DOIs replace
+   `DOI_P8V1` and `DOI_P8V2`. Every other line outside a table stays within 120 after filling. Fix: break the line
+   after "version 2 is Zenodo `DOI_P8V2`.".
+6. **NIT, the release description, lines 35–40.**
+   - The new section does not say that `pr38_any` and `pr39_any` are for `F, a, b : Type`.
+   - The version-2 bullet (the release description, lines 58–59) and Differences, item 10, both do. The audit of version 2, (e),
+     finding 6, asked for this wording.
+   - The section also does not mention the general form `pr_any_of`.
+   - Fix: "(`pr38_any`, `pr39_any`, for `F, a, b : Type`, with the general form `pr_any_of`, in the new module
+     `PartitionInf`)".
+7. **NIT, the release description, lines 41–42.**
+   - "(new entries)" is incomplete. `DEPS.txt` also gains a dependency in its existing axiom-check entry (line 49),
+     and the axiom check gains an import.
+   - The version-2 wording was "(new entries, and new dependencies of the axiom-check entry)".
+   - Fix: "(new entries, and a new dependency of the axiom-check entry)".
+
+---
+
+## Overall verdict: PASS with nits
+
+| Part | Verdict |
+|---|---|
+| (a) Statements | PASS |
+| (b) Proofs | PASS |
+| (c) Build | PASS |
+| (d) Hygiene | PASS with nits |
+| (e) Documents | PASS with nits |
+
+- **Statements.** `pr38_any` and `pr39_any` state the four partition-rank bounds of Theorem 1.2 (3) under the
+  paper's hypothesis.
+  - `Infinite F ∨ MRk_F(M) = CR(M)` is equivalent to the paper's "infinite, or finite with `MRk_F(M) = r`".
+  - They require `r = CR(M) ≥ 2` and `F, a, b : Type`.
+  - They have no named input.
+  - The MLNC definitions of `𝓜_d`-matrices, `PR_F`, `CR` and `MRk_F` are the paper's.
+  - `pr_any_of` gives the same bounds with defect `c r^α` from `PaperIV.deltaM r ≥ c r^α` (`r ≥ 2`).
+- **Proofs.** I re-derived the steps by hand:
+  - the direction of `MLNCBridge.deltaM_le`: `MLNC.Mmax ≤ PaperIV.Mmax`, hence `PaperIV.deltaM ≤ MLNC.deltaM`, so
+    the lower bounds on `PaperIV.deltaM` pass to the defect in `MLNC.thm_pr_ub`;
+  - the two natural-number subtractions, which do not truncate (`δ ≤ 2r ≤ 4r`, `dδ ≤ 2dr ≤ 2^d r`);
+  - the use of `deltaM38` and `deltaM39` at `r = CR(M) ≥ 2`.
+- **Build.** The clean build of version 3 compiled all 168 modules with `rc=0` and no messages.
+  - All 63 + 161 axiom lines are within `propext`, `Classical.choice` and `Quot.sound`.
+  - `SOURCES.sha256` matches the version-3 tree exactly.
+  - `DEPS.txt` matches the imports.
+  - Apart from the new module, the axiom check and `DEPS.txt`, the tree is identical to version 2.
+
+No BLOCKER and no MAJOR finding.
+
+Fix needed before release (MINOR, documents only, no new build):
+- the release description, lines 136–137: the audits shipped are those of versions 1–3 ((e) 1).
+
+Optional (NIT):
+- documents, no new build:
+  - `FORMALIZATION.md:24-25`: the included modules also provide `MLNC.thm_pr_ub` ((e) 2);
+  - `FORMALIZATION.md:218-234`: note 19, heading, dependence sentence and back-references ((e) 3);
+  - `FORMALIZATION.md:74`: the range `r ≥ 2` ((e) 4);
+  - the release description, line 34: line length after filling ((e) 5);
+  - the release description, lines 35–40: `F, a, b : Type` and `pr_any_of` ((e) 6);
+  - the release description, lines 41–42: the change to the axiom-check entry ((e) 7);
+- Lean docstrings, which would need a new clean build:
+  - `PartitionInf.lean:3-16`, `:23-24` ((d) 1);
+  - `Main.lean:42-53` ((d) 2), or a sentence in `FORMALIZATION.md` instead.
+
+Observation: the logs must be shipped sanitized, as the packaging tool does (checked in memory, (c)), and without
+`SOURCES.sha256` and the internal checksum list of the build.
+
+
+---
+
+# Part 5: version 3, second stage
+
+# Audit of version 3, final sources: Paper VIII, the root `α₁*` of Theorem 1.1, and the first-stage fixes
+
+Scope:
+- the new module `PaperVIII/Roots1.lean` (179 lines): `f1_eq`, `rpow_lt_rpow_base_exp`, `f1_lt_of_lt`, `one_lt_f1`,
+  `f1_root_unique`, `two_rpow_third_bounds`, `g2_third_lt`, `f1_third`, `one_lt_f1_38`, `f1_continuousOn`,
+  `f1_root`, `f1_root_bounds` and `f1_lt_one_of_lt`, together with what it uses from `PaperVIII/Exponents.lean`
+  (unchanged since version 2): the definition `f1` and `lt_38_of_f1_le_one`;
+- the nine responses to the audit of the first stage of version 3 (1 MINOR, 8 NITs), checked against the files;
+- the source changes from the first stage of version 3 to the final sources of version 3;
+- the clean build of the final sources of version 3 (shipped as `logs/full/`);
+- the passages of `FORMALIZATION.md`, `NOVELTY.md` and the release description that changed after the first stage,
+  the counts they give, and the public wording of all three documents and of `AUDIT_RESOLUTION.md`.
+
+Everything audited in the first stage of version 3 and in earlier audits was checked only for being unchanged.
+
+Sources and method:
+- Paper VIII, `main.tex`, read as text:
+  - Theorem 1.1 (lines 72–92): `x := 2^{−α}`, "`α₁* ≈ 0.354366 > 1/3` the unique positive root of `f₁(α) = 1`"
+    (line 73), the definition of `f₁` (line 75), part (1) for every `0 < α < α₁*` (line 79);
+  - the proof of the claims on `α₁*` (lines 195–200), and the use of `f₁(α) < 1` at line 213;
+  - the abstract (line 47).
+- The sources and documents of the first stage of version 3, and the version-2 tree. By `diff -r`, the version-2
+  tree equals the `lean/` tree of the tarball shipped with version 2 (extracted into a scratch folder).
+- The documents in their pre-release form. `FORMALIZATION.md` and `NOVELTY.md` are copied verbatim by the
+  packaging tool; in the release description the placeholders are filled in within their lines. So all line
+  numbers below are those of the shipped files.
+- I built nothing and ran no Lean or Lake. All checks are read-only: `diff`, `cmp`, `sha256sum`, `grep`, and
+  Python checks of my own, run outside the source tree:
+  - exact rational arithmetic (`fractions`) for every numerical bound of the new module, and a floating-point
+    bisection for the value of `α₁*`;
+  - a log checker (names, exit codes, dependency order, commands, outputs, axiom lines, source hashes);
+  - an import checker for `DEPS.txt` (`import` and `public import`);
+  - a comment stripper, to compare code with comments removed;
+  - line-length (after filling the placeholders), wording and byte scans;
+  - an in-memory run of the log sanitization of the packaging tool.
+- I re-derived every step of the new proofs by hand. That the Lean steps compile I take from the clean build,
+  which I checked (part (d)).
+
+---
+
+## (a) Statements: PASS
+
+### The definition (`Exponents.lean:23-26`)
+
+`f1 α = ((1 − 2^{−α}) / 2^{−α})^{1/α} + ((2 − 2^{−α} − (2^{−α})²) / (2^{−α})²)^{1/α}`, where `2^{−α}` and the
+outer powers are `Real.rpow` and `(·)²` is the natural square. With `x = 2^{−α}` this is literally the paper's
+`f₁(α) = ((1 − x)/x)^{1/α} + ((2 − x − x²)/x²)^{1/α}` (`main.tex:73-75`). The name `f1` is defined only once in
+the tree. No module of the package declares notation or macros, and its only instance declaration
+(`PaperIII/Generic.lean:147`, for the `Fintype` and `DecidableEq` fields of a structure) cannot change the meaning
+of `^` or `/` on `ℝ`.
+
+### The new theorems and all their hypotheses
+
+All numerals are in `ℝ`. `y_γ` stands for `(2 : ℝ) ^ γ` and `g₂(y) = 2y² − y − 1` (written out in the Lean).
+
+| Lean (`Roots1.lean`) | Conclusion | Every hypothesis |
+|---|---|---|
+| `f1_eq` (`:22-23`) | `f1 α = (y_α − 1)^{1/α} + (2y_α² − y_α − 1)^{1/α}` | `α : ℝ` (any) |
+| `rpow_lt_rpow_base_exp` (`:33-34`) | `b₁^p < b₂^q` | `0 < b₁ < b₂ ≤ 1`, `0 < q ≤ p` |
+| `f1_lt_of_lt` (`:41-42`) | `f1 α < f1 β` | `0 < α < β`, `g₂(y_β) ≤ 1` |
+| `one_lt_f1` (`:60`) | `1 < f1 α` | `0 < α`, `1 < g₂(y_α)` |
+| `f1_root_unique` (`:69`) | `α = β` | `0 < α`, `0 < β`, `f1 α = 1`, `f1 β = 1` |
+| `two_rpow_third_bounds` (`:84`) | `12599/10000 < 2^{1/3} ∧ 2^{1/3} < 126/100` | none |
+| `g2_third_lt` (`:100`) | `g₂(2^{1/3}) < 9153/10000` | none |
+| `f1_third` (`:106`) | `f1 (1/3) < 1` | none |
+| `one_lt_f1_38` (`:123`) | `1 < f1 (3/8)` | none |
+| `f1_continuousOn` (`:129`) | `ContinuousOn f1 (Set.Icc (1/3) (3/8))` | none |
+| `f1_root` (`:150`) | `∃! α₁ : ℝ, 0 < α₁ ∧ f1 α₁ = 1` | none |
+| `f1_root_bounds` (`:157`) | `1/3 < α₁ ∧ α₁ < 3/8` | `0 < α₁`, `f1 α₁ = 1` |
+| `f1_lt_one_of_lt` (`:172`) | `f1 α < 1` | `0 < α < α₁`, `f1 α₁ = 1` |
+
+- No theorem takes a type-class or `Prop` argument besides those listed. `f1_root` has no hypothesis at all, so
+  it is a genuine existence and uniqueness statement, not a conditional one.
+- `f1_root_bounds` and `f1_lt_one_of_lt` are stated for an arbitrary root rather than for a named constant. By
+  `f1_root` there is exactly one positive root, so they are statements about `α₁*`. In `f1_lt_one_of_lt` the
+  root need not be assumed positive: `0 < α < α₁` forces it.
+- The three theorems printed by the axiom check (`f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt`) say exactly what
+  the documents claim: the positive root of `f₁(α) = 1` exists and is unique, it satisfies `1/3 < α₁* < 3/8`, and
+  `f₁(α) < 1` for every `0 < α < α₁*`.
+
+### Comparison with the paper (`main.tex:73`, `:195-200`)
+
+| Claim of the paper | Lean |
+|---|---|
+| `f₁(α) = 1` has a unique positive root `α₁*` (line 73; proof, line 200) | `f1_root` |
+| `α₁* > 1/3` (line 73) | `f1_root_bounds` (first conjunct) |
+| `α₁* ≈ 0.354366` (lines 73, 200) | not formalized; the Lean has `1/3 < α₁* < 3/8`, as the documents say |
+| `f₁(α) < 1` for every `0 < α < α₁*` (line 200) | `f1_lt_one_of_lt` |
+| `f₁` strictly increasing on `(0, α₀]`, `α₀ = log₂((1 + √17)/4)` (lines 196–200) | `f1_lt_of_lt`, in an equivalent form (below) |
+| `f₁(α) > 1` for `α > α₀` (line 200) | `one_lt_f1`, in an equivalent form (below) |
+| `lim_{α→0⁺} f₁(α) = 0` and `α₁* < α₀ ≈ 0.3570` (proof only) | not formalized and not needed; the Lean's `3/8` is weaker than `α₀` |
+
+- **The hypothesis of `f1_lt_of_lt`.** For `y > 1`, `2y² − y − 1 ≤ 1` is `2y² − y − 2 ≤ 0`, that is
+  `y ≤ y₀ = (1 + √17)/4`, that is `β ≤ α₀`. So `f1_lt_of_lt` is exactly the paper's monotonicity on `(0, α₀]`,
+  and the hypothesis of `one_lt_f1` is exactly the paper's `α > α₀`; the Lean avoids naming `y₀` and `α₀`.
+- **The value.** Independently of the Lean, a bisection of `f₁(α) = 1` on `[1/3, 3/8]` gives
+  `α₁* = 0.3543661…`, which agrees with the paper's `0.354366` and lies in the Lean interval `(1/3, 3/8)`. Also
+  `α₀ = 0.3570186…`, as in the paper.
+- **Theorem 1.1 (1).** `thm11_1` (version 2) holds for every positive root `α₁` and every `0 < α < α₁`. With
+  `f1_root` this gives the bound for every `0 < α < α₁*`, as the documents say. The combination is a direct
+  instantiation; it is not stated as one Lean theorem, and the documents do not claim that it is.
+
+### Findings
+
+No finding.
+
+Observation on the paper (not on the record): the abstract (`main.tex:47`) gives `α₁* ≈ 0.3543` and
+`α₂* ≈ 0.3948`, while Theorems 1.1 and 1.2 give `0.354366` and `0.394886`, which round to `0.3544` and `0.3949`.
+The abstract truncates. The record quotes only the values of the theorems.
+
+---
+
+## (b) Proofs: PASS
+
+Write `y = 2^α`, `g₁(y) = y − 1` and `g₂(y) = 2y² − y − 1 = (2y + 1)(y − 1)`.
+
+### `f1_eq` (`Roots1.lean:22-30`)
+
+`2^{−α} = y⁻¹` (`Real.rpow_neg`, base `2 ≥ 0`), and `y > 0` for every real `α`. Then
+`(1 − y⁻¹)/y⁻¹ = y − 1` and `(2 − y⁻¹ − y⁻²)/y⁻² = 2y² − y − 1` (`field_simp`). So the identity holds for every
+`α`, not only for `α > 0`.
+
+### `rpow_lt_rpow_base_exp` (`:33-37`)
+
+`b₁ < b₂ ≤ 1` gives `b₁ < 1`, so `b₁^p ≤ b₁^q` for `q ≤ p` (`Real.rpow_le_rpow_of_exponent_ge`, which needs
+`0 < b₁ ≤ 1`). Then `b₁^q < b₂^q` for `0 ≤ b₁ < b₂` and `q > 0` (`Real.rpow_lt_rpow`).
+
+### `f1_lt_of_lt` (`:41-57`)
+
+From `0 < α < β`: `1 < y_α < y_β` and `0 < 1/β ≤ 1/α`. The lemma above is applied twice, with `p = 1/α` and
+`q = 1/β`, so the exponent decreases from `1/α` to `1/β` while the base increases.
+- **First base.** `0 < y_α − 1 < y_β − 1`. For `y_β − 1 ≤ 1`, the hypothesis gives `2y_β² − y_β − 2 ≤ 0`, and the
+  supplied product `y_β (y_β − 1) > 0` gives `−2y_β² + 2y_β < 0`. Their sum is `y_β − 2 < 0`. So the single
+  hypothesis on `g₂(y_β)` also bounds the first base (in fact `g₁ ≤ g₂/3 ≤ 1/3` for `y ≥ 1`).
+- **Second base.** `g₂(y_α) = (2y_α + 1)(y_α − 1) > 0`;
+  `g₂(y_β) − g₂(y_α) = (y_β − y_α)(2(y_β + y_α) − 1) > 0` (both products are the hints given to `nlinarith`, and
+  expand to exactly the required quantities); and `g₂(y_β) ≤ 1` is the hypothesis.
+- Adding the two strict inequalities gives `f₁(α) < f₁(β)`.
+
+So both bases increase and stay in `(0, 1]`, and the hypothesis `2y_β² − y_β − 1 ≤ 1` suffices for both.
+
+### `one_lt_f1`, `f1_root_unique` (`:60-81`)
+
+- `one_lt_f1`: `(y − 1)^{1/α} > 0` since `y > 1`, and `g₂(y)^{1/α} > 1` since `g₂(y) > 1` and `1/α > 0`
+  (`Real.one_lt_rpow`).
+- `f1_root_unique`: for `α < β`, either `g₂(y_β) ≤ 1` and `f₁(α) < f₁(β)`, or `g₂(y_β) > 1` and `f₁(β) > 1`; both
+  contradict `f₁(α) = f₁(β) = 1`. The case `β < α` is symmetric.
+
+### The numerical bounds (`:84-126`), checked with exact fractions
+
+- **`two_rpow_third_bounds`.** `(2^{1/3})³ = 2` (`Real.rpow_natCast`, `Real.rpow_mul`). Cubing is monotone on
+  `[0, ∞)`, and `1.2599³ = 1999899757799/10¹² = 1.999899757799 < 2 < 2.000376 = 250047/125000 = 1.26³`.
+- **`g2_third_lt`.** `(1.26 − y)(2y + 1.52) = −2y² + y + 1197/625 > 0` for `y < 1.26`, so
+  `g₂(y) < 1197/625 − 1 = 572/625 = 0.9152 < 0.9153`. (The true value is `g₂(2^{1/3}) = 0.914881…`.)
+- **`f1_third`.** The exponent `1/(1/3)` is rewritten to the natural number `3`. Then `0 < y − 1 < 0.26`,
+  `0 < g₂(y) < 0.9153` (positivity from `(2y + 1)(y − 1) > 0`), and
+  `0.26³ + 0.9153³ = 2197/125000 + 766814624577/10¹² = 784390624577/10¹² = 0.784390… < 1`.
+  (The true value is `f₁(1/3) = 0.78332…`.)
+- **`one_lt_f1_38`** is `lt_38_of_f1_le_one` at `α = 3/8` (`Exponents.lean:29-46`). There, `le_rpow38`
+  (`Thr38.lean:91`) gives `2^{3/8} ≥ 1.29` from `1.29⁸ = 76686282021340161/10¹⁶ = 7.6686… ≤ 8 = 2³`; for
+  `y ≥ 1.29`, `g₂(y) ≥ g₂(1.29) = 5191/5000 = 1.0382 ≥ 1`; so `f₁(α) ≥ (y − 1)^{1/α} + 1 > 1` for every
+  `α ≥ 3/8`. (The true value is `f₁(3/8) = 1.2272…`.)
+
+### `f1_continuousOn` (`:129-147`)
+
+`f1` agrees on `[1/3, 3/8]` with the form of `f1_eq` (`ContinuousOn.congr`). `α ↦ 2^α` is continuous (base
+`2 ≠ 0`); `α ↦ 1/α` is continuous on the interval, where `α ≥ 1/3 > 0`; and `(u, v) ↦ u^v` is continuous wherever
+`v > 0`, which `ContinuousOn.rpow` accepts through its second alternative. Sums, products and the square follow.
+No positivity of the bases is needed.
+
+### `f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt` (`:150-177`)
+
+- **Existence.** `intermediate_value_Icc` on `[1/3, 3/8]` with `f₁(1/3) < 1 < f₁(3/8)` gives `c ∈ [1/3, 3/8]` with
+  `f₁(c) = 1`; `c ≥ 1/3 > 0`. **Uniqueness** is `f1_root_unique`. The result has the shape of `∃!`.
+- **`f1_root_bounds`.** Upper bound: `lt_38_of_f1_le_one`. Lower bound: if `α₁ < 1/3`, then `g₂(2^{1/3}) < 0.9153`
+  allows `f1_lt_of_lt` with `β = 1/3`, so `1 = f₁(α₁) < f₁(1/3) < 1`; if `α₁ = 1/3`, then `f₁(1/3) < 1`
+  contradicts `f₁(α₁) = 1`.
+- **`f1_lt_one_of_lt`.** If `g₂(y_{α₁}) ≤ 1`, then `f₁(α) < f₁(α₁) = 1`; otherwise `f₁(α₁) > 1`, which contradicts
+  `f₁(α₁) = 1`.
+
+### Paper and Lean
+
+- The paper proves the monotonicity by differentiating `log g_j(y)/log y` on `(1, y₀]` (lines 196–199). The Lean
+  compares bases and exponents directly; the two routes give the same interval (part (a)).
+- The paper obtains the root from `lim_{α→0⁺} f₁(α) = 0` and `f₁(α₀) > 1` (line 200). The Lean uses the
+  intermediate value theorem on `[1/3, 3/8]`, with the two numerical bounds above.
+- Informational: the module docstring (`Roots1.lean:14-15`) derives `1/3 < α₁* < 3/8` "from
+  `f₁(1/3) < 1 < f₁(3/8)`". The Lean proof of the upper bound uses the stronger `lt_38_of_f1_le_one` directly.
+  With the intermediate value theorem and uniqueness, the stated reason is also valid, so nothing needs to change.
+
+### Findings
+
+No finding.
+
+---
+
+## (c) First-stage fixes: PASS with nits
+
+The response (`AUDIT_RESOLUTION.md`) numbers the points 1–9 in the order of the overall verdict of the first-stage
+audit: 1 is the MINOR finding (e) 1, points 2–7 are the NITs (e) 2–(e) 7, and points 8–9 are the NITs (d) 1–(d) 2.
+
+| Point | First-stage finding | Evidence in the final sources and documents | Status |
+|---|---|---|---|
+| 1 | (e) 1, MINOR: the audits listed in the Layout | release description `:144-145`: "the independent audits (of versions 1, 2 and 3)" | present, correct, complete |
+| 2 | (e) 2: the sources of the partition-rank bounds | `FORMALIZATION.md:24-26` names `MLNCBridge.PaperIII_Thm13_holds` (finite fields, Paper IV encoding) and `MLNC.thm_pr_ub` (the paper's hypothesis, MLNC encoding) | present; see finding 2 |
+| 3 | (e) 3: note 19 | heading names `PartitionInf.lean` (`FORMALIZATION.md:220`); "`pr38`, `pr39`, `pr38_any` and `pr39_any` do not depend on it" (`:223`); "combine these bounds on `δ_M`" (`:229`) and "combine them" (`:234`), right after "the bounds on `δ_M` above" (`:233`) | present, correct |
+| 4 | (e) 4: `r ≥ 2` in the table | `FORMALIZATION.md:76`: "from `δ_M(r) ≥ c r^α` (`r ≥ 2`)" | present, correct, complete |
+| 5 | (e) 5: a long line | release description `:34` now ends after the second DOI: 112 characters once both 23-character DOIs are filled in | present, correct, complete |
+| 6 | (e) 6: `F, a, b : Type` and `pr_any_of` | release description `:38` ("`F, a, b : Type`") and `:40` (`pr_any_of`) | present; see (e), finding 2 |
+| 7 | (e) 7: the dependencies | release description `:50`: "(new entries, and new dependencies of the axiom-check entry)" | present, correct, complete |
+| 8 | (d) 1: docstrings of `PartitionInf.lean` | `:12` lists `deltaM_mlnc_le`; `:13-14` and `:25-27` say that the hypothesis of `pr_any_of` is on `PaperIV.deltaM`; `:25-26` state `CR(M) ≥ 2` | present, correct, complete |
+| 9 | (d) 2: the summary of `Main.lean` | `Main.lean:53-55` (`pr38_any`, `pr39_any`, `PartitionInf.lean`), `:57-58` (`Roots1.lean`); release description `:49` lists `PaperVIII/Main.lean` (docstring) | present; see finding 1 |
+
+- **Point 7 is exact.** Relative to version 2, `DEPS.txt` gains the entries of `PartitionInf.lean` and
+  `Roots1.lean` (lines 168–169), and the axiom-check entry (line 49) gains both as dependencies. The axiom check
+  gains two imports (lines 7–8) and six `#print axioms` lines (70–75).
+- **Point 8 is accurate.** In `pr_any_of`, `hk : 2 ≤ MLNC.commRank M` is `CR(M) ≥ 2`, and `hδ` bounds
+  `PaperIV.deltaM r`; `deltaM_mlnc_le` is `MLNC.deltaM r ≤ 2 * r`.
+- **Points 8 and 9 change only docstrings.** With comments and docstrings removed, `PartitionInf.lean` and
+  `Main.lean` have the same token streams as in the first stage (671 and 4 tokens).
+- **Point 3, informational.** The first-stage audit also suggested adding "the hypothesis of `pr_any_of` is a bound
+  on `PaperIV.deltaM`" to note 19. This was not done, and the response does not claim it. The convention of note 19
+  (`M(r)` is `PaperIV.Mmax r`), the table row `:76` and the docstrings of `PartitionInf.lean` cover it.
+- **The general claims of the response** are right: one MINOR point and eight NITs, all applied. The docstring
+  changes were followed by a new clean build, the one of part (d), which the packaging tool ships as `logs/full/`.
+
+### Findings
+
+1. **NIT, `PaperVIII/Main.lean:42`.** The lead sentence "Theorem 1.2 (2)–(3) are in the modules `Coupled39.lean`,
+   `Partition.lean` and `Partition39.lean`, which are not imported here either" still omits `PartitionInf.lean`,
+   which the bullet at `:53-55` now names. The sentence at `:57-58` cites `f1_lt_one_of_lt` without stating it.
+   - Fix (optional): "…, `Partition39.lean` and `PartitionInf.lean`, …", and at `:58` "…, it lies in
+     `(1/3, 3/8)`, and `f₁(α) < 1` below it (…)".
+   - A docstring change in `Main.lean` needs a new clean build, since the axiom check imports it. The bullet
+     already makes the summary complete, so this can wait for the next change of the Lean sources.
+2. **NIT, `FORMALIZATION.md:24-26`.** The text says "Paper III, Theorem 1.3 as proved there", for both
+   theorems. `MLNCBridge.PaperIII_Thm13_holds` is Theorem 1.3 (1)–(2) (`Bridge/Main.lean:58-62`). But
+   `MLNC.thm_pr_ub` is only Theorem 1.3 (2), the partition-rank bound (`MLNC/Main.lean:40-41`,
+   `MLNC/Spec9.lean:24-31`). The first-stage text said "(1)–(2)".
+   - Fix: "Paper III, Theorem 1.3 as proved there: parts (1)–(2) for finite fields in the encoding of the Paper IV
+     modules (`MLNCBridge.PaperIII_Thm13_holds`), and part (2) with the paper's hypothesis in the encoding of the
+     MLNC modules (`MLNC.thm_pr_ub`); these give the partition-rank bounds."
+3. **NIT, `AUDIT_RESOLUTION.md`, points 2–9.** The labels "nit 2" to "nit 9" are not those of the first-stage
+   audit, which labels its findings (d) 1–2 and (e) 1–7 and has no global numbering of nits ("nit 8" is (d) 1).
+   Readers of the published files would need the key given above.
+   - Fix: cite the audit's labels, e.g. "(minor, (e) 1)", "(nit, (e) 2)", …, "(nit, (d) 2)".
+
+---
+
+## (d) Build and hygiene: PASS
+
+- **Changes from the first stage.** `diff -rq` reports exactly five differences:
+  - the new file `PaperVIII/Roots1.lean`;
+  - `PaperVIII/PartitionInf.lean` (lines 12–14 and 25–27) and `PaperVIII/Main.lean` (lines 53–58): docstrings
+    only. With comments and docstrings removed, the code is unchanged (part (c));
+  - `AxiomsCheck/PaperVIIIAxioms.lean`: the import at line 8 and the `#print axioms` lines 73–75 for `f1_root`,
+    `f1_root_bounds` and `f1_lt_one_of_lt`. With comments removed, the files differ by exactly these 11 tokens;
+  - `DEPS.txt`: `PaperVIII/Roots1.lean` is added to the axiom-check entry (line 49), and there is the new entry
+    `PaperVIII/Roots1.lean PaperVIII/Exponents.lean` (line 169).
+
+  There are no symbolic links. The other 165 modules are byte-identical to the first stage. The first-stage tree
+  still matches the source list of its own clean build (169 hashes), so the comparison is with the audited first
+  stage.
+- **Changes from version 2.** Against the version-2 tree, `diff -rq` reports the two new modules
+  `PartitionInf.lean` and `Roots1.lean`, and changes to `Main.lean`, the axiom check and `DEPS.txt` only. That is
+  the list in the release description (lines 47–50).
+- **`RESULTS.txt`.**
+  - It has 171 lines: `START`, 169 lines with `rc=0` and `ALLDONE`. The build ran on 2026-12-22 from 07:45:15 to
+    07:53:39 UTC.
+  - The 169 names are exactly the 169 source modules, each once.
+  - No module started before every module it imports (by `DEPS.txt`) had finished. `Roots1` ran from 07:52:23
+    (when `Exponents` finished) to 07:52:30, and the `PaperVIII` axiom check ran last (07:53:36–07:53:39).
+- **Per-module files.**
+  - There are 169 `.out` and 169 `.time` files. All `.time` files report `Exit status: 0`, and each compiles the
+    source file of its name.
+  - All runs use the same Lean `v4.35.0` binary with `-DElab.async=false -DautoImplicit=false
+    -DrelaxedAutoImplicit=false --threads=1`.
+  - Only `AxiomsCheck_PaperIIIAxioms.out` and `AxiomsCheck_PaperVIIIAxioms.out` are non-empty. No output contains
+    `warning`, `error` or `sorry`.
+- **Axiom lines.**
+  - `PaperVIII`: 66 lines, each `[propext, Classical.choice, Quot.sound]`, matching the 66 `#print axioms` lines
+    one-to-one and in order. The last three are `f1_root`, `f1_root_bounds` and `f1_lt_one_of_lt`.
+  - The ten other theorems of `Roots1.lean` are not printed. Each is used, directly or indirectly, by `f1_root` or
+    `f1_root_bounds`, so its axioms are part of those lines.
+  - `PaperIII`: 161 lines, matching its axiom check in order. 156 have the three axioms above, and 5 have
+    `[propext, Quot.sound]` (`H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le`,
+    `defect_ge_of_threshold`), as before.
+- **Sources.**
+  - `SOURCES.sha256` has 170 entries: the 169 `.lean` files and `DEPS.txt`. Every hash matches the final sources,
+    and the entry set equals their file set. The newest source file (07:39:44 UTC) predates the build.
+  - The 170 source hashes in the internal checksum list of the build agree with it. `DEPS.txt` in the log folder
+    equals the source `DEPS.txt`.
+  - So the clean build ran on exactly the audited sources.
+- **`DEPS.txt`.** For all 169 modules, the entry equals the local imports, read from both `import` and
+  `public import` lines. The only external root is `Mathlib`. `Roots1.lean` imports `PaperVIII.Exponents` and
+  `Mathlib.Analysis.SpecialFunctions.Pow.Continuity`, and line 169 lists `PaperVIII/Exponents.lean`.
+- **Release copy.** I applied the four substitutions of the packaging tool in memory to the 340 log files it
+  would ship (all except `SOURCES.sha256` and the internal checksum list). 170 change (the 169 `.time` files and
+  `RESULTS.txt`), and none keeps an absolute path, or a user, folder, build-run or machine name.
+- **Hygiene.**
+  - In `Roots1.lean`, `grep -w` finds none of `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `opaque`,
+    `implemented_by`, `extern`, `macro`, `elab`, `syntax`, `unsafe`, `instance`, `attribute`, `variable`, `open`,
+    `def` or `noncomputable`. The module adds 13 theorems and nothing else, and writes names outside its namespace
+    in full.
+  - It has 179 lines of at most 112 characters, no tabs, no trailing whitespace, no carriage return or byte-order
+    mark, and a final newline. Like `Exponents.lean`, it uses plain `import`, without a `module` header.
+  - Its docstrings (module docstring `:4-17` and the 13 theorem docstrings) state the conclusions and hypotheses
+    correctly.
+  - In `PaperIII/`, `PaperVIII/` and `AxiomsCheck/`, `grep -w` finds none of `sorry`, `axiom`, `native_decide`,
+    `set_option`, `admit`, `opaque`, `implemented_by`, `extern`, `macro`, `elab`, `syntax`, `run_cmd`, `#eval` or
+    `unsafe`, apart from the `#print axioms` lines. In the included modules the only hit is still
+    `set_option linter.unusedSectionVars false` (`MLNC/TightSup.lean:14`).
+  - Informational: `Main.lean:13` has 124 characters; it is unchanged since version 1.
+
+### Findings
+
+No finding.
+
+---
+
+## (e) Documents: PASS with nits
+
+### What I checked
+
+- **Counts.**
+  - Modules: 38 `PaperIII`, 25 `PaperVIII` and 104 included (18/10/37/21/14/4), plus 2 axiom checks, 169 in all.
+    So `FORMALIZATION.md:29` and `:328` are right, as are the release description `:17` and `:137`. So are the
+    count 104 at `FORMALIZATION.md:18`, and the counts 38 and 104 at the release description `:18`, `:21`,
+    `:138-139`.
+  - Axiom check: 66 declarations = 16 + 50.
+    - The first 16 printed (lines 10–25) are those of version 1, all named in `Main.lean`.
+    - The other 50 (44 of version 2, 3 of the first stage of version 3 and the 3 new ones) all occur in the Lean
+      column of the statements table (checked mechanically).
+    - So `FORMALIZATION.md:31-32` and the release description `:24-25` are right. The `PaperIII` check has 161.
+- **Placeholders.** `NLINES8`, `NLINESALL`, `DOI_P7LEAN`, `DOI_P8V1` and `DOI_P8V2` each occur once, all in the
+  release description (lines 17, 27, 21, 34 and 34), and nowhere in the other documents.
+  - For packing: the 25 `PaperVIII` modules have 4,997 lines (first stage: 4,810, plus 179 for `Roots1.lean`, 3 for
+    `PartitionInf.lean` and 5 for `Main.lean`).
+  - All 169 files have 36,766 lines (first stage: 36,575, plus 187, plus 4 for the axiom check). The packaging
+    tool computes both numbers itself.
+- **Line length.** Once the placeholders are filled in (two 23-character DOIs, and "Zenodo `…`" for
+  `DOI_P7LEAN`), the longest line outside tables of the release description has 116 characters (line 21; line 34
+  has 112). `FORMALIZATION.md` has at most 118, `NOVELTY.md` 112 and `AUDIT_RESOLUTION.md` 115. All are within
+  120.
+- **The changed passages**, found by `diff` with the first stage:
+  - `FORMALIZATION.md:24-28` (point 2), `:29` and `:31-32` (counts), `:56` (new row), `:76` (point 4), `:220-223`,
+    `:229` and `:234` (point 3), `:237-243` (note 20), `:270-271` (Differences, item 7), `:310-312` (Differences,
+    item 12), `:316-319` ("Not formalized") and `:328` (Build);
+  - the release description: `:17` and `:24` (counts), `:34-50` ("What is new in version 3"), `:123-124` ("Not
+    formalized"), `:137` (count) and `:145` (point 1);
+  - `NOVELTY.md:9-10`.
+- **The new row** (`FORMALIZATION.md:56`) names the right theorems and file and states exactly their conclusions.
+  "None" in the input column is right: the hypotheses of `f1_root_bounds` and `f1_lt_one_of_lt` only identify the
+  root.
+- **Note 20** (`:237-243`) matches the code in every claim:
+  - `f1_eq`;
+  - `f1_lt_of_lt`, with its hypothesis and the direction of the exponent;
+  - `one_lt_f1` and `f1_root_unique`;
+  - `f₁(1/3) < 1` from `y³ = 2` and `1.2599 < y < 1.26`, and `f₁(3/8) > 1` from `lt_38_of_f1_le_one` (the Lean
+    statement is `one_lt_f1_38`);
+  - continuity on `[1/3, 3/8]`, the intermediate value theorem, and the last two claims.
+- **Differences, item 7** (`:268-274`) is right: the bound needs neither the existence nor the uniqueness of the
+  root, since `lt_38_of_f1_le_one` puts every positive root below `3/8` and `defect_le38` covers `0 < α ≤ 3/8`.
+- **Differences, item 12** (`:310-312`) is right. For nits, see finding 3.
+- **"Not formalized"** (`:316-319`). The removal of "the existence and uniqueness of the roots `α₁*`" and of the
+  parenthesis on the Lean statement is right, and the numerical value is listed. For nits, see finding 4.
+- **"What is new in version 3"** (release description `:32-50`) is right:
+  - the partition-rank bullet, with point 6;
+  - the root bullet: the theorems, the interval, and the consequence for Theorem 1.1 (1);
+  - the modules;
+  - the changed files relative to version 2, by `diff -rq` against the version-2 tree.
+
+  For a nit, see finding 2.
+- **"Not formalized"** in the release description (`:123-124`) is right.
+- **`NOVELTY.md:9-10`** is right: the paper proves the existence and uniqueness of `α₁*` by hand (lines 195–200),
+  and they are formalized here with no named input. The date line says that the searches were repeated for this
+  version. I did not repeat them; this audit makes no web searches.
+- **No stale text.** No passage of the three documents or of the Lean docstrings still says that the existence or
+  uniqueness of `α₁*` is not proved.
+- **Public wording.**
+  - The three documents, `AUDIT_RESOLUTION.md` and the new and changed Lean files contain none of the following:
+    - an absolute path;
+    - an internal name of a work folder, agent, session or build run;
+    - a generic reference to AI developers;
+    - either of the two words excluded for results stated without hypotheses;
+    - build-machine jargon.
+  - "No named input" is used throughout.
+  - The remaining matches are generic: "from-scratch" (`FORMALIZATION.md:328`), and "AI agents" in the
+    acknowledgement of the release description (`:174`), unchanged and accepted in earlier audits.
+  - None of the strings that the packaging tool rejects occurs.
+  - No document has a byte-order mark, a carriage return, a tab, a control character or trailing whitespace.
+
+### Findings
+
+1. **NIT, release description `:82-120` ("What is formalized").**
+   - The summary has no item for the new result. Its item on Theorem 1.1 (1) (`:103-106`) still reads "for every
+     positive root `α₁` of `f₁(α) = 1` (the paper's `α₁* ≈ 0.354366`)", as in version 2.
+   - The result is stated in "What is new in version 3" (`:44-46`), in a parenthesis of "Not formalized"
+     (`:123-124`) and in `FORMALIZATION.md`.
+   - Fix: append to the item at `:103-106`: "`f₁(α) = 1` has a unique positive root `α₁*`, with
+     `1/3 < α₁* < 3/8`, and `f₁(α) < 1` for `0 < α < α₁*` (`f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt`)."
+2. **NIT, release description `:35-40`.** `pr_any_of` is named inside the list introduced by "Version 3 adds, with
+   no named input:", but it takes the bound `δ_M(r) ≥ c r^α` (`r ≥ 2`) as a hypothesis, as
+   `FORMALIZATION.md:76` says.
+   - Fix: "(…; the general form with defect `c r^α`, from the hypothesis `δ_M(r) ≥ c r^α` for `r ≥ 2`, is
+     `pr_any_of`)".
+3. **NIT, `FORMALIZATION.md:310-312` (Differences, item 12), and `:270`.**
+   - Item 12 uses the paper's `α₀` and `g_j` without defining them.
+   - It does not mention the second difference of the proof: the Lean obtains the root by the intermediate value
+     theorem on `[1/3, 3/8]`, where the paper uses `lim_{α→0⁺} f₁(α) = 0` and `f₁(α₀) > 1`.
+   - Fix: "The paper shows that `f₁` increases on `(0, α₀]`, with `α₀ = log₂((1 + √17)/4) ≈ 0.3570` (where
+     `2y² − y − 1 = 1`), by differentiating `log g_j(y)/log y` (`g₁(y) = y − 1`, `g₂(y) = 2y² − y − 1`); the Lean
+     compares the bases and the exponents directly (`f1_lt_of_lt`, whose hypothesis is equivalent to `β ≤ α₀`).
+     The paper obtains the root from the limit at `0` and the value at `α₀`; the Lean uses the intermediate value
+     theorem on `[1/3, 3/8]`. It locates the root in `(1/3, 3/8)` …".
+   - In item 7 (`:270`), "the existence and uniqueness of that root" follows "every positive root `α₁`"; "of the
+     positive root" reads better.
+4. **NIT, `FORMALIZATION.md:316-319` ("Not formalized", first item).** The item opens with "The analytic
+   statements of Theorem 1.2 (1)–(2):", and the numerical value of `α₁*`, which belongs to Theorem 1.1, now
+   appears in the list after that colon.
+   - Fix: split it into "The analytic statements of Theorem 1.2 (1)–(2): …, and the existence and uniqueness of
+     the roots `α_{2A}*`, `α_vlo0` and `α₂*`." and "In Theorem 1.1, the numerical value `α₁* ≈ 0.354366` (the Lean
+     proves `1/3 < α₁* < 3/8`). The analytic limits of the proofs of Theorems 1.1 and 1.2 (…)."
+
+---
+
+## Overall verdict: PASS with nits
+
+| Part | Verdict |
+|---|---|
+| (a) Statements | PASS |
+| (b) Proofs | PASS |
+| (c) First-stage fixes | PASS with nits |
+| (d) Build and hygiene | PASS |
+| (e) Documents | PASS with nits |
+
+- **Statements.** `f1` is the paper's `f₁`.
+  - `f1_root` states, with no hypothesis, that `f₁(α) = 1` has exactly one positive root.
+  - `f1_root_bounds` puts it in `(1/3, 3/8)`, which contains the paper's claim `α₁* > 1/3`.
+  - `f1_lt_one_of_lt` gives `f₁(α) < 1` for every `0 < α < α₁*`.
+  - Only the decimal value `α₁* ≈ 0.354366` is not formalized, as the documents say. A bisection gives
+    `0.3543661…`.
+- **Proofs.** I re-derived every step by hand.
+  - The hypothesis `2y_β² − y_β − 1 ≤ 1` bounds both bases (the first through `y_β < 2`) and is equivalent to the
+    paper's `β ≤ α₀`.
+  - All numerical bounds hold in exact arithmetic: `1.2599³ < 2 < 1.26³`, `g₂(2^{1/3}) < 0.9152`,
+    `0.26³ + 0.9153³ < 0.7844`, `1.29⁸ < 8` and `g₂(1.29) = 1.0382`.
+- **First-stage fixes.** All nine are present and correct at the places the response gives. The code of
+  `PartitionInf.lean` and `Main.lean` is unchanged.
+- **Build.** The clean build of the final sources of version 3 compiled all 169 modules with `rc=0` and no
+  messages.
+  - All 66 + 161 axiom lines are within `propext`, `Classical.choice` and `Quot.sound`.
+  - `SOURCES.sha256` matches the final sources exactly, and `DEPS.txt` matches the imports.
+  - The only changes from the first stage are the expected ones.
+- **Documents.** The counts are right. The new row, note 20, Differences, items 7 and 12, "Not formalized" and
+  "What is new in version 3" are accurate. The wording rules hold, and all lines stay within 120 characters after
+  filling.
+
+No BLOCKER, no MAJOR and no MINOR finding.
+
+Optional (NIT):
+- documents, no new build:
+  - release description `:82-120`: the root in "What is formalized" ((e) 1);
+  - release description `:35-40`: the hypothesis of `pr_any_of` ((e) 2);
+  - `FORMALIZATION.md:310-312` and `:270`: Differences, items 12 and 7 ((e) 3);
+  - `FORMALIZATION.md:316-319`: the structure of "Not formalized" ((e) 4);
+  - `FORMALIZATION.md:24-26`: parts (1)–(2) and (2) of Paper III, Theorem 1.3 ((c) 2);
+  - `AUDIT_RESOLUTION.md`: the labels of the first-stage findings ((c) 3);
+- Lean docstring, which would need a new clean build: `Main.lean:42` and `:57-58` ((c) 1). This can wait for the
+  next change of the Lean sources.
+
+Observation: the logs must be shipped sanitized, as the packaging tool does (checked in memory, (d)), and without
+`SOURCES.sha256` and the internal checksum list of the build.
+
+---
+
+## Final check
+
+Scope: the release as it is to be published:
+- the pack: `paper8_lean.tar.gz`, `FORMALIZATION.md`, `NOVELTY.md`, `AUDIT.md`, `AUDIT_RESOLUTION.md`, `logs/full/`
+  and `SHA256SUMS`;
+- the wrappers: the release description, `CITATION.cff`, `LICENSE`, `lakefile.toml`, `lean-toolchain` and
+  `SHA256SUMS`, with the DOI of version 2 still a placeholder.
+
+I compared them with their origins: the final sources, the raw logs of the final clean build, the document
+templates, the inputs of the public audit files, and the pack and the wrappers of version 2. I did not prepare the
+release. I built nothing and ran no Lean or Lake, and I changed no file except this one, to add this section. All
+checks are read-only: `sha256sum`, `cmp`, `diff`, `grep`, `tar` (extraction into a scratch folder outside the
+release folders), and Python checks of my own, run outside the release folders.
+
+### 1. Integrity: PASS
+
+- **Checksums.** `sha256sum -c` passes for the pack (345 entries: the four documents, the tarball and 340 log files)
+  and for the wrappers (5 entries). In both, the entry set equals the file set, and there are no hidden files,
+  empty folders or symbolic links. The pack's list writes its paths with a leading `./`, as in version 2.
+- **Tarball and final sources.** The tarball (`00b6f90e…`) holds 170 files under `lean/`: the 169 `.lean` files and
+  `DEPS.txt`. `diff -r` between the extracted tree and the final sources is empty. The `SOURCES.sha256` of the final
+  clean build (170 entries) matches the extracted tree, and its entry set equals the file set.
+- **Determinism.** The gzip header has MTIME 0 and no file name. The 180 tar members (10 folders, 170 files) are in
+  name order, with one fixed time (2026-12-21 00:00:00 UTC), owner and group 0 with empty names, modes 0664 and
+  0775, and no extended headers. The 175 members whose content is unchanged since version 2 have byte-identical tar
+  headers in both tarballs.
+- **Against version 2.** The checksums of the version-2 pack pass. `diff -r` with its extracted tree reports
+  exactly:
+  - the new modules `PaperVIII/PartitionInf.lean` (87 lines) and `PaperVIII/Roots1.lean` (179 lines);
+  - `PaperVIII/Main.lean`: lines 53–58, all inside the module docstring;
+  - `AxiomsCheck/PaperVIIIAxioms.lean`: two imports and six `#print axioms` lines;
+  - `DEPS.txt`: the entries of the two new modules, and both as dependencies of the axiom-check entry. They match
+    the imports (`PaperVIII.Partition39`; `PaperVIII.Exponents` and one Mathlib module).
+
+### 2. Logs: PASS
+
+- **File set.** The raw logs have 342 files and `logs/full/` 340: all except `SOURCES.sha256` and the internal
+  checksum list of the build.
+- **Substitutions.** I compared every shipped file with its raw counterpart, token by token. 170 files are
+  byte-identical (the 169 `.out` files and `DEPS.txt`). The other 170 (the 169 `.time` files and `RESULTS.txt`)
+  differ only by:
+  - the compiler path, replaced by `lean` (169 times);
+  - absolute output paths, made relative (`build/…`, 338 times);
+  - the host name, replaced by `build-machine` (once, `RESULTS.txt:1`).
+
+  No other difference occurs, and no absolute path or user, folder, build-run or machine name remains.
+- **Results.** `RESULTS.txt` has `START`, 169 module lines and `ALLDONE`. The 169 names are the 169 source modules,
+  each once, all with `rc=0`, and no module started before every module it imports had finished. All `.time` files
+  report `Exit status: 0`, with the options `-DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false
+  --threads=1`. `logs/full/DEPS.txt` equals `lean/DEPS.txt`.
+- **Outputs.** Only `AxiomsCheck_PaperIIIAxioms.out` and `AxiomsCheck_PaperVIIIAxioms.out` are non-empty.
+  - `PaperVIII`: 66 lines, equal in order to the 66 `#print axioms` lines, each
+    `[propext, Classical.choice, Quot.sound]`.
+  - `PaperIII`: 161 lines, equal in order to its 161, 156 with these three axioms and 5 with `[propext, Quot.sound]`.
+
+### 3. Documents and wrappers: PASS
+
+- **Copied documents.** `FORMALIZATION.md` and `NOVELTY.md` are byte-identical to their origins.
+- **Release description.** It equals its template except the five placeholders, each filled once within its line
+  (lines 17, 21, 27 and 34).
+  - Recomputed: the 25 `PaperVIII` modules have 4,997 lines, and all 169 `.lean` files 36,766 (the newline count
+    and Python's line split agree, and every file ends with a newline). These are the values filled in.
+  - `10.5281/zenodo.0000000` (line 34) is the only placeholder left. Placeholder names occur only where the audits
+    discuss the template, and no file has another zero DOI or a to-do marker.
+- **`lakefile.toml`** parses as TOML and differs from version 2's only in `version = "0.3.0"`. It has nine
+  `[[lean_lib]]` entries, requires Mathlib at rev `56a005855ea17e0b0958f73ec801ae140b0a1679` and sets
+  `Elab.async = false` in `[leanOptions]`. The default targets are the eight libraries other than `AxiomsCheck`, as
+  in version 2.
+- **`CITATION.cff`** parses as YAML and differs from version 2's only in `version: "3"`. It references the paper,
+  version 6 of the Paper III Lean record and version 1 of the Paper VII Lean record.
+- **`LICENSE` and `lean-toolchain`** (`leanprover/lean4:v4.35.0`) are byte-identical to version 2's.
+- **Claims checked against the sources:**
+  - the hygiene sentences: no `sorry`, `axiom`, `native_decide` or `set_option` in `PaperIII`, `PaperVIII` and
+    `AxiomsCheck`, and in the included modules only `set_option linter.unusedSectionVars false`
+    (`MLNC/TightSup.lean:14`);
+  - the list of files changed since version 2;
+  - the statements of `pr38_any`, `pr39_any`, `pr_any_of`, `f1_root`, `f1_root_bounds` and `f1_lt_one_of_lt`, as
+    the release description, `FORMALIZATION.md` (table rows at lines 56 and 76, notes 19–20) and `Main.lean` give
+    them.
+
+### 4. Public audit files: PASS (nits)
+
+- **Composition.** Composing both files again in memory from the current inputs reproduces the shipped `AUDIT.md`
+  and `AUDIT_RESOLUTION.md` byte for byte.
+  - `AUDIT.md` is the new header (lines 1–19), then the version-2 `AUDIT.md` from `# Part 1: version 1` on,
+    byte-identical, then Parts 4 and 5.
+  - `AUDIT_RESOLUTION.md` is its header, the version-2 file from `# Part 1: version 1` on, and Parts 4 and 5.
+- **Part 4** differs from the internal audit of the first stage in 34 lines, and only in file names: the first-stage
+  names of `FORMALIZATION.md` and `NOVELTY.md` become the shipped names, and the template of the release description
+  becomes "the release description" or "the release description, line(s) …". Every change keeps its meaning. All
+  findings (one MINOR, eight NITs), severities, verdicts, line numbers and counts are unchanged. For line lengths,
+  see finding 1.
+- **Part 5** and the two new responses are their internal originals, verbatim.
+- **Header.** The descriptions of the five parts match their headings and scopes, and the paragraph on `logs/full/`
+  is accurate (section 2). For Part 4, see finding 5.
+- **Resolutions, spot-checked in the final files.**
+  - Part 4, points 1–9: the Layout lists the audits of versions 1, 2 and 3 (release description, lines 147–148);
+    `FORMALIZATION.md:24-26` names both forms of Paper III, Theorem 1.3; note 19 (heading, line 223, bullets); the
+    table row at line 76 (`r ≥ 2`); line 34 of the release description (111 characters, 112 with the DOI); its
+    lines 38 and 40–41 (`F, a, b : Type`, `pr_any_of`) and 51 (dependencies); the docstrings of
+    `PartitionInf.lean` (lines 12–14 and 25–27) and of `Main.lean` (lines 53–58). All are present.
+  - Part 5, items 2–7: `FORMALIZATION.md:24-26`; the labels (e) 1–7 and (d) 1–2 in the response to Part 4; the item
+    on the root (release description, lines 104–105); the hypothesis of `pr_any_of` (lines 40–41); Differences,
+    items 7 (line 270) and 12 (lines 310–313); the separate item for the value of `α₁*` (line 319). All are present.
+  - Part 5, item 1 (left for the next source change): `Main.lean` is as compiled in the final clean build. For the
+    wording of the item, see finding 4.
+
+### 5. Public-record wording: PASS (nits)
+
+I scanned the four documents of the pack, both checksum lists, the wrappers, the 340 log files, and the 169 Lean
+sources and `DEPS.txt` of the tarball. They contain:
+- no absolute path, and no internal name of a work folder, agent, session, build run or machine;
+- no internal handoff term;
+- no generic reference to AI developers;
+- neither of the two words excluded for results stated without hypotheses; "no named input" is used;
+- no name of an unshipped tool.
+
+The remaining matches are generic or frozen:
+- `build-machine`, the sanitized host name; "agent" and "session" inside the descriptions of wording checks; "AI
+  agents" in the acknowledgement (release description, line 177);
+- the Lean names `Bridge` and `MLNCBridge`, and the lower-case form of that library name in the docstring of the
+  included module `Bridge/Iface.lean:8`, unchanged since version 2;
+- the file name of the release description, only in the wrappers' `SHA256SUMS`;
+- the internal names of the composed public copies in Part 2 (`AUDIT.md:1572`, `:1961`, `:2090-2091`), shipped so
+  with version 2.
+
+No text file has a byte-order mark, a carriage return, a tab, a control character or trailing whitespace.
+
+Lines over 120 characters outside tables:
+- the release description: none (the longest is line 21, with 116; line 34 has 111, and 112 once the DOI is
+  filled in); `FORMALIZATION.md`: none (118); `NOVELTY.md`: none (112); `lakefile.toml`, `lean-toolchain`: none;
+- `CITATION.cff`: 2 (finding 7);
+- `AUDIT.md`: 22, of which 15 are in Parts 2–3, shipped so with version 2, and 7 in Part 4 (finding 1);
+- `AUDIT_RESOLUTION.md`: 1, line 51 (206 characters, in Part 1, shipped so with versions 1 and 2; finding 2).
+
+The logs are machine output. In the Lean sources, 36 lines exceed 120 characters, none of them new: 35 are in
+modules unchanged since version 2, and `Main.lean:13` (124) is unchanged since version 1. The new modules have at
+most 114 characters per line.
+
+### 6. Consistency: PASS
+
+- **Modules.** 38/25/104 (18/10/37/21/14/4)/2 = 169 in the tarball, `RESULTS.txt`, the release description (lines
+  17–25 and 140–142), `FORMALIZATION.md` (lines 17–18, 29 and 329) and Part 5.
+- **Declarations.** 66 are printed for `PaperVIII`: the 16 of version 1, each named in `Main.lean`, and 50 more
+  (44 of version 2, and `pr_any_of`, `pr38_any`, `pr39_any`, `f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt`), each
+  in the Lean column of the statements table; and 161 for `PaperIII`. The release description (lines 24–25),
+  `FORMALIZATION.md` (lines 31–32), the axiom checks, the logs and Part 5 agree.
+- **Statement names.** Every backticked identifier of the release description, `FORMALIZATION.md` and `NOVELTY.md`
+  that names a declaration of the package is declared in the sources. The other matches are library, namespace and
+  Mathlib names and notation; `PaperVII.deltaM_ge_of_mmax` is, as the text says, in a module of the Paper VII record
+  that is not included. Every theorem presented as a result of version 3 is among the 66 printed declarations.
+- **Versions.** Version 3 in the title of the release description, `"3"` in `CITATION.cff` and `0.3.0` in
+  `lakefile.toml`. The Paper III record is cited as version 6 and the Paper VII record as version 1 throughout.
+- **DOIs.**
+  - The paper: `10.5281/zenodo.25503975` (release description, `CITATION.cff`, `FORMALIZATION.md`, `NOVELTY.md`,
+    `Main.lean`).
+  - Version 6 of the Paper III record, `10.5281/zenodo.25500860`, and version 1 of the Paper VII record,
+    `10.5281/zenodo.25508796`: each in the release description, `CITATION.cff` and `FORMALIZATION.md`.
+  - Version 1 of this record: `10.5281/zenodo.25510861` (release description); version 2: the placeholder.
+  - Papers III, IV, VI and VII keep the DOIs of version 2.
+- **Toolchain.** Lean `v4.35.0` and Mathlib `56a00585…` agree across the release description, `lakefile.toml`,
+  `lean-toolchain`, `FORMALIZATION.md`, `NOVELTY.md` and the compiler path in the raw logs.
+
+### Findings
+
+1. **NIT, `AUDIT.md:3445`, `:3480`, `:3484`, `:3498`, `:3505`, `:3531`, `:3536` (Part 4).** These lines have 124 to
+   142 characters. The composition lengthened each of them when it replaced the template name of the release
+   description, with its line numbers, by "the release description, line(s) …". The meaning is kept.
+   - Fix (optional): use the shorter form of Part 5 ("release description `:17`"), or re-wrap these lines when
+     composing. Parts 2–3 have 15 such lines, which stay as shipped with version 2.
+2. **NIT, `AUDIT.md:3942-3945` (Part 5, (e), line length), and `AUDIT_RESOLUTION.md:51`.** Part 5 says that
+   `AUDIT_RESOLUTION.md` has at most 115 characters per line, and that all lines are within 120. That holds for the
+   new response to Part 5, not for the composed file: line 51 (Part 1, shipped so with versions 1 and 2) has 206
+   characters, and lines 114, 115, 206, 213 and 280 have 116.
+   - Fix: none in the files, since Part 1 must stay as shipped; this note corrects the statement.
+3. **NIT, `AUDIT.md:3625-3627` (Part 5, method).** "So all line numbers below are those of the shipped files." The
+   six document fixes made after Part 5 moved lines.
+   - In the release description, the passages that Part 5 cites at lines 41–102 are now one line lower, and those
+     at line 103 or later three lines lower (`:137` is now 140, `:144-145` is now 147–148, `:174` is now 177).
+   - In `FORMALIZATION.md`, the passages cited at line 313 or later are one line lower (`:328` is now 329).
+   - Apart from the passages that the fixes changed, only the positions moved, and the header says that each part
+     refers to the files as they were at the time of its checks. Fix: none needed.
+4. **NIT, `AUDIT_RESOLUTION.md:312-314` (Part 5, item 1).** "Its bullets name `pr38_any`, `pr39_any`
+   (`PartitionInf.lean`) and `f1_lt_one_of_lt`". `f1_lt_one_of_lt` is named in the closing sentence of the
+   docstring (`Main.lean:57-58`), not in a bullet.
+   - Fix (optional): "Its bullets name `pr38_any` and `pr39_any` (`PartitionInf.lean`), and its closing sentence
+     names `f1_lt_one_of_lt` without restating it."
+5. **NIT, `AUDIT.md:12-16` (header).** The header says which logs Parts 1–3 and 5 refer to, and for Part 2 that
+   they are those of a first stage that was not released on its own. It says nothing of the kind for Part 4, whose
+   "clean build of version 3" (`AUDIT.md:3131`, `:3571`, with 168 modules) is the build of the first stage of
+   version 3, likewise not released on its own.
+   - Fix (optional): add "in Part 4, the clean build of the first stage of version 3, which was not released on its
+     own".
+6. **NIT, release description, lines 40–42.** The edit for Part 5, (e) 2 left line 41 as "  hypothesis). They are"
+   (23 characters). The rendered text is unaffected.
+   - Fix (optional): re-wrap lines 40–42 of the template.
+7. **NIT, `CITATION.cff:4` and `:21`.** The two titles have 176 and 142 characters, as in version 2.
+   - Fix (optional): YAML folded scalars (`title: >-`) keep the lines within 120 without changing the parsed values.
+
+Observations (no finding):
+- When the DOI of version 2 replaces the placeholder, line 34 of the release description grows to 112 characters,
+  and the entry of the release description in the wrappers' `SHA256SUMS` must be regenerated.
+- Once this section is added, `AUDIT.md` (and `AUDIT_RESOLUTION.md`, if a response is added) must be composed
+  again and the pack's `SHA256SUMS` regenerated; no other file of the pack changes.
+- `CITATION.cff` gives `date-released: "2026-12-22"`, as in version 2; it needs updating if version 3 is published
+  later.
+- `NOVELTY.md:3` says that the searches were repeated for this version. I made no web searches and cannot confirm
+  it.
+
+### Verdict: PASS with nits
+
+The pack and the wrappers are complete and consistent. The tarball holds exactly the audited final sources and is
+deterministic. The shipped logs are the raw logs of the final clean build after the three sanitizing substitutions
+only. The documents, the public audit files and the wrappers are as intended, with one placeholder, the DOI of
+version 2. No BLOCKER, no MAJOR and no MINOR finding. The seven NITs need no change of the Lean sources and no new
+build.
+
+
+---
+
+# Part 6: version 3, final sources
+
+# Audit of version 3, final sources: Paper VIII, the existence claim of Theorem 1.2 (1) and the root `α_{2A}*`
+
+Scope:
+- the new module `PaperVIII/Roots2A.lean` (235 lines): the definitions `teff` and `f2A` and all sixteen theorems
+  (`two_rpow_neg_eq`, `f2A_eq`, `rpow39_le`, `le_rpow10039`, `two_rpow_neg_lt_56`, `logb_65_pos`, `logb_65_lt_38`,
+  `f2A_bases_pos`, `f2A_lt_quarter`, `quarter_lt_f2A`, `f2A_continuousOn`, `f2A_root_bounds`, `f2A_root`,
+  `thm12_1`, `thm12_1_anyField`, `thm12_1_sliceRank`), together with what it uses from modules unchanged since
+  version 2: `defect_le39`, `defect_le39_anyField`, `sliceRank_le39` (`Partition39.lean`), `le_rpow_natdiv`,
+  `rpow_natdiv_le`, `le_rpow38`, `rpow83_le` (`Thr38.lean`), `e39`, `e10039` (`Thr39.lean`);
+- the other source changes from the second stage of version 3 to the final sources of version 3 (the summary
+  docstring of `PaperVIII/Main.lean`, the Paper VIII axiom check, `DEPS.txt`), and the deferred finding (c) 1 of
+  the audit of the second stage of version 3;
+- the clean build of the final sources of version 3 (shipped as `logs/full/`);
+- the passages of `FORMALIZATION.md`, `NOVELTY.md` and the release description that changed after the second
+  stage, the counts they give, their public wording and their line lengths after filling.
+
+Everything audited in earlier stages and in earlier audits was checked only for being unchanged.
+
+Sources and method:
+- Paper VIII, `main.tex`, read as text:
+  - Theorem 1.2 (line 96), with `x := 2^{−α}` and `t_eff(α) := (5 − x − 6x²)/5` (line 97);
+  - part (1) (lines 99–106): positivity of the two bases on `(log₂(6/5), 1/2)` (line 99), the definition of
+    `f_{2A}` (line 101), "has a unique root `α_{2A}* ≈ 0.384359 > 3/8`", the existence of `c(α)` and the explicit
+    bound (lines 103–106);
+  - the proof of the root facts (lines 301–308: `a(y)`, `b(y)` at lines 305–306, monotonicity, endpoint values
+    and the root at line 308), the constant `c(α) = R₀^{−α}` of the proof of part (1) (line 342), and the use of
+    part (1) in the proof of part (2) (line 363).
+- The sources and documents of the second stage of version 3, and the version-2 tree. By `diff -r`, the version-2
+  tree equals the `lean/` tree of the tarball shipped with version 2 (extracted into a scratch folder).
+- The documents in their pre-release form. `FORMALIZATION.md` and `NOVELTY.md` are copied verbatim by the
+  packaging tool; in the release description the five placeholders are filled in within their lines. I filled them
+  in memory as the tool does: `5,236` and `37,012` lines of Lean (computed from the final sources), and the DOIs
+  `10.5281/zenodo.25510861` (version 1), `10.5281/zenodo.25518595` (version 2) and `10.5281/zenodo.25508796` (the
+  Paper VII Lean record). All line numbers below are those of the shipped files.
+- I built nothing and ran no Lean or Lake. All checks are read-only: `diff`, `cmp`, `sha256sum`, `grep`, and
+  Python checks of my own, run outside the source tree:
+  - exact rational arithmetic (`fractions`) for every numerical bound of the new module, and a floating-point
+    bisection for the value of `α_{2A}*`;
+  - a log checker (names, exit codes, commands and options, dependency order, outputs, axiom lines, source hashes,
+    the internal checksum list of the build);
+  - an import checker for `DEPS.txt` (`import` and `public import`);
+  - a comment stripper, to compare code with comments removed;
+  - line-length (after filling the placeholders), wording and character scans of the documents;
+  - an in-memory run of the log sanitization of the packaging tool.
+- I re-derived every step of the new proofs by hand. That the Lean steps compile I take from the clean build,
+  which I checked (part (d)). The logs of that build appeared while I was working; all checks of part (d) were run
+  on the complete logs.
+
+---
+
+## (a) Statements: PASS with nits
+
+### The definitions (`Roots2A.lean:27-32`)
+
+- `teff α = (5 − 2^{−α} − 6 (2^{−α})²)/5`, with `2^{−α}` written `(2 : ℝ) ^ (-α)`: the paper's
+  `t_eff(α) = (5 − x − 6x²)/5`, `x = 2^{−α}` (`main.tex:97`).
+- `f2A α = (1 − (2^{−α})² − teff α)^{1/α} + (1 − (2^{−α})² + teff α)^{1/α}` with the real power `Real.rpow`: the
+  paper's `f_{2A}` (`main.tex:101`), term by term and in the same order.
+- The bases in `f2A_eq` (`:40-48`) are `x(1 + x)/5` and `(10 − x − 11x²)/5` with `x = (1/2)^α`. Expanding,
+  `1 − x² − (5 − x − 6x²)/5 = (x + x²)/5` and `1 − x² + (5 − x − 6x²)/5 = (10 − x − 11x²)/5`. With `y = 1/x` these
+  are the paper's `a(y) = (y + 1)/(5y²)` and `b(y) = (10y − 11)(y + 1)/(5y²)` (`main.tex:305-306`).
+- For a negative base, `Real.rpow` takes Lean's conventional value. Every statement about the values of `f2A`
+  concerns `α > log₂(6/5)`, where both bases are positive (`f2A_eq` is an identity, valid for every `α`), so the
+  convention plays no role.
+
+### The theorems and all their hypotheses
+
+`log₂` is `Real.logb 2`; `x = (1/2)^α`.
+
+| Lean (`Roots2A.lean`) | Statement |
+|---|---|
+| `two_rpow_neg_eq` (`:35`) | `2^{−α} = (1/2)^α` for every `α` |
+| `f2A_eq` (`:40`) | `f2A α` with the two bases `x(1 + x)/5` and `(10 − x − 11x²)/5`, for every `α` |
+| `rpow39_le` (`:51`) | `0 ≤ x`, `0 ≤ M`, `x^39 ≤ M^100` imply `x^{39/100} ≤ M` |
+| `le_rpow10039` (`:55`) | `0 ≤ x`, `0 ≤ L`, `L^39 ≤ x^100` imply `L ≤ x^{1/(39/100)}` |
+| `two_rpow_neg_lt_56` (`:60`) | `log₂(6/5) < α` implies `(1/2)^α < 5/6` |
+| `logb_65_pos`, `logb_65_lt_38` (`:71`, `:74`) | `0 < log₂(6/5)` and `log₂(6/5) < 3/8` |
+| `f2A_bases_pos` (`:80`) | `log₂(6/5) < α` implies `0 < 1 − x² − teff α` and `0 < 1 − x² + teff α` (as in the definition) |
+| `f2A_lt_quarter` (`:92`) | `log₂(6/5) < α ≤ 3/8` implies `f2A α < 1/4` |
+| `quarter_lt_f2A` (`:124`) | `39/100 ≤ α < 1/2` implies `1/4 < f2A α` |
+| `f2A_continuousOn` (`:167`) | `f2A` is continuous on `[3/8, 39/100]` |
+| `f2A_root_bounds` (`:190`) | `log₂(6/5) < α < 1/2` and `f2A α = 1/4` imply `3/8 < α < 39/100` |
+| `f2A_root` (`:201`) | no hypothesis: `∃ α, 3/8 < α ∧ α < 39/100 ∧ f2A α = 1/4` |
+| `thm12_1` (`:213`) | `K` infinite; `log₂(6/5) < α₂A < 1/2`, `f2A α₂A = 1/4`, `0 < α < α₂A`; every `X : Submodule K (Matrix p q K)`: `ncrk X + (1/2) (crk X)^α ≤ 2 crk X` |
+| `thm12_1_anyField` (`:220`) | every field `F`, the same hypotheses: `ncrk L + (1/2) r^α ≤ 2r` with `r = crk (bc (AlgebraicClosure F) L)` |
+| `thm12_1_sliceRank` (`:228`) | every field `F`, the same hypotheses: `sliceRank T + (1/2) r^α ≤ 2r` with `r = genRank (AlgebraicClosure F) T` |
+
+- The conclusions of the three `thm12_1` theorems are, symbol for symbol, those of `defect_le39`,
+  `defect_le39_anyField` and `sliceRank_le39` (`Partition39.lean:27-30`, `:44-47`, `:53-57`), with the same
+  binders (`p q : Type`, resp. `a b c : Type`, finite, with decidable equality where those require it). The only
+  added hypotheses are those on `α₂A`, and `f2A_root` shows that they can be met.
+- No hypothesis stands for an unproved result, so "no named input", as the documents say, is right.
+
+### Comparison with Theorem 1.2 (1) (`main.tex:99-106`)
+
+- **Positivity.** The paper states it on `(log₂(6/5), 1/2)`; `f2A_bases_pos` proves it for every `α > log₂(6/5)`,
+  which contains the paper's claim.
+- **"The equation `f_{2A}(α) = 1/4` has a unique root `α_{2A}* ≈ 0.384359 > 3/8`."**
+  - Existence: `f2A_root` gives a root in `(3/8, 39/100)`, a subset of `(log₂(6/5), 1/2)`.
+  - "`> 3/8`": `f2A_root_bounds` holds for every root in `(log₂(6/5), 1/2)`, so for the paper's `α_{2A}*`; it
+    also gives `α_{2A}* < 39/100`.
+  - Not formalized: the uniqueness, and the decimal value beyond the enclosure `(3/8, 39/100)`. A bisection gives
+    `α_{2A}* = 0.3843586…`, inside the enclosure and as in the paper. The paper's endpoint values
+    `f_{2A}(log₂(6/5)) ≈ 0.0221` and `f_{2A}(1/2) ≈ 0.6337` (`main.tex:308`) agree with mine (`0.02205`, `0.63373`).
+- **The existence of `c(α)`.** `thm12_1` and its two variants give the bound with `c(α) = 1/2 ∈ (0, 1]` for every
+  `0 < α < α₂A`, for every root `α₂A` in `(log₂(6/5), 1/2)`. The paper's unique root is such a root, so the claim
+  holds without uniqueness, as the documents say. The bound holds for every `r ≥ 0`, which contains "for all
+  `r ≥ 1`". `M(r)` is covered by the bound for every matrix space over every infinite field (`FORMALIZATION.md`,
+  Differences, item 3), and `SR_F(T)` by `thm12_1_sliceRank`.
+- **"In particular, `2r − (2/3) r^{3/8}`"** is `coupled38` with its variants, unchanged since version 2.
+- The documents state what is not formalized: `FORMALIZATION.md:333-335` (uniqueness and value), Differences,
+  item 13 (`:326-329`), and the release description, lines 134–137.
+
+### Docstrings
+
+- The module docstring (`:4-19`) describes the definitions, `f2A_eq`, `f2A_bases_pos`, the two bounds, the root
+  and `thm12_1` exactly as stated: "has a root in `(3/8, 39/100)`", "every root in `(log₂(6/5), 1/2)` lies in
+  `(3/8, 39/100)`", and the existence claim "for every root `α_{2A}` … and every `0 < α < α_{2A}`".
+- The docstrings of the theorems match their statements; the directions of `rpow39_le` and `le_rpow10039` are
+  stated correctly ("`x^{39/100} ≤ M` from `x^39 ≤ M^100`", "`L ≤ x^{100/39}` from `L^39 ≤ x^100`").
+
+### Findings
+
+1. **NIT, `PaperVIII/Roots2A.lean:5` and `:14-15`.** The title speaks of "the root `α_{2A}*`", the paper's name for
+   the unique root, and the module docstring nowhere says that uniqueness is not proved; only the documents say
+   so. The statements themselves are worded correctly ("a root", "every root").
+   - Fix (at the next change of the Lean sources, since it needs a new clean build): "roots of `f_{2A}(α) = 1/4`"
+     in the title, and at `:15` "Uniqueness is not proved; the bound does not need it."
+
+---
+
+## (b) Proofs: PASS
+
+I re-derived every step.
+
+### `two_rpow_neg_eq`, `f2A_eq` (`:35-48`)
+
+- `2^{−α} = (2^α)⁻¹ = (2⁻¹)^α` (`Real.rpow_neg`, `Real.inv_rpow`, base `2 ≥ 0`), and `2⁻¹ = 1/2`.
+- After unfolding `teff`, the two base identities are polynomial identities in `2^{−α}` (`ring`), computed in
+  part (a); then `two_rpow_neg_eq` rewrites `2^{−α}` as `(1/2)^α`.
+
+### `rpow39_le`, `le_rpow10039` (`:51-57`)
+
+- `e39` and `e10039` (`Thr39.lean:26`, `:28`) write `39/100` and `1/(39/100)` as quotients of natural numbers.
+  `rpow_natdiv_le` and `le_rpow_natdiv` (`Thr38.lean:38-46`) give, for `x, M, L ≥ 0` and `n ≠ 0`,
+  `x^{m/n} ≤ M` from `x^m ≤ M^n` and `L ≤ x^{m/n}` from `L^n ≤ x^m` (the `n`-th power is monotone on
+  `[0, ∞)`). With `(m, n) = (39, 100)` and `(100, 39)` these are the two lemmas.
+- They are the converse directions of `le_rpow39` and `rpow10039_le` in `Thr39.lean`; the names do not clash.
+
+### `two_rpow_neg_lt_56`, `logb_65_pos`, `logb_65_lt_38` (`:60-77`)
+
+- `2^{log₂(6/5)} = 6/5` (`Real.rpow_logb`), so `log₂(6/5) < α` gives `6/5 < 2^α` (base `2 > 1`), and
+  `(1/2)^α = (2^α)⁻¹ < (6/5)⁻¹ = 5/6`.
+- `log₂(6/5) > 0` since `6/5 > 1`.
+- `log₂(6/5) < 3/8` is `6/5 < 2^{3/8}` (`Real.logb_lt_iff_lt_rpow`). `le_rpow38` gives `1.29 ≤ 2^{3/8}` from
+  `1.29⁸ = 7.6686… ≤ 8 = 2³`, and `6/5 < 1.29`.
+
+### `f2A_bases_pos` (`:80-89`)
+
+- `0 < x < 5/6`. The first base `x(1 + x)/5` is positive.
+- The hint `(5/6 − x)(5/6 + x) > 0` gives `x² < 25/36`, so `10 − x − 11x² > 10 − 5/6 − 275/36 = 55/36 > 0`.
+  (The second base vanishes at `x = 10/11`, i.e. `α = log₂(11/10)`, as in the paper.)
+
+### `f2A_lt_quarter` (`:92-121`), for `log₂(6/5) < α ≤ 3/8`
+
+- `x ≥ (1/2)^{3/8}` (exponent `α ≤ 3/8`, base `1/2 < 1`), and `(1/2)^{3/8} ≥ 0.7711`; also `x < 5/6`.
+- First base: the hint `(5/6 − x)(x + 11/6) > 0` is `55/36 − x − x² > 0`, so `x(1 + x)/5 < 11/36`, the value
+  at `x = 5/6`.
+- Second base: the hint `(x − 0.7711)(11x + 11 · 0.7711 + 1) ≥ 0` is `11x² + x ≥ 11 · 0.7711² + 0.7711`, so the
+  base is at most its value at `x = 0.7711`, `0.537670538 ≤ 0.5377`. It is positive as in `f2A_bases_pos`.
+- `1/α ≥ 8/3` (`α ≤ 3/8`), and for a base in `(0, 1]` a larger exponent gives a smaller power
+  (`Real.rpow_le_rpow_of_exponent_ge`); then monotonicity in the base (`Real.rpow_le_rpow`) and `rpow83_le`:
+  `f2A α ≤ (11/36)^{8/3} + 0.5377^{8/3} ≤ 0.0425 + 0.192 = 0.2345 < 1/4`.
+
+### `quarter_lt_f2A` (`:124-164`), for `39/100 ≤ α < 1/2`
+
+- `x ≤ (1/2)^{39/100} ≤ 0.7632` (`rpow39_le`) and `x ≥ (1/2)^{1/2} ≥ 0.7071` (`le_rpow_natdiv` with
+  `(m, n) = (1, 2)`; the statement is rewritten from `((1 : ℕ) : ℝ)/((2 : ℕ) : ℝ)` to `1/2`).
+- First base: hint `(x − 0.7071)(x + 1 + 0.7071) ≥ 0`, i.e. `x + x² ≥ 0.7071 + 0.7071²`, so the base is at least
+  `0.241418082 ≥ 0.2414`; and at most `0.269134848 ≤ 1` (value at `0.7632`).
+- Second base: hint `(0.7632 − x)(11x + 11 · 0.7632 + 1) ≥ 0`, so the base is at least `0.565916672 ≥ 0.5659`; and
+  with `x² ≥ 0.7071²` it is at most `0.758601098 ≤ 1`.
+- `1/α ≤ 100/39`, and for a base in `(0, 1]` the smaller exponent gives the smaller power; with `le_rpow10039`:
+  `f2A α ≥ 0.2414^{100/39} + 0.5659^{100/39} ≥ 0.026 + 0.232 = 0.258 > 1/4`.
+
+### The numerical bounds, checked with exact fractions
+
+| Bound | Lean check | Exact comparison | Ratio left/right |
+|---|---|---|---|
+| `2^{−3/8} ≥ 0.7711` | `le_rpow38` | `0.7711⁸ ≤ (1/2)³` | `0.999944` |
+| `2^{3/8} ≥ 1.29` | `le_rpow38` | `1.29⁸ ≤ 2³` | `0.9586` |
+| `(11/36)^{8/3} ≤ 0.0425` | `rpow83_le` | `(11/36)⁸ ≤ 0.0425³` | `0.9898` |
+| `0.5377^{8/3} ≤ 0.192` | `rpow83_le` | `0.5377⁸ ≤ 0.192³` | `0.9872` |
+| `2^{−39/100} ≤ 0.7632` | `rpow39_le` | `(1/2)³⁹ ≤ 0.7632¹⁰⁰` | `0.9908` |
+| `2^{−1/2} ≥ 0.7071` | `le_rpow_natdiv` | `0.7071² ≤ 1/2` | `0.99998` |
+| `0.2414^{100/39} ≥ 0.026` | `le_rpow10039` | `0.026³⁹ ≤ 0.2414¹⁰⁰` | `0.8133` |
+| `0.5659^{100/39} ≥ 0.232` | `le_rpow10039` | `0.232³⁹ ≤ 0.5659¹⁰⁰` | `0.9551` |
+
+- All eight hold. The tightest is `2^{−3/8} = 0.7711054… ≥ 0.7711`.
+- The base bounds hold in exact arithmetic: `x(1 + x)/5 = 11/36` at `x = 5/6`; `(10 − x − 11x²)/5` is
+  `0.537670538` at `0.7711`, `0.565916672` at `0.7632`, `0.758601098` at `0.7071`, and `11/36` at `5/6`;
+  `x(1 + x)/5` is `0.241418082` at `0.7071` and `0.269134848` at `0.7632`.
+- The two sums, `0.2345 < 1/4 < 0.258`, bound `f_{2A}` on the whole of each range. For comparison, in floating
+  point `f_{2A}(3/8) = 0.2225` and `f_{2A}(39/100) = 0.2671`.
+
+### `f2A_continuousOn` (`:167-187`)
+
+- On `[3/8, 39/100]`, `f2A` agrees with the form of `f2A_eq` (`Set.EqOn`, `ContinuousOn.congr`).
+- `α ↦ (1/2)^α` is continuous (base `≠ 0`), and `α ↦ 1/α` is continuous on the interval (`α ≥ 3/8 > 0`). A power
+  `b(α)^{e(α)}` is continuous where `e(α) > 0` (the second case of the continuity lemma for `rpow`), so no sign
+  condition on the bases is needed.
+
+### `f2A_root_bounds`, `f2A_root` (`:190-209`)
+
+- If `α ≤ 3/8`, then `f2A α < 1/4` (`f2A_lt_quarter`); if `α ≥ 39/100`, then `f2A α > 1/4` (`quarter_lt_f2A`).
+  Either contradicts `f2A α = 1/4`.
+- `f2A(3/8) < 1/4 < f2A(39/100)` (the two lemmas, using `log₂(6/5) < 3/8` and `39/100 < 1/2`), and the
+  intermediate value theorem on `[3/8, 39/100]` (`intermediate_value_Icc`) gives `c` with `f2A c = 1/4`. Since
+  `c ∈ [3/8, 39/100]` lies in `(log₂(6/5), 1/2)`, `f2A_root_bounds` puts it in the open interval.
+
+### `thm12_1`, `thm12_1_anyField`, `thm12_1_sliceRank` (`:213-233`)
+
+- `f2A_root_bounds` gives `α₂A < 39/100`, so `α < 39/100`, and `defect_le39` (resp. its variants) applies with
+  `hα0`.
+- `defect_le39` (`Partition39.lean:27-41`, unchanged since version 2) treats `crk X = 0` (`0^α = 0` for `α > 0`)
+  and `crk X ≥ 1` (`r^α ≤ r^{39/100}`) from `coupled39`.
+
+### Paper and Lean
+
+- The paper gets uniqueness and location from the monotonicity of both terms on `(log₂(11/10), 1/2]` (derivative
+  of `log a(y)/log y` and `log b(y)/log y`) and from the endpoint values (`main.tex:308`). The Lean avoids
+  monotonicity: uniform bounds on `(log₂(6/5), 3/8]` and `[39/100, 1/2)` and the intermediate value theorem. This
+  gives existence and location but not uniqueness, as the documents say.
+- The Lean bound for `α < α₂A` comes from the explicit bound of Theorem 1.2 (2) (`coupled39`, through
+  `defect_le39`) with `c = 1/2`. The paper proves part (1) from Section 4, part (1), with `c(α) = R₀^{−α}`
+  (`main.tex:342`), and conversely uses part (1) for `α < α_{2A}*` in part (2) (`main.tex:363`). There is no
+  circularity in the Lean: `coupled39` uses only the explicit bound `coupled38` of part (1), for its base range.
+
+### Findings
+
+None.
+
+---
+
+## (c) Changes and the deferred finding: PASS with nits
+
+### Changes from the second stage
+
+- **`diff -rq`** between the sources of the second stage of version 3 and the final sources of version 3 lists
+  exactly four paths: `AxiomsCheck/PaperVIIIAxioms.lean`, `DEPS.txt` and `PaperVIII/Main.lean` differ, and
+  `PaperVIII/Roots2A.lean` is new (171 files against 170).
+- **`Main.lean`.** The two hunks (`:42-46` and `:57-62`) lie inside the docstring `/-! … -/` (`:5-63`). With
+  comments and docstrings removed, the code is the same four tokens (`module`, `public import PaperVIII.CubeRoot`)
+  as in the second stage and in version 2.
+- **The axiom check.** One import (`import PaperVIII.Roots2A`, `:9`) and six lines `#print axioms` (`:77-82`), for
+  `f2A_bases_pos`, `f2A_root`, `f2A_root_bounds`, `thm12_1`, `thm12_1_anyField` and `thm12_1_sliceRank`, the
+  declarations of the two new rows of the statements table. The other lines are unchanged.
+- **`DEPS.txt`.** The axiom-check entry (`:49`) gains `PaperVIII/Roots2A.lean`, and the new entry
+  `PaperVIII/Roots2A.lean PaperVIII/Partition39.lean PaperVIII/Roots1.lean` (`:170`) matches the imports
+  (`Roots2A.lean:1-2`). No declaration of `Roots1.lean` is used; the import brings in the continuity lemmas for
+  `rpow` that `Roots1.lean` imports from Mathlib. This is harmless.
+- **Relative to version 2**, by `diff -rq` against the shipped version-2 tree: `Main.lean`, the axiom check and
+  `DEPS.txt` changed, and `PartitionInf.lean`, `Roots1.lean` and `Roots2A.lean` are new. This is what the release
+  description says (lines 51–54).
+
+### The deferred finding (c) 1 of the audit of the second stage
+
+That finding had two parts. Both are resolved.
+
+| Part | Then | Now |
+|---|---|---|
+| lead sentence of Theorem 1.2 (2)–(3) | named `Coupled39.lean`, `Partition.lean` and `Partition39.lean` only | `:42-43`: "…, `Partition39.lean` and `PartitionInf.lean`, which are not imported here either" |
+| closing sentence on `α₁*` | cited `f1_lt_one_of_lt` without stating it | `:58-59`: "and `f₁(α) < 1` for `0 < α < α₁*` (`f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt`)" |
+
+- The wording follows the fix proposed then. As proposed, the change waited for the next change of the Lean
+  sources, and it is covered by the clean build of part (d).
+
+### The new sentence (`:59-62`)
+
+- "Every root of `f_{2A}(α) = 1/4` in `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)`, and one exists
+  (`f2A_root_bounds`, `f2A_root`)" is right and claims no uniqueness.
+- "with the bound for `α ≤ 39/100` this gives the existence claim of Theorem 1.2 (1) (`thm12_1`,
+  `thm12_1_anyField`, `thm12_1_sliceRank`)" is right; that bound is `defect_le39`, named at `:50`.
+- The summary is accurate. Two points of completeness remain (findings 1–2).
+
+### Findings
+
+1. **NIT, `PaperVIII/Main.lean:59-62`.** The sentence does not name `f2A_bases_pos`, the positivity claim of
+   Theorem 1.2 (1), which the axiom check prints. It cites the existence claim without its form (`c = 1/2`, for
+   every root), which is the pattern of the second part of the deferred finding.
+   - Fix (optional): "…, and one exists (`f2A_root_bounds`, `f2A_root`); both bases of `f_{2A}` are positive for
+     `α > log₂(6/5)` (`f2A_bases_pos`). With `defect_le39` this gives, for every such root `α_{2A}` and every
+     `0 < α < α_{2A}`, the bound `2r − (1/2) r^α`: the existence claim of Theorem 1.2 (1) (…). The uniqueness of
+     the root is not proved."
+2. **NIT, `PaperVIII/Main.lean:30` and `:35`.** "Theorem 1.2 (1) and Theorem 1.1 (1) are in the modules
+   `Coupled.lean` and `Exponents.lean`" and the bullet "**Theorem 1.2 (1)** (`coupled38`)" are unqualified, while
+   `:61` now places "the existence claim of Theorem 1.2 (1)" in `Roots2A.lean`. The wording is unchanged since
+   version 2.
+   - Fix (optional): "the explicit bound of Theorem 1.2 (1)" at both places, as `FORMALIZATION.md:52` has it.
+
+Both changes need a new clean build and can wait for the next change of the Lean sources; `FORMALIZATION.md`
+lists every module and statement.
+
+Observation: `Main.lean:13` has 124 characters (unchanged since version 2). The 120-character rule is one for the
+documents only.
+
+---
+
+## (d) Build and hygiene: PASS with nits
+
+- **Modules and exit codes.** The results file has its start and end lines and 170 entries, one for each `.lean`
+  file of the final sources, each with `rc=0`. Every timing file ends with "Exit status: 0", and every command
+  compiles the file of its entry into the build directory of the run.
+- **Commands.** All 170 read `nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false
+  --threads=1 -o … -i … <file>`, with the toolchain `v4.35.0`.
+- **Order.** Every module started after all the modules it imports had finished (by `DEPS.txt`); there is no
+  violation. `PaperVIII/Roots2A.lean` compiled in 12.55 s, followed by the Paper VIII axiom check.
+- **Outputs.** 168 outputs are empty; only the two axiom-check outputs are not.
+- **Axiom lines.**
+  - Paper VIII: 72 lines, with the names in the order of the `#print axioms` lines, each
+    `[propext, Classical.choice, Quot.sound]`. The first 66 lines are byte-identical to those of the second stage;
+    the six new ones follow.
+  - Paper III: 161 lines, byte-identical to the second stage: 156 with the three axioms and five with `propext`
+    and `Quot.sound` only (`H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le`,
+    `defect_ge_of_threshold`).
+  - All 233 lines are within `propext`, `Classical.choice` and `Quot.sound`.
+- **Sources.** `SOURCES.sha256` has 171 entries (170 `.lean` files and `DEPS.txt`) and equals the hashes of the
+  final sources exactly. The internal checksum list of the build, made when the sources were sent to the build
+  machine (whereas `SOURCES.sha256` is made when the logs are saved), lists the same 171 files with the same
+  hashes; so the tree that was built is the final sources. The build started after the last change of the sources.
+- **`DEPS.txt`.** The copy in the logs is byte-identical to that of the sources; its 170 entries equal the
+  `import` and `public import` lines of their files, in order.
+- **Hygiene.** No `sorry`, `axiom`, `native_decide` or `set_option` in `PaperIII/` and `PaperVIII/`; in the
+  modules of the Paper VII record only the linter option of `MLNC/TightSup.lean:14`. Module counts: 38 under
+  `PaperIII/`, 26 under `PaperVIII/`, 104 of the Paper VII record (18 + 10 + 37 + 21 + 14 + 4) and two axiom
+  checks, 170 in all.
+- **Sanitization.** Run in memory on all 342 log files that would be shipped, the sanitization of the packaging
+  tool leaves none of the internal strings it checks for; the commands then read `nice -n 19 lean … -o
+  build/PaperVIII/Roots2A.olean …`, and the start line names a generic build machine.
+
+### Findings
+
+1. **NIT (unchanged since version 2), the release description, line 173.** "the options were
+   `-DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false`": the recorded commands also pass
+   `--threads=1` (and run under `nice -n 19`), as the shipped logs show. Neither affects the result.
+   - Fix (optional): "…`-DrelaxedAutoImplicit=false` (and `--threads=1`), from an empty output directory".
+
+Observation: the logs do not record the commit of the prebuilt Mathlib (the release description, lines 159–160
+and 171–172), so I could not check it.
+
+---
+
+## (e) Documents: PASS with nits
+
+### What I checked
+
+- **Counts.** `PaperVIII/`: 26 modules (`FORMALIZATION.md:29`; the release description, lines 17 and 146);
+  170 modules in all (`FORMALIZATION.md:346`); 72 declarations in the axiom check, "the 16 of version 1, all named
+  in `PaperVIII/Main.lean`, and the 56 added in versions 2 and 3, all named in the statements table"
+  (`FORMALIZATION.md:31-32`; the release description, line 24). Compared by name: the first 16 names of the axiom
+  check all occur in `Main.lean`, and the 56 others all occur, in backquotes, in the table.
+  The filled line counts are consistent: `5,236 = 4,997 + 235 + 4` (the new module and the four new docstring
+  lines) and `37,012 = 36,766 + 235 + 4 + 7` (with the seven new lines of the axiom check).
+- **The two new rows** (`FORMALIZATION.md:57-58`). Row 57 states `thm12_1` and its variants as proved, with
+  "none" as inputs. Row 58 states `f2A_bases_pos` (for every `α > log₂(6/5)`), `f2A_root` and `f2A_root_bounds`
+  as proved (but see finding 1).
+- **Note 21** (`FORMALIZATION.md:246-255`). The bases, the condition `x < 5/6`, the two ranges, all constants and
+  the logic match the proofs of part (b) (but see finding 2).
+- **Differences, item 11** (`:317-321`): right; "stated for every such root" matches the Lean (but see
+  finding 3). **Item 13** (`:326-329`): the paper's monotonicity range `(log₂(11/10), 1/2]` and its uniqueness
+  claim are rendered correctly (`main.tex:308`), and so is what the Lean proves; "Uniqueness is not needed for the
+  existence claim" is right.
+- **"Not formalized"** (`:333-335`): the uniqueness and the value of `α_{2A}*`, with the proved parts (existence,
+  positivity, location) listed in parentheses, and the roots `α_vlo0`, `α₂*`. Correct and complete. The other
+  items are unchanged and still correct.
+- **The release description.** "What is new in version 3" (lines 47–51) and "What is formalized" (lines
+  107–109) state `thm12_1` and its variants, `f2A_root`, `f2A_root_bounds` and (in "What is new")
+  `f2A_bases_pos` correctly. "Not formalized" (lines 134–137) names the uniqueness and the value of `α_{2A}*`, and
+  says that the existence of `c(α)` for `α ≤ 39/100` covers Theorem 1.2 (1) (`thm12_1`). The sentence on unchanged
+  files (lines 53–54) is exact (part (c)).
+- **`NOVELTY.md:11-13`**: "and the existence claim of Theorem 1.2 (1), with the location of the root `α_{2A}*`" is
+  right. The date line ("repeated for this version") is unchanged; I could not check the searches, as I may not
+  search.
+- **Wording.** In the three documents, after filling: no absolute path; no internal name of a work folder, agent,
+  session or build run; none of the terms that the public-record rules exclude (results without inputs are
+  described as having "no named input"); no server or machine jargon; none of the placeholder names left. The
+  acknowledgement of the release description speaks of "AI agents" in general (unchanged since version 2), which
+  is not an internal name.
+- **Line lengths after filling.** No line other than a table row exceeds 120 characters: the longest are 116
+  (the release description, line 21), 118 (`FORMALIZATION.md`) and 112 (`NOVELTY.md`). Line 34 of the release
+  description has 112 characters with both DOIs filled in.
+
+### Findings
+
+1. **NIT, `FORMALIZATION.md:58`.** The row is headed "Theorem 1.2 (1), the analytic statements used". No Lean proof
+   uses `f2A_bases_pos`, and `thm12_1` does not use `f2A_root` (it only shows that the hypotheses of `thm12_1` can
+   be met).
+   - Fix: "Theorem 1.2 (1), the analytic statements:".
+2. **NIT, `FORMALIZATION.md:251-252`** (note 21, second bullet). It does not say that both bases are at most `1`,
+   which is what makes the smaller exponent `1/α ≤ 100/39` give a lower bound (the Lean proves both facts); the
+   first bullet says so for its case.
+   - Fix: "the exponent is `1/α ≤ 100/39`, both bases lie in `(0, 1]`, and `0.7071 ≤ x ≤ 0.7632`, so …".
+3. **NIT, `FORMALIZATION.md:317-321`** (Differences, item 11). Unlike item 7 for Theorem 1.1 (1), the item does not
+   say that `c(α) = 1/2` replaces the paper's `c(α) = R₀^{−α}` (`main.tex:342`), nor that the Lean route to the
+   existence claim of Theorem 1.2 (1) goes through the explicit bound of Theorem 1.2 (2) (`coupled39`, with the lift,
+   the chain and the thresholds at `39/100`), while the paper proves part (1) from Section 4, part (1), alone.
+   - Fix: add "This replaces the paper's `c(α) = R₀^{−α}`. The Lean proof thus uses the proof of Theorem 1.2 (2)
+     (Section 4, part (2)), which the paper's proof of part (1) does not."
+4. **NIT, the release description, lines 47–50.** The item presents the existence claim of Theorem 1.2 (1) as new.
+   Version 2 already derived that claim from `defect_le39`, using the paper's value `α_{2A}* ≈ 0.384359` (version 2,
+   `FORMALIZATION.md`, Differences, item 11, and its release description, "Not formalized"). What version 3 adds is
+   the Lean statement in terms of `f_{2A}` with the location of the root, which removes that dependence. The item
+   on `α₁*` (lines 44–46) makes the corresponding link to version 2.
+   - Fix: append "Version 2 derived this claim from `defect_le39` with the paper's value of `α_{2A}*`; it now rests
+     on the location of the root proved in Lean."
+
+---
+
+## Overall verdict: PASS with nits
+
+| Part | Verdict |
+|---|---|
+| (a) Statements | PASS with nits |
+| (b) Proofs | PASS |
+| (c) Changes and the deferred finding | PASS with nits |
+| (d) Build and hygiene | PASS with nits |
+| (e) Documents | PASS with nits |
+
+- **Statements.** `teff` and `f2A` are the paper's `t_eff` and `f_{2A}`.
+  - `f2A_bases_pos` proves the positivity of both bases for every `α > log₂(6/5)`, which contains the paper's
+    interval.
+  - `f2A_root` and `f2A_root_bounds` prove that a root exists and that every root in `(log₂(6/5), 1/2)` lies in
+    `(3/8, 39/100)`; so the paper's `α_{2A}* > 3/8`.
+  - `thm12_1` and its two variants give the existence claim of Theorem 1.2 (1) with `c(α) = 1/2`, for every such
+    root, with no named input.
+  - The uniqueness and the decimal value of `α_{2A}*` are not formalized, as the documents say. A bisection gives
+    `0.3843586…`.
+- **Proofs.** I re-derived every step by hand. All eight numerical bounds hold in exact arithmetic (the tightest
+  is `0.7711⁸ ≤ 1/8`, ratio `0.99994`), and so do all base bounds. The uniform bounds `0.2345 < 1/4 < 0.258`
+  locate every root, and the intermediate value theorem gives one.
+- **Changes.** Exactly the four expected paths changed. `Main.lean` changed in its docstring only, and the deferred
+  finding (c) 1 of the audit of the second stage is resolved in both its parts.
+- **Build.** The clean build of the final sources compiled all 170 modules with `rc=0` and no messages.
+  - All 72 + 161 axiom lines are within `propext`, `Classical.choice` and `Quot.sound`.
+  - `SOURCES.sha256` and the internal checksum list of the build match the final sources exactly, and `DEPS.txt`
+    matches the imports.
+- **Documents.** The counts are right. The new rows, note 21, Differences, items 11 and 13, "Not formalized",
+  "What is new in version 3" and "What is formalized" are accurate. The wording rules hold, and all lines stay
+  within 120 characters after filling.
+
+No BLOCKER, no MAJOR and no MINOR finding.
+
+Optional (NIT):
+- documents, no new build:
+  - `FORMALIZATION.md:58`: "the analytic statements used" ((e) 1);
+  - `FORMALIZATION.md:251-252`: note 21, the bases are at most `1` ((e) 2);
+  - `FORMALIZATION.md:317-321`: Differences, item 11, the constant and the route ((e) 3);
+  - the release description, lines 47–50: the link to version 2 ((e) 4);
+  - the release description, line 173: `--threads=1` ((d) 1, unchanged since version 2);
+- Lean docstrings, which would need a new clean build:
+  - `Roots2A.lean:5`, `:14-15`: the title and the missing remark on uniqueness ((a) 1);
+  - `Main.lean:59-62`: `f2A_bases_pos` and the form of the claim ((c) 1);
+  - `Main.lean:30`, `:35`: "the explicit bound of Theorem 1.2 (1)" ((c) 2).
+
+  These can wait for the next change of the Lean sources.
+
+Observation: in the published audit file, the audit of the second stage calls its tree "the final sources of
+version 3", the name this audit uses for the present tree. The header of that file could say that Part 5's final
+sources are those of the second stage.
+
+---
+
+## Final check
+
+Scope: the release as it is to be published:
+- the pack: `paper8_lean.tar.gz`, `FORMALIZATION.md`, `NOVELTY.md`, `AUDIT.md`, `AUDIT_RESOLUTION.md`, `logs/full/`
+  and `SHA256SUMS`;
+- the wrappers: the release description, `CITATION.cff`, `LICENSE`, `lakefile.toml`, `lean-toolchain` and
+  `SHA256SUMS`, with all placeholders filled.
+
+I compared them with their origins: the final sources, the raw logs of the final clean build, the document
+templates, the inputs of the public audit files, and the pack and the wrappers of version 2; for the included parts
+also with the tarball of version 1, version 6 of the Paper III Lean record and a local copy of version 1 of the
+Paper VII Lean record. I did not prepare the release. I built nothing and ran no Lean or Lake, and I changed no file
+except this one, to add this section. All checks are read-only: `sha256sum`, `cmp`, `diff`, `tar` (extraction into
+a scratch folder outside the release folders), and Python checks of my own. The first `sha256sum -c` was run from
+inside the two release folders; it writes nothing, and I repeated the verification from outside. All other checks
+ran outside the release folders.
+
+### 1. Integrity: PASS
+
+- **Checksums.** `sha256sum -c` passes for the pack (347 entries: the four documents, the tarball and 342 log
+  files) and for the wrappers (5 entries). In both, the entry set equals the file set, and there are no hidden
+  files, empty folders or symbolic links. The pack's list writes its paths with a leading `./`, as in version 2.
+- **Tarball and final sources.** The tarball (`f8781ed5…`) holds 171 files under `lean/`: the 170 `.lean` files and
+  `DEPS.txt`. `diff -r` between the extracted tree and the final sources is empty. The `SOURCES.sha256` of the final
+  clean build (171 entries) matches the extracted tree, with equal entry and file sets, and the internal checksum
+  list of the build lists the same 171 files with the same hashes. The last change of the sources precedes the
+  start of the build.
+- **Determinism.** The gzip header has MTIME 0 and no file name. The 181 tar members (10 folders, 171 files) are in
+  name order, with one fixed time (2026-12-21 00:00:00 UTC), owner and group 0 with empty names, modes 0664 and
+  0775, and no extended headers. Rebuilt in memory from the extracted files with these fields, the uncompressed tar
+  stream equals the shipped one byte for byte (and likewise for version 2). The 175 members whose content is
+  unchanged since version 2 have byte-identical tar headers in both tarballs.
+- **Against version 2.** The checksums of the version-2 pack and wrappers pass. `diff -r` with the extracted
+  version-2 tree reports exactly:
+  - the new modules `PaperVIII/PartitionInf.lean` (87 lines), `PaperVIII/Roots1.lean` (179) and
+    `PaperVIII/Roots2A.lean` (235);
+  - `PaperVIII/Main.lean`: lines 42–46 and 53–62, all inside the module docstring (lines 5–63); the code
+    (`module`, `public import PaperVIII.CubeRoot`) is unchanged;
+  - `AxiomsCheck/PaperVIIIAxioms.lean`: three imports and twelve `#print axioms` lines (60 to 72);
+  - `DEPS.txt`: the entries of the three new modules, and the three as dependencies of the axiom-check entry. All
+    170 entries equal the in-package imports of their files.
+
+### 2. Logs: PASS
+
+- **File set.** The raw logs have 344 files and `logs/full/` 342: all except `SOURCES.sha256` and the internal
+  checksum list of the build.
+- **Substitutions.** I compared every shipped file with its raw counterpart, character by character. 171 files are
+  byte-identical (the 170 `.out` files and `DEPS.txt`). The other 171 (the 170 `.time` files and `RESULTS.txt`)
+  have the same number of lines and differ only by:
+  - the compiler path, replaced by `lean` (170 times);
+  - absolute output paths, made relative (`build/…`, 340 times);
+  - the host name, replaced by `build-machine` (once, `RESULTS.txt:1`).
+
+  No other difference occurs, and no absolute path or user, folder, build-run or machine name remains.
+- **Results.** `RESULTS.txt` has `START`, 170 module lines and `ALLDONE`. The 170 names are the 170 source modules,
+  each once, all with `rc=0`, and no module started before every module it imports had finished. All `.time` files
+  report `Exit status: 0`; each compiles its own file into `build/` with `nice -n 19 lean -DElab.async=false
+  -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1`. `logs/full/DEPS.txt` equals `lean/DEPS.txt`.
+- **Outputs.** Only `AxiomsCheck_PaperIIIAxioms.out` and `AxiomsCheck_PaperVIIIAxioms.out` are non-empty.
+  - `PaperVIII`: 72 lines, equal in order to the 72 `#print axioms` lines, each
+    `[propext, Classical.choice, Quot.sound]`.
+  - `PaperIII`: 161 lines, equal in order to its 161, 156 with these three axioms and 5 with `[propext, Quot.sound]`.
+
+### 3. Documents and wrappers: PASS
+
+- **Copied documents.** `FORMALIZATION.md` and `NOVELTY.md` are byte-identical to their origins, and `AUDIT.md` and
+  `AUDIT_RESOLUTION.md` to the composed public files (section 4).
+- **Release description.** It equals its template except the five placeholders, each filled once within its line
+  (lines 17, 21, 27 and 34):
+  - recomputed from the final sources, the 26 `PaperVIII` modules have 5,236 lines and all 170 `.lean` files
+    37,012 (the newline count and Python's line split agree, and every file ends with a newline);
+  - the DOIs are `10.5281/zenodo.25510861` (version 1) and `10.5281/zenodo.25518595` (version 2), both on line 34,
+    and `10.5281/zenodo.25508796` (the Paper VII Lean record, line 21), each in backquotes after "Zenodo";
+  - no placeholder, zero DOI or to-do marker is left in the wrappers, `FORMALIZATION.md`, `NOVELTY.md` or the Lean
+    sources; the audits mention placeholder names and a zero DOI only where they discuss the template.
+- **`lakefile.toml`** parses as TOML and differs from version 2's only in `version = "0.3.0"`. It has nine
+  `[[lean_lib]]` entries, each with the glob of its own name, requires Mathlib at rev
+  `56a005855ea17e0b0958f73ec801ae140b0a1679` and sets `Elab.async = false` in `[leanOptions]`. The default targets
+  are the eight libraries other than `AxiomsCheck`, as in version 2.
+- **`CITATION.cff`** parses as YAML and differs from version 2's only in `version: "3"`. It references the paper,
+  version 6 of the Paper III Lean record and version 1 of the Paper VII Lean record.
+- **`LICENSE` and `lean-toolchain`** (`leanprover/lean4:v4.35.0`) are byte-identical to version 2's.
+- **Claims checked against the sources:**
+  - the hygiene sentences: no `sorry`, `admit`, `axiom` declaration, `native_decide` or `set_option` in `PaperIII`,
+    `PaperVIII` and `AxiomsCheck`, and in the included modules only `set_option linter.unusedSectionVars false`
+    (`MLNC/TightSup.lean:14`);
+  - the list of files changed since version 2 (release description, lines 52–55);
+  - the statements of the twelve new declarations (`pr_any_of`, `pr38_any`, `pr39_any`, `f1_root`,
+    `f1_root_bounds`, `f1_lt_one_of_lt`, `f2A_bases_pos`, `f2A_root`, `f2A_root_bounds`, `thm12_1`,
+    `thm12_1_anyField`, `thm12_1_sliceRank`), as the release description, `FORMALIZATION.md` (rows at lines 56–58
+    and 78, notes 19–21) and `Main.lean` give them; the constants of note 21 are those of `Roots2A.lean`;
+  - the included parts: the 38 `PaperIII` modules and `AxiomsCheck/PaperIIIAxioms.lean` are byte-identical to
+    version 6 of the Paper III Lean record, and the 104 modules of the Paper VII record to the local copy of its
+    version 1, which holds the same 38 `PaperIII` modules; by `DEPS.txt`, the 104 reach 29 `PaperIII` modules, all
+    through `PaperIII.FinalForms` (`FORMALIZATION.md:18-20`).
+
+### 4. Public audit files: PASS (nits)
+
+- **Composition.** Composing both files again in memory from the current inputs reproduces the shipped `AUDIT.md`
+  and `AUDIT_RESOLUTION.md` byte for byte.
+  - `AUDIT.md` is the new header (lines 1–24), then the version-2 `AUDIT.md` from `# Part 1: version 1` on,
+    byte-identical, then Parts 4–6 (from lines 3126, 3605 and 4303).
+  - `AUDIT_RESOLUTION.md` is its header, as in version 2, then the version-2 file from `# Part 1: version 1` on,
+    byte-identical, then Parts 4–6 (from lines 271, 303 and 351).
+- **Part 4** differs from the internal audit of the first stage in 34 lines, and only in file names: the first-stage
+  names of `FORMALIZATION.md` and `NOVELTY.md` become the shipped names, and the template of the release description
+  becomes "the release description" or "the release description, line(s) …", with an en dash in ranges. I read all
+  34 pairs: every change keeps its meaning, and all findings (one MINOR, eight NITs), severities, verdicts, line
+  numbers and counts are unchanged. Seven of the changed lines now exceed 120 characters (finding 3).
+- **Parts 5 and 6** and the three new responses are their internal originals, verbatim; no substitution applies.
+- **Header.** The descriptions of the six parts match their headings and scopes, including the note on the "final
+  sources" and the superseded pack of Part 5. The paragraph on `logs/full/` is accurate: the shipped logs are those
+  of the build checked in Part 6, part (d) (170 modules; `Roots2A.lean` in 12.55 s in both), sanitized and without
+  the two hash lists, and the builds of Parts 4 and 5 (168 and 169 modules) belong to earlier stages. For the
+  opening sentence, see finding 1.
+- **Resolutions, spot-checked in the final files.**
+  - Part 4, points 1–9: the audits of versions 1, 2 and 3 in the Layout (release description, line 155);
+    `FORMALIZATION.md:24-26`; note 19 (lines 222–225 and its bullets); the row at line 78 (`r ≥ 2`); line 34 of the
+    release description (112 characters); its lines 38 and 40–41 (`F, a, b : Type`, `pr_any_of`) and 54–55
+    (dependencies); the docstrings of `PartitionInf.lean` and `Main.lean`. All are present.
+  - Part 5, items 1–7 and the seven points on its final check: the lead sentence of the `Main.lean` summary now
+    names `PartitionInf.lean` (lines 42–43, fixed in the final sources and checked in Part 6); the item on the root
+    `α₁*` in "What is formalized" (release description, lines 111–112); Differences, items 7 and 12; the separate
+    item for the value of `α₁*` (`FORMALIZATION.md:338`); the re-wrapped lines 40–42. The long lines of Part 4 and
+    the titles of `CITATION.cff` are kept, as decided there.
+  - Part 6, items 3–8: `--threads=1` (release description, line 174); "analytic statements on `f_{2A}`"
+    (`FORMALIZATION.md:58`); "at most `1`" in note 21 (line 248); Differences, item 11, with `c(α) = R₀^{−α}` and
+    the route through Theorem 1.2 (2) (lines 318–323); the link to version 2 (release description, lines 49–51);
+    the header sentence on Part 5. All are present.
+  - Part 6, items 1–2 (Lean docstrings, left for the next change of the sources): `Roots2A.lean` and `Main.lean`
+    are as compiled in the final clean build, and `FORMALIZATION.md` states what they omit (that the uniqueness of
+    `α_{2A}*` is not proved, in "Not formalized" and Differences, item 13; `f2A_bases_pos`; "explicit bound" for
+    `coupled38`).
+
+### 5. Public-record wording: PASS (nits)
+
+I scanned the four documents of the pack, both checksum lists, the wrappers, the 342 log files, and the 170 Lean
+sources and `DEPS.txt` of the tarball. They contain:
+- no absolute path, and no internal name of a work folder, agent, session, build run or machine;
+- no internal handoff term;
+- no generic reference to AI developers;
+- neither of the two words excluded for results stated without hypotheses; "no named input" is used;
+- no name of an unshipped tool; the audits name only standard tools and describe their own checkers generically.
+
+The remaining matches are generic or frozen:
+- `build-machine`, the sanitized host name; "agent" and "session" inside the descriptions of wording checks; "AI
+  agents" in the acknowledgement (release description, line 184), unchanged since version 2;
+- the Lean names `Bridge` and `MLNCBridge`, and the lower-case form of that library name in the docstring of the
+  included module `Bridge/Iface.lean:8`, unchanged since version 2;
+- the file name of the release description, only in the wrappers' `SHA256SUMS`;
+- the placeholder names of the template, only where the audits discuss it, and the internal names of the composed
+  public copies in Part 2 (`AUDIT.md:1577`, `:1966`, `:2095-2096`), shipped so with version 2;
+- Lean variable names such as `D1` and `d2` in included modules.
+
+No document, wrapper or Lean source has a byte-order mark, a carriage return, a tab, a control character or
+trailing whitespace; the timing logs keep the tabs of their machine format.
+
+Lines over 120 characters outside tables:
+- the release description: none (the longest is line 21, with 116; line 34 has 112); `FORMALIZATION.md`: none
+  (118); `NOVELTY.md`: none (112); `lakefile.toml`, `lean-toolchain` and `LICENSE`: none;
+- `CITATION.cff`: 2 (finding 3);
+- `AUDIT.md`: 22, of which 15 are in Parts 2–3, shipped so with version 2, and 7 in Part 4 (finding 3); none in the
+  header, Part 5 or Part 6;
+- `AUDIT_RESOLUTION.md`: 1, line 51 (206 characters, in Part 1, shipped so with versions 1 and 2).
+
+### 6. Consistency: PASS
+
+- **Modules.** 38/26/104 (18/10/37/21/14/4)/2 = 170 in the tarball, `RESULTS.txt`, `DEPS.txt`, the release
+  description (lines 17–25 and 147–150), `FORMALIZATION.md` (lines 16–18, 29 and 348) and Part 6.
+- **Declarations.** 72 are printed for `PaperVIII`: the 16 of version 1 (as in the axiom check of the version-1
+  tarball), each named in `Main.lean`, and 56 more (44 of version 2 and 12 of version 3), each in the Lean column of
+  the statements table; all 72 are declared in `PaperVIII/`. 161 are printed for `PaperIII`. The release description
+  (lines 24–25), `FORMALIZATION.md` (lines 31–32), the axiom checks, the logs and Part 6 agree.
+- **Statement names.** Every backquoted identifier of the release description, `FORMALIZATION.md` and `NOVELTY.md`
+  that names a declaration is declared in the sources; the other matches are library, module and Mathlib names,
+  notation and variables. `PaperVII.deltaM_ge_of_mmax` is, as the text says, in a module of the Paper VII record
+  that is not included. Every theorem presented as new in version 3 is among the 72 printed declarations.
+- **Versions.** Version 3 in the title of the release description, `"3"` in `CITATION.cff` and `0.3.0` in
+  `lakefile.toml`. The Paper III record is cited as version 6 and the Paper VII record as version 1 throughout.
+- **DOIs.**
+  - The paper: `10.5281/zenodo.25503975` (release description, `CITATION.cff`, `FORMALIZATION.md`, `NOVELTY.md`,
+    `Main.lean`).
+  - Version 6 of the Paper III record, `10.5281/zenodo.25500860`, and version 1 of the Paper VII record,
+    `10.5281/zenodo.25508796`: each in the release description, `CITATION.cff` and `FORMALIZATION.md`.
+  - Versions 1 and 2 of this record: `10.5281/zenodo.25510861` and `10.5281/zenodo.25518595` (release description,
+    line 34).
+  - Papers III, IV, VI and VII keep the DOIs of version 2 (release description, lines 11–14).
+- **Toolchain.** Lean `v4.35.0` and Mathlib `56a00585…` agree across the release description, `lakefile.toml`,
+  `lean-toolchain`, `FORMALIZATION.md`, `NOVELTY.md` and the compiler path in the raw logs.
+
+### Findings
+
+1. **NIT, `AUDIT.md:3` (header).** "the independent audits of this record, each followed by its re-verifications".
+   Parts 1–3 have re-verifications, Part 5 has its final check and Part 6 this one, but Part 4 has none of its own:
+   its fixes were checked in Part 5, part (c).
+   - Fix (optional): "…, each followed by its re-verifications (for Part 4, part (c) of Part 5)".
+2. **NIT, `AUDIT.md:4338` (Part 6, method).** "All line numbers below are those of the shipped files." The five
+   document fixes made after Part 6 moved lines:
+   - in the release description, the passages that Part 6 cites at line 51 or later are one line lower (`:173` is
+     now 174, `:107-109` now 108–110, `:134-137` now 135–138, `:146` now 147);
+   - in `FORMALIZATION.md`, the passages cited from the second bullet of note 21 up to Differences, item 11, are one
+     line lower (item 11 itself grew by a line), and those after item 11 two lines lower (`:251-252` is now 252–253,
+     `:317-321` now 318–323, `:326-329` now 328–331, `:333-335` now 335–337, `:346` now 348).
+   - Apart from the passages that the fixes changed, only the positions moved, and the header says that each part
+     refers to the files as they were at the time of its checks. Fix: none needed, as for Part 5.
+3. **NIT, line lengths (carried over).** `AUDIT.md:3450`, `:3485`, `:3489`, `:3503`, `:3510`, `:3536` and `:3541`
+   (Part 4) have 124 to 142 characters, while their originals have at most 117: the composition lengthened them when
+   it replaced the template name of the release description, with its line numbers, by "the release description,
+   line(s) …". `CITATION.cff:4` and `:21` have 176 and 142 characters, as in version 2. Both were raised in the
+   final check of Part 5 and kept by decision; the meaning is unaffected.
+   - Fix (optional): as proposed there (re-wrap when composing; YAML folded scalars).
+
+Observations (no finding):
+- `CITATION.cff` gives `date-released: "2026-12-22"`, as in version 2; it is right if version 3 is published on that
+  date.
+- The titles of the release description, `CITATION.cff`, `FORMALIZATION.md` and `NOVELTY.md` qualify Theorem 1.2
+  with "(explicit bounds)", as in version 2. They agree with each other, and since the existence claims of
+  Theorem 1.2 (2)–(3) for `α > 39/100` remain unformalized, the qualifier is still fair.
+- The packaging tool fixes the names, order, owner, group and time of the tar members, but not their modes, which
+  come from the umask of the run (0664 and 0775 here, as in version 2). A run under another umask would give other
+  bytes; the shipped tarball is not affected.
+- The logs do not record the commit of the prebuilt Mathlib (release description, lines 172–173), as Part 6 noted.
+- `NOVELTY.md:3` says that the searches were repeated for this version. I made no web searches and cannot confirm
+  it.
+- Once this section is added, `AUDIT.md` must be composed again and the pack's `SHA256SUMS` regenerated (and
+  `AUDIT_RESOLUTION.md` too, if a response is added); no other file of the pack and no wrapper changes.
+
+### Verdict: PASS with nits
+
+The pack and the wrappers are complete and consistent. The tarball holds exactly the audited final sources and is
+deterministic, and its changes from version 2 are exactly the three new modules, the docstring of `Main.lean`, the
+Paper VIII axiom check and `DEPS.txt`. The shipped logs are the raw logs of the final clean build after the three
+sanitizing substitutions only: all 170 modules have `rc=0`, and all 72 + 161 axiom lines are within `propext`,
+`Classical.choice` and `Quot.sound`. The documents, the public audit files and the wrappers are as intended, with
+every placeholder correctly filled. No BLOCKER, no MAJOR and no MINOR finding. The three NITs need no change of the
+Lean sources and no new build, and none is required before publication.

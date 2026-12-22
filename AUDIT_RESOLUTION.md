@@ -264,3 +264,124 @@ logs.
    and references to several of its lines are written as "lines …".
 6. **The axiom checks in the release description** (nit 6). It now says that the two axiom-check files were
    compiled in the same way as the other modules, which prints the axioms of each declaration.
+
+
+---
+
+# Part 4: version 3, first stage
+
+# Audit resolution: Paper VIII, version 3, first stage (partition-rank bounds under the paper's hypothesis)
+
+The audit of the first stage of version 3 found no blocking or major problem in the Lean statements, proofs or
+build (verdict PASS with nits). It raised one minor point and eight nits. All were applied in the final sources and
+documents of version 3, which also add the root of Theorem 1.1 (second stage, audited separately). The docstring
+changes required a new clean build, whose logs are the shipped `logs/full/`.
+
+1. **Audits listed in the release description** ((e) 1, minor). It now says that `AUDIT.md` contains the independent
+   audits of versions 1, 2 and 3.
+2. **Sources of the partition-rank bounds** ((e) 2). The introduction of `FORMALIZATION.md` now names both forms
+   of Paper III, Theorem 1.3 provided by the included modules: `MLNCBridge.PaperIII_Thm13_holds` (finite fields,
+   encoding of the Paper IV modules) and `MLNC.thm_pr_ub` (the paper's hypothesis, encoding of the MLNC modules).
+3. **Note 19** ((e) 3). Its heading names `PartitionInf.lean`. It says that `pr38`, `pr39`, `pr38_any` and
+   `pr39_any` do not depend on the identification of `M(r)`. Its bullets refer explicitly to the bounds on `δ_M`.
+4. **`r ≥ 2` in the statements table** ((e) 4). The row of `pr_any_of` now reads `δ_M(r) ≥ c r^α` (`r ≥ 2`).
+5. **A long line of the release description** ((e) 5). The line with the two DOIs is broken so that it stays
+   within 120 characters once they are filled in.
+6. **Universes and `pr_any_of`** ((e) 6). The new section of the release description says `F, a, b : Type` and
+   names `pr_any_of`.
+7. **Dependencies** ((e) 7). The release description now says that `DEPS.txt` has new entries and new
+   dependencies of the axiom-check entry.
+8. **Docstrings of `PartitionInf.lean`** ((d) 1). The module docstring lists `deltaM_mlnc_le`. The docstring of
+   `pr_any_of` states `CR(M) ≥ 2`, and says that its hypothesis is a bound on `PaperIV.deltaM`.
+9. **The summary of `PaperVIII/Main.lean`** ((d) 2). It now mentions `pr38_any`, `pr39_any` (`PartitionInf.lean`)
+   and the root of Theorem 1.1 (`Roots1.lean`). The release description lists `PaperVIII/Main.lean` (docstring)
+   among the changed files.
+
+
+---
+
+# Part 5: version 3, second stage
+
+# Audit resolution: Paper VIII, version 3, final sources (the root of Theorem 1.1 and the first-stage fixes)
+
+The audit of the final sources of version 3 found the statements, proofs, build and first-stage fixes correct
+(verdict PASS with nits) and raised seven nits. The six that concern documents were applied without a source
+change; the remaining one concerns a docstring and is left for the next source change, so that the sources stay
+those of the final clean build.
+
+1. **The summary of `PaperVIII/Main.lean`** ((c) 1). Its lead sentence still names only `Coupled39.lean`,
+   `Partition.lean` and `Partition39.lean`; its bullets name `pr38_any` and `pr39_any` (`PartitionInf.lean`), and
+   its closing sentence names `f1_lt_one_of_lt` without restating it. It is left unchanged for now: changing it
+   would require a new clean build. `FORMALIZATION.md` lists every module and statement.
+2. **Paper III, Theorem 1.3 in the included modules** ((c) 2). The introduction of `FORMALIZATION.md` now says that
+   `MLNCBridge.PaperIII_Thm13_holds` gives Theorem 1.3 (1)–(2) for finite fields, and `MLNC.thm_pr_ub` gives
+   Theorem 1.3 (2) under the paper's hypothesis.
+3. **Labels in the resolution of the first stage** ((c) 3). The resolution of Part 4 now cites the findings by the
+   audit's own labels, (e) 1–7 and (d) 1–2.
+4. **The root in "What is formalized"** ((e) 1). The release description now has an item for the root `α₁*`
+   (`f1_root`, `f1_root_bounds`).
+5. **`pr_any_of`** ((e) 2). The release description now says that `pr_any_of` takes a bound on `δ_M` as a
+   hypothesis.
+6. **Differences, items 7 and 12** ((e) 3). Item 12 no longer uses `α₀` and `g_j`; it states the paper's
+   monotonicity range as `2y² − y − 1 ≤ 1` and mentions the intermediate value theorem on `[1/3, 3/8]`. Item 7
+   says "the positive root".
+7. **"Not formalized"** ((e) 4). The numerical value of `α₁*` is now a separate item.
+
+## Final check
+
+The final check of the pack and the release files found all checks passed (verdict PASS with nits) and raised seven
+nits, none of them required before publication.
+
+1. **Long lines in Part 4 of `AUDIT.md`** (nit 1). They come from replacing a file name by "the release
+   description, line(s) …" in the audit text, and are kept as composed.
+2. **A statement on line lengths in Part 5** (nit 2) concerns the resolution file of this stage; the composed
+   `AUDIT_RESOLUTION.md` also contains the older parts, one of whose lines is longer. Kept: audit texts are not edited.
+3. **Line numbers cited in Part 5** (nit 3) refer to the files as they were at the time of the check, as the header
+   of `AUDIT.md` says.
+4. **Item 1 above** (nit 4) now says that the closing sentence of the `Main.lean` summary, not a bullet, names
+   `f1_lt_one_of_lt`.
+5. **The header of `AUDIT.md`** (nit 5) now says that the clean build of Part 4 belongs to the first stage of
+   version 3, which was not released on its own.
+6. **A stray line break in the release description** (nit 6) is removed.
+7. **Long titles in `CITATION.cff`** (nit 7) are unchanged from version 2 and kept.
+
+
+---
+
+# Part 6: version 3, final sources
+
+# Audit resolution: Paper VIII, version 3, final sources (the root `α_{2A}*` and Theorem 1.2 (1))
+
+The audit of the final sources of version 3 found the statements, proofs, changes, build and documents correct
+(verdict PASS with nits) and raised eight optional nits. The five that concern documents were applied without a
+source change. The three that concern Lean docstrings are left for the next source change, so that the sources stay
+those of the final clean build; `FORMALIZATION.md` describes the statements fully.
+
+1. **The module docstring of `Roots2A.lean`** ((a) 1). It is left unchanged. "Not formalized" and "Differences",
+   item 13, of `FORMALIZATION.md` say that the uniqueness of `α_{2A}*` is not proved and is not needed.
+2. **The summary of `PaperVIII/Main.lean`** ((c) 1, (c) 2). It is left unchanged. The statements table of
+   `FORMALIZATION.md` names `f2A_bases_pos` and states the existence claim of Theorem 1.2 (1) (`c = 1/2`, for every
+   root), and its rows for `coupled38` say "explicit bound".
+3. **Compiler options** ((d) 1). The release description now lists `--threads=1` among the options of the recorded
+   build.
+4. **"Analytic statements used"** ((e) 1). The statements-table row now reads "analytic statements on `f_{2A}`".
+5. **Bases at most `1`** ((e) 2). Note 21 now says that both bases are at most `1` on the ranges used, which the
+   comparisons of exponents need.
+6. **The constant and the route** ((e) 3). "Differences", item 11, now says that `c(α) = 1/2` replaces the paper's
+   `c(α) = R₀^{−α}`, and that the Lean route goes through the explicit bound of Theorem 1.2 (2).
+7. **What version 3 adds** ((e) 4). The release description now says that version 3 adds the location of the root
+   `α_{2A}*` in Lean and states the existence claim for every such root, while version 2 derived the claim from
+   `defect_le39` using the paper's value of `α_{2A}*`.
+8. **Part 5 of `AUDIT.md`** (observation). The header of `AUDIT.md` now says that the "final sources" of Part 5 are
+   those of the second stage.
+
+## Final check
+
+The final check of the pack and the release files found all checks passed (verdict PASS with nits) and raised three
+nits, none of them required before publication.
+
+1. **The header of `AUDIT.md`** (nit 1) now says that each audit is followed by its re-verifications or final
+   checks, where there were any (the fixes after Part 4 were checked in Part 5).
+2. **Line numbers cited in Part 6** (nit 2) refer to the files as they were at the time of the check, as the header
+   of `AUDIT.md` says.
+3. **Long lines** (nit 3) in Part 4 of `AUDIT.md` and in `CITATION.cff` are kept, as decided after Part 5.

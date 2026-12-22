@@ -46,7 +46,7 @@ PaperVIII/Core.lean PaperVIII/CoreLemmas.lean
 PaperVIII/Analytic.lean
 PaperVIII/CubeRoot.lean PaperVIII/Core.lean PaperVIII/Analytic.lean
 PaperVIII/Main.lean PaperVIII/CubeRoot.lean
-AxiomsCheck/PaperVIIIAxioms.lean PaperVIII/Main.lean PaperVIII/Coupled.lean PaperVIII/Exponents.lean PaperVIII/Partition.lean PaperVIII/Coupled39.lean PaperVIII/Partition39.lean
+AxiomsCheck/PaperVIIIAxioms.lean PaperVIII/Main.lean PaperVIII/Coupled.lean PaperVIII/Exponents.lean PaperVIII/Partition.lean PaperVIII/Coupled39.lean PaperVIII/Partition39.lean PaperVIII/PartitionInf.lean PaperVIII/Roots1.lean PaperVIII/Roots2A.lean
 Bridge/Iface.lean MLNC/Spec9.lean PaperIV/Thm13PR.lean
 Bridge/Mmax.lean Bridge/Iface.lean MLNC/PrReduce.lean MLNC/PrConvAux.lean
 MLNC/Alt3Syz.lean MLNC/Spec7.lean
@@ -165,3 +165,6 @@ PaperVIII/Thr39.lean PaperVIII/Thr38.lean
 PaperVIII/Final39.lean PaperVIII/Chain2.lean PaperVIII/Thr39.lean PaperVIII/StepGen.lean PaperVIII/Core2.lean
 PaperVIII/Coupled39.lean PaperVIII/Coupled.lean PaperVIII/Final39.lean
 PaperVIII/Partition39.lean PaperVIII/Partition.lean PaperVIII/Coupled39.lean
+PaperVIII/PartitionInf.lean PaperVIII/Partition39.lean
+PaperVIII/Roots1.lean PaperVIII/Exponents.lean
+PaperVIII/Roots2A.lean PaperVIII/Partition39.lean PaperVIII/Roots1.lean

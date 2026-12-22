@@ -21,14 +21,15 @@ is standalone and depends only on Mathlib. It consists of three parts:
   Paper VII (Proposition 2.2 as `PaperVII.master_abstract`, `univ_comp`, `comp_blocks`, `quot_block`), the
   real-number lemmas of its Section 3 (`gF`, `g_ge`, `g_eq`, `F_mono`), the originals `PaperVII.core_normalized`
   and `PaperVII.poly_contra` of the two adapted copies (notes 8–9), its Theorem 1.2 (1)
-  (`PaperVII.logBound`, proved there with no named input), and Paper III, Theorem 1.3 (1)–(2) for finite fields
-  as proved there (`MLNCBridge.PaperIII_Thm13_holds`, used for the partition-rank bounds). Their definitions of
-  `crk` and `ncrk` (`TensorRanksII`) are the same as those of the Paper III part, so statements transfer by `rfl`
-  (`crk_eq_tr`, `ncrk_eq_tr` in `Coupled.lean`).
-- `PaperVIII/`, 23 modules for the results below.
+  (`PaperVII.logBound`, proved there with no named input), and Paper III, Theorem 1.3 as proved there: (1)–(2)
+  for finite fields in the encoding of the Paper IV modules (`MLNCBridge.PaperIII_Thm13_holds`), and (2) under the
+  paper's hypothesis in the encoding of the MLNC modules (`MLNC.thm_pr_ub`); these give the partition-rank bounds.
+  Their definitions of `crk` and `ncrk` (`TensorRanksII`) are the same as those of the Paper III part, so statements
+  transfer by `rfl` (`crk_eq_tr`, `ncrk_eq_tr` in `Coupled.lean`).
+- `PaperVIII/`, 26 modules for the results below.
 
-`AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 60 declarations: the 16 of version 1, all named in
-`PaperVIII/Main.lean`, and the 44 new ones of the statements table.
+`AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 72 declarations: the 16 of version 1, all named in
+`PaperVIII/Main.lean`, and the 56 added in versions 2 and 3, all named in the statements table.
 Each depends only on `propext`, `Classical.choice` and `Quot.sound`. The `PaperIII` and `PaperVIII` sources
 contain no `sorry`, no `axiom`, no `native_decide` and no `set_option`. The included modules of the Paper VII
 record contain no `sorry`, `axiom` or `native_decide`, and one linter option
@@ -52,6 +53,9 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 | Theorem 1.2 (1), explicit bound, over every field and for slice rank | `coupled38_anyField`, `sliceRank38` (`Coupled.lean`) | none |
 | The bound `ncrk X ≤ 2r − (1/2) r^{3/8}` (Theorem 1.2 (1) with the constant `1/2`), over an infinite field, over every field and for slice rank | `coupled38_half`, `coupled38_half_anyField`, `sliceRank38_half` (`Coupled.lean`) | none |
 | **Theorem 1.1 (1)**: for every positive root `α₁` of `f₁(α) = 1` (the paper's `α₁* ≈ 0.354366`) and every `0 < α < α₁`, `ncrk ≤ 2r − c r^α` with `c = 1/2`; over an infinite field, over every field and for slice rank | `thm11_1`, `thm11_1_anyField`, `thm11_1_sliceRank` (`Exponents.lean`), from `defect_le38` (every `0 < α ≤ 3/8`) and `lt_38_of_f1_le_one` | none |
+| **Theorem 1.1, the root `α₁*`**: `f₁(α) = 1` has a unique positive root `α₁*`, it satisfies `1/3 < α₁* < 3/8`, and `f₁(α) < 1` for every `0 < α < α₁*` | `f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt` (`Roots1.lean`) | none |
+| **Theorem 1.2 (1), the existence claim**: for every root `α_{2A}` of `f_{2A}(α) = 1/4` in `(log₂(6/5), 1/2)` and every `0 < α < α_{2A}`, `M(r), SR_F(T) ≤ 2r − (1/2) r^α`; over an infinite field, over every field and for slice rank | `thm12_1`, `thm12_1_anyField`, `thm12_1_sliceRank` (`Roots2A.lean`) | none |
+| Theorem 1.2 (1), analytic statements on `f_{2A}`: both bases `1 − x² ∓ t_eff` of `f_{2A}` are positive for every `α > log₂(6/5)`; `f_{2A}(α) = 1/4` has a root in `(3/8, 39/100)`, and every root in `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)` | `f2A_bases_pos`, `f2A_root`, `f2A_root_bounds` (`Roots2A.lean`) | none |
 | The induction of Theorem 1.2 (1) for given `(α, c, R₀)`: base range `r ≤ R₀` and thresholds for `r > R₀` imply the bound | `coupled_bound` (`Coupled.lean`), with the step `coupled_step` | `0 < α < 1`, `0 < c ≤ 1`, the base range and `Thr2A α u` for every `r > R₀`, as hypotheses |
 | Steps 1–3 of the proof of Theorem 1.1 for a general exponent: `T < γ c r^α`, `0 < A − t` and `β_R < (A − t)^{1/α} + (B + t)^{1/α}` with `t = T/(c r^α)`, displays (2)–(7) | `step_gen` (`StepGen.lean`) | the induction hypothesis on an abstract predicate, and the numbers of `core_numbers` |
 | The master step of Paper VII for a space in normal form, with the commutative ranks of the blocks recorded | `core_normalized_link` (`StepLink.lean`) | none (infinite field) |
@@ -71,6 +75,7 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 | **Theorem 1.2 (3)**, first claim: `δ_M(r) ≥ (2/3) r^{3/8}`, `δ_M(r) ≥ (1/2) r^{39/100}`, and `δ_M(r) ≥ (1/2) r^α` for every `0 < α ≤ 39/100`, for `r ≥ 2` | `deltaM38` (`Partition.lean`); `deltaM39`, `deltaM_half39` (`Partition39.lean`); `deltaM_half` (`Partition.lean`, `0 < α ≤ 3/8`) | none |
 | **Theorem 1.2 (3)**, the partition-rank bounds for an `𝓜_d`-matrix `M` over a finite field `F` with `r = CR(M) ≥ 2` and `MRk_F(M) = r`: `PR_F(M) ≤ 4r − (2/3) r^{3/8}` (`d = 2`) and `PR_F(M) ≤ 2^d r − (2/3) d r^{3/8}` (`d ≥ 3`), and the same with `(1/2) r^{39/100}` | `pr38` (`Partition.lean`), `pr39` (`Partition39.lean`) | none (Paper III, Theorem 1.3 (2) from the included modules) |
 | `M(r) ≤ 2r − c r^α` (`r ≥ 1`) from the bound for every space over every algebraically closed field; `δ_M(r) ≥ c r^α` (`r ≥ 2`) from `M(t) ≤ 2t − c t^α` (`t ≥ 1`) | `mmax_le_of_bound`, `deltaM_ge_of_bound` (`Partition.lean`) | the bound, as a hypothesis, and `0 ≤ c ≤ 1`, `α ≤ 1` (for `deltaM_ge_of_bound` also `0 < α`) |
+| **Theorem 1.2 (3)**, the partition-rank bounds under the paper's hypothesis, for an `𝓜_d`-matrix `M` in the encoding of the MLNC modules (`MLNC.MdMatrix`) over a field `F` that is infinite or has `MRk_F(M) = r`, with `r = CR(M) ≥ 2`: `PR_F(M) ≤ 4r − (2/3) r^{3/8}` (`d = 2`), `PR_F(M) ≤ 2^d r − (2/3) d r^{3/8}` (`d ≥ 3`), and the same with `(1/2) r^{39/100}`; and the general form with defect `c r^α` from `δ_M(r) ≥ c r^α` (`r ≥ 2`) | `pr38_any`, `pr39_any`, `pr_any_of` (`PartitionInf.lean`) | none (Paper III, Theorem 1.3 (2) from the included modules, `MLNC.thm_pr_ub`); for `pr_any_of`, the bound on `δ_M` as a hypothesis |
 
 ## Proofs: notes
 
@@ -214,18 +219,41 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
      contradiction.
    For `c = 1/2`, the base range `1 ≤ r ≤ 4096` comes from Theorem 1.2 (1) (`coupled38`) and
    `(1/2) t^{39/100} ≤ (2/3) t^{3/8}` (`half39_le`: `t^{3/200} ≤ 4/3` since `t³ ≤ (4/3)^{200}`), as in the paper.
-19. **Theorem 1.2 (3)** (`Partition.lean`, `Partition39.lean`). `M(r)` is taken as `PaperIV.Mmax r`, the supremum
-   of `ncrk` over matrix spaces of commutative rank `r` over all algebraically closed fields `K : Type`. Its
-   identification with Paper III's `M(r)` over all fields is a remark of the included Paper IV module and is not
-   formalized; `pr38` and `pr39` do not depend on it.
+19. **Theorem 1.2 (3)** (`Partition.lean`, `Partition39.lean`, `PartitionInf.lean`). `M(r)` is taken as
+   `PaperIV.Mmax r`, the supremum of `ncrk` over matrix spaces of commutative rank `r` over all algebraically
+   closed fields `K : Type`. Its identification with Paper III's `M(r)` over all fields is a remark of the included
+   Paper IV module and is not formalized; `pr38`, `pr39`, `pr38_any` and `pr39_any` do not depend on it.
    - `mmax_le_of_bound` gives `M(r) ≤ 2r − c r^α` for `r ≥ 1` from the bound for every space.
    - `deltaM_ge_of_bound` gives `δ_M(r) ≥ c r^α` for `r ≥ 2`, using the subadditivity of `t ↦ t^α`, as in the
      paper, and the monotonicity of `t ↦ 2t − c t^α` (`PaperVII.F_mono`) in place of the paper's derivative
      argument. Its proof is adapted from `PaperVII.deltaM_ge_of_mmax` of the Paper VII record, which is in the
      record's module `PaperVII/PolyGeneral.lean`, not among the included modules.
-   - `pr38` and `pr39` combine this with Paper III, Theorem 1.3 (2) (`MLNCBridge.PaperIII_Thm13_holds`), which
+   - `pr38_any` and `pr39_any` combine these bounds on `δ_M` with Paper III, Theorem 1.3 (2) as proved in the
+     included MLNC modules (`MLNC.thm_pr_ub`). That theorem covers an `𝓜_d`-matrix over a field `F` that is
+     infinite or has `MRk_F(M) = CR(M)`, the paper's hypothesis, in the MLNC encoding (`MLNC.MdMatrix`,
+     `MLNC.commRank`, `MLNC.maxRank`, `MLNC.partitionRank`). Its defect `MLNC.deltaM` is at least `PaperIV.deltaM`
+     (`MLNCBridge.deltaM_le` with `MLNCBridge.mmax_le`), so the bounds on `δ_M` above apply.
+   - `pr38` and `pr39` combine them with Paper III, Theorem 1.3 (2) (`MLNCBridge.PaperIII_Thm13_holds`), which
      gives `PR_F(M) ≤ 4r − δ_M(r)` (`d = 2`) and `PR_F(M) ≤ 2^d r − d δ_M(r)` (`d ≥ 3`) for a finite field
      `F : Type` with `MRk_F(M) = r`.
+20. **The root `α₁*`** (`Roots1.lean`). With `y = 2^α`, `f₁(α) = (y − 1)^{1/α} + (2y² − y − 1)^{1/α}` (`f1_eq`).
+   - If `0 < α < β` and `2y_β² − y_β − 1 ≤ 1`, then from `α` to `β` both bases increase and stay in `(0, 1]`, and
+     the exponent decreases from `1/α` to `1/β`, so `f₁(α) < f₁(β)` (`f1_lt_of_lt`). If `2y² − y − 1 > 1`, then
+     `f₁(α) > 1` (`one_lt_f1`). Hence `f₁(α) = 1` has at most one positive root (`f1_root_unique`).
+   - `f₁(1/3) < 1` (with `y³ = 2` and `1.2599 < y < 1.26`), `f₁(3/8) > 1` (`lt_38_of_f1_le_one`), and `f₁` is
+     continuous on `[1/3, 3/8]`, so a root exists by the intermediate value theorem (`f1_root`). It lies in
+     `(1/3, 3/8)` (`f1_root_bounds`), and `f₁(α) < 1` for `0 < α < α₁*` (`f1_lt_one_of_lt`).
+21. **The root `α_{2A}*`** (`Roots2A.lean`). With `x = 2^{−α}`, the bases of `f_{2A}` are `x(1 + x)/5` and
+   `(10 − x − 11x²)/5` (`f2A_eq`); both are positive when `x < 5/6`, i.e. `α > log₂(6/5)` (`f2A_bases_pos`), and
+   both are at most `1` on the ranges below, which the comparisons of exponents use.
+   - For `log₂(6/5) < α ≤ 3/8`: both bases are below `1` and the exponent is `1/α ≥ 8/3`, so
+     `f_{2A}(α) ≤ (11/36)^{8/3} + 0.5377^{8/3} ≤ 0.0425 + 0.192 < 1/4`, using `x < 5/6` and `x ≥ 2^{−3/8} ≥ 0.7711`
+     (`f2A_lt_quarter`).
+   - For `39/100 ≤ α < 1/2`: the exponent is `1/α ≤ 100/39`, and `0.7071 ≤ x ≤ 0.7632`, so
+     `f_{2A}(α) ≥ 0.2414^{100/39} + 0.5659^{100/39} ≥ 0.026 + 0.232 > 1/4` (`quarter_lt_f2A`).
+   - Hence every root in `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)` (`f2A_root_bounds`), and a root exists there by
+     the intermediate value theorem (`f2A_root`). For `0 < α < α_{2A}` this gives `α < 39/100`, and `defect_le39`
+     and its two variants give the existence claim of Theorem 1.2 (1) with `c(α) = 1/2` (`thm12_1`).
 
 ## Differences from the paper
 
@@ -252,9 +280,9 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
    Theorem 1.1 (2), which does not use Paper VII, Theorem 1.2 (1).
 7. **Theorem 1.1 (1)** is derived from the bound with exponent `3/8`, with the constant `c(α) = 1/2` for every
    `α`, in place of the paper's `c(α) = R₀^{−α}` from its limit argument. The statement is made for every
-   positive root `α₁` of `f₁(α) = 1`; the existence and uniqueness of the root are not proved here (they are not
-   needed, since `defect_le38` covers every `0 < α ≤ 3/8`). The Lean proof of
-   Theorem 1.1 (1) thus goes through Theorem 1.2 (1) with `c = 1/2`, and so uses the master step and
+   positive root `α₁` of `f₁(α) = 1`; the existence and uniqueness of the positive root are proved separately
+   (`f1_root`, note 20), and the bound does not need them, since `defect_le38` covers every `0 < α ≤ 3/8`. The Lean
+   proof of Theorem 1.1 (1) thus goes through Theorem 1.2 (1) with `c = 1/2`, and so uses the master step and
    Proposition 2.2 of Paper VII (through the included modules and the adapted copies), which the paper's proof of
    Theorem 1.1 does not.
 8. **The lift (item 3 of Section 4, part (2))** is formalized coordinate-free, as a residual inequality in `Q̃`
@@ -279,30 +307,44 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
    - The paper's conditions (8) and (11) at `r₀` are replaced by bounds valid for every `0 < u ≤ 0.00313`: the
      first three conditions of (8) (`thr39`); `t ≤ 0.152` (from (10)); `v < 0.1076` and `w < 0.2386` (from (6),
      (7); hence `v ≥ 0.0090` and `w − 3X > 0`); and `2 · 0.069^α > B + t` (the third condition of (11)).
-10. **Theorem 1.2 (3)** is formalized for a finite field `F` with `MRk_F(M) = r` (and `F, a, b : Type`), the case
-   covered by Paper III, Theorem 1.3 (2) as proved in the Paper VII record. The first claim
-   (`δ_M(r) ≥ c(α) r^α`) is proved for `α = 3/8` with `c = 2/3`, and for every `0 < α ≤ 39/100` with `c = 1/2`.
+10. **Theorem 1.2 (3)** (with `F, a, b : Type`). Its partition-rank bounds are formalized in two encodings of
+   `𝓜_d`-matrices, both from Paper III, Theorem 1.3 (2) as proved in the Paper VII record:
+   - under the paper's hypothesis (`F` infinite, or `MRk_F(M) = r`), in the encoding of the MLNC modules
+     (`pr38_any`, `pr39_any`);
+   - for a finite field with `MRk_F(M) = r`, in the encoding of the Paper IV modules, matrices over
+     `MvPolynomial` (`pr38`, `pr39`).
+   The first claim (`δ_M(r) ≥ c(α) r^α`) is proved for `α = 3/8` with `c = 2/3`, and for every `0 < α ≤ 39/100`
+   with `c = 1/2`.
 11. **The existence claims of Theorem 1.2 (1)–(2).** `defect_le39`, `defect_le39_anyField` and `sliceRank_le39`
-   give `M(r), SR_F(T) ≤ 2r − (1/2) r^α` for every `0 < α ≤ 39/100`. Since the paper's `α_{2A}* ≈ 0.384359` is
-   below `39/100`, this contains the existence claim of Theorem 1.2 (1), with `c(α) = 1/2`; the value of `α_{2A}*`
-   is taken from the paper and is not proved in Lean. For Theorem 1.2 (2) it gives the claim for `α ≤ 39/100`
-   only.
+   give `M(r), SR_F(T) ≤ 2r − (1/2) r^α` for every `0 < α ≤ 39/100`. Every root `α_{2A}` of `f_{2A}(α) = 1/4` in
+   `(log₂(6/5), 1/2)` is below `39/100` (`f2A_root_bounds`), so this contains the existence claim of
+   Theorem 1.2 (1), with `c(α) = 1/2` in place of the paper's `c(α) = R₀^{−α}` (`thm12_1`, stated for every such
+   root; note 21). As for Theorem 1.1 (1) (item 7), the Lean route goes through an explicit bound, here that of
+   Theorem 1.2 (2). For Theorem 1.2 (2) itself it gives the claim for `α ≤ 39/100` only.
+12. **The root `α₁*`.** The paper shows that `f₁` increases where `2y² − y − 1 ≤ 1` (`y = 2^α`) by differentiating
+   `log b(y)/log y` for each base `b` of `f₁`; the Lean compares the bases and the exponents directly
+   (`f1_lt_of_lt`). The existence of the root comes from the intermediate value theorem on `[1/3, 3/8]`, and the
+   Lean locates the root in `(1/3, 3/8)` in place of the paper's numerical value `α₁* ≈ 0.354366`.
+13. **The root `α_{2A}*`.** The paper proves that `f_{2A}` is increasing on `(log₂(11/10), 1/2]` and that its root
+   is unique, with `α_{2A}* ≈ 0.384359`. The Lean proves that a root exists and that every root in
+   `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)`, by bounds on `f_{2A}` on `(log₂(6/5), 3/8]` and `[39/100, 1/2)`, and
+   states Theorem 1.2 (1) for every such root. Uniqueness is not needed for the existence claim.
 
 ## Not formalized
 
-- The analytic statements of Theorems 1.1 (1) and 1.2 (1)–(2): the positivity of `1 − x² ± t_eff` on
-  `(log₂(6/5), 1/2)`, and the existence and uniqueness of the roots `α₁*`, `α_{2A}*`, `α_vlo0` and `α₂*` (the
-  Lean statement of Theorem 1.1 (1) is made for every positive root of `f₁ = 1`); and the analytic limits of the
-  proofs of Theorems 1.1 and 1.2 (they are not needed for the explicit bounds).
+- The analytic statements of Theorem 1.2 (1)–(2): the uniqueness of `α_{2A}*` and its value `α_{2A}* ≈ 0.384359`
+  (its existence, the positivity of `1 − x² ± t_eff` and the location `3/8 < α_{2A}* < 39/100` are proved), and the
+  existence and uniqueness of the roots `α_vlo0` and `α₂*`.
+- The numerical value `α₁* ≈ 0.354366` (the Lean proves `1/3 < α₁* < 3/8`).
+- The analytic limits of the proofs of Theorems 1.1 and 1.2 (they are not needed for the explicit bounds).
 - In Theorem 1.2 (2), the existence of `c(α)` for `39/100 < α < α₂* ≈ 0.394886`, and in Theorem 1.2 (3) the
   first claim for these `α` (for `α ≤ 39/100` both follow from the explicit bound, with `c(α) = 1/2`).
-- In Theorem 1.2 (3), the partition-rank bounds over an infinite field.
 - Lemma 2.1 (3), and the explicit block matrices of Lemma 2.1 (2) (see Differences, item 1).
 - From Paper VI, Lemma 3.1 (1): the second inequality `p + 2q ≥ 2 r_Q − Δ_Q`, the "in particular" clause, and
   the statement in its `r_min`/`M` form. None of these is needed in the Lean proofs.
 
 ## Build
 
-Clean from-scratch build of 167 modules: 38 under `PaperIII/`, 23 under `PaperVIII/`, the 104 modules of the
+Clean from-scratch build of 170 modules: 38 under `PaperIII/`, 26 under `PaperVIII/`, the 104 modules of the
 Paper VII record, and the axiom checks `AxiomsCheck/PaperIIIAxioms.lean` and `AxiomsCheck/PaperVIIIAxioms.lean`.
 All compile without error and with no compiler messages, apart from the `#print axioms` output (`logs/`).

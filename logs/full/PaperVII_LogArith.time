@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVII/LogArith.olean -i build/PaperVII/LogArith.ilean PaperVII/LogArith.lean"
-	User time (seconds): 5.46
-	System time (seconds): 1.51
+	User time (seconds): 3.35
+	System time (seconds): 0.95
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.99
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.31
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3347208
+	Maximum resident set size (kbytes): 3243944
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 70517
-	Voluntary context switches: 1095
-	Involuntary context switches: 862
+	Minor (reclaiming a frame) page faults: 83662
+	Voluntary context switches: 585
+	Involuntary context switches: 60
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 2120

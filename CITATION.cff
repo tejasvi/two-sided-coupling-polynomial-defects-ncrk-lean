@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this formalization, please cite it as below, together with the paper."
 type: software
 title: "Lean 4 formalization of Paper VIII (Simultaneous Two-Sided Coupling and Improved Polynomial Defects Below 2r), Lemma 2.1, Theorem 1.1 and Theorem 1.2 (explicit bounds)"
-version: "2"
+version: "3"
 date-released: "2026-12-22"
 license: Apache-2.0
 authors:

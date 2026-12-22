@@ -4,6 +4,9 @@ import PaperVIII.Exponents
 import PaperVIII.Partition
 import PaperVIII.Coupled39
 import PaperVIII.Partition39
+import PaperVIII.PartitionInf
+import PaperVIII.Roots1
+import PaperVIII.Roots2A
 
 #print axioms PaperVIII.finrank_range_resMap_add_le
 #print axioms PaperVIII.ncrk_le_add_lncrk_resQ
@@ -65,3 +68,15 @@ import PaperVIII.Partition39
 #print axioms PaperVIII.deltaM39
 #print axioms PaperVIII.deltaM_half39
 #print axioms PaperVIII.pr39
+#print axioms PaperVIII.pr_any_of
+#print axioms PaperVIII.pr38_any
+#print axioms PaperVIII.pr39_any
+#print axioms PaperVIII.f1_root
+#print axioms PaperVIII.f1_root_bounds
+#print axioms PaperVIII.f1_lt_one_of_lt
+#print axioms PaperVIII.f2A_bases_pos
+#print axioms PaperVIII.f2A_root
+#print axioms PaperVIII.f2A_root_bounds
+#print axioms PaperVIII.thm12_1
+#print axioms PaperVIII.thm12_1_anyField
+#print axioms PaperVIII.thm12_1_sliceRank

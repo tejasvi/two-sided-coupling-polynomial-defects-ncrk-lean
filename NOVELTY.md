@@ -6,11 +6,13 @@ matrix spaces). No statement of the paper was typed into a search.
 
 - The results formalized here are proved by hand in Paper VIII (Zenodo `10.5281/zenodo.25503975`):
   - Lemma 2.1 (1)–(2), the simultaneous two-sided canonical form;
-  - Theorem 1.1 (1)–(2): `M(r), SR_F(T) ≤ 2r − c(α) r^α` for `α < α₁*`, and `≤ 2r − (3/4) r^{1/3}`;
+  - Theorem 1.1 (1)–(2): `M(r), SR_F(T) ≤ 2r − c(α) r^α` for `α < α₁*`, and `≤ 2r − (3/4) r^{1/3}`; and the
+    existence and uniqueness of the root `α₁*`;
   - the explicit bounds of Theorem 1.2 (1)–(2): `M(r), SR_F(T) ≤ 2r − (2/3) r^{3/8}` and
-    `≤ 2r − (1/2) r^{39/100}`;
-  - Theorem 1.2 (3) for these two exponents: `δ_M`, and the partition-rank bounds over a finite field with
-    `MRk_F(M) = r`.
+    `≤ 2r − (1/2) r^{39/100}`; and the existence claim of Theorem 1.2 (1), with the location of the root
+    `α_{2A}*`;
+  - Theorem 1.2 (3) for these two exponents: `δ_M`, and the partition-rank bounds over a field `F` that is
+    infinite or has `MRk_F(M) = r`.
 
   All are proved with no named input. The bound `2r − (1/2) r^{3/8}` is also proved by a second route. The
   first inequality of the cited Paper VI, Lemma 3.1 (1), in a residual form that implies it, is also proved
