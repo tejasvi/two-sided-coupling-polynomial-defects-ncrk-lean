@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVIII/CubeRoot.olean -i build/PaperVIII/CubeRoot.ilean PaperVIII/CubeRoot.lean"
-	User time (seconds): 6.26
-	System time (seconds): 0.93
+	User time (seconds): 6.46
+	System time (seconds): 1.04
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.20
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.51
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1641964
+	Maximum resident set size (kbytes): 1640660
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 43527
-	Voluntary context switches: 501
-	Involuntary context switches: 73
+	Minor (reclaiming a frame) page faults: 40082
+	Voluntary context switches: 510
+	Involuntary context switches: 69
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 2256

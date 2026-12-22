@@ -26,4 +26,29 @@ Formalized, with no named input (the results of Paper III, Sections 2–4, are p
   (`cubeRoot_bound_anyField`); and for the slice rank of an order-3 tensor over every field
   (`sliceRank_cubeRoot`). The induction step is `step_contra` (`Analytic.lean`), with the inequality (1)
   checked by explicit rational bounds, uniformly for `r ≥ 129`; the base cases `r ≤ 128` are `base_bound`.
+
+Theorem 1.2 (1) and Theorem 1.1 (1) are in the modules `Coupled.lean` and `Exponents.lean`, which are not
+imported here: they also use the master step and the chain of Steps 2–3 of Paper VII, Section 3, from the
+modules of the Paper VII Lean record included in this package (`StepLink.lean`, `TCap.lean`), and Steps 1–3 of
+Section 3 for a general exponent (`StepGen.lean`) with the thresholds at `α = 3/8` (`Thr38.lean`):
+
+* **Theorem 1.2 (1)** (`coupled38`), with no named input: `ncrk X ≤ 2r − (2/3) r^{3/8}` (the base range
+  `16 ≤ r ≤ 1024` comes from Paper VII, Theorem 1.2 (1), in the included modules of its Lean record); and
+  `ncrk X ≤ 2r − (1/2) r^{3/8}` (`coupled38_half`, with the base range from Theorem 1.1 (2)); over every field and
+  for slice rank (`coupled38_anyField`, `sliceRank38`, `coupled38_half_anyField`, `sliceRank38_half`).
+* **Theorem 1.1 (1)** (`thm11_1`, `thm11_1_anyField`, `thm11_1_sliceRank`), with no named input: for every
+  positive root `α₁` of `f₁(α) = 1` and every `0 < α < α₁`, the bound `2r − (1/2) r^α`.
+
+Theorem 1.2 (2)–(3) are in the modules `Coupled39.lean`, `Partition.lean` and `Partition39.lean`, which are not
+imported here either. They add the combinatorial core of Section 4, part (2), with the lift (`Core2.lean`,
+`Lift.lean`), Steps 1–3 with the intermediate bounds (`step_gen2`), the chain of Paper VII, Section 3, Step 3, for
+the block `Q₀` (`Chain2.lean`), and the thresholds and the final contradiction at `α = 39/100` (`Thr39.lean`,
+`Final39.lean`):
+
+* **Theorem 1.2 (2)** (`coupled39`), with no named input: `ncrk X ≤ 2r − (1/2) r^{39/100}` (the base range
+  `r ≤ 4096` comes from Theorem 1.2 (1)); over every field and for slice rank (`coupled39_anyField`,
+  `sliceRank39`); and `ncrk X ≤ 2r − (1/2) r^α` for every `0 < α ≤ 39/100` (`defect_le39`).
+* **Theorem 1.2 (3)**, with no named input: `δ_M(r) ≥ (2/3) r^{3/8}` and `δ_M(r) ≥ (1/2) r^{39/100}` for `r ≥ 2`
+  (`deltaM38`, `deltaM39`; `deltaM_half`, `deltaM_half39` for smaller exponents), and the partition-rank bounds
+  for an `𝓜_d`-matrix over a finite field with `MRk_F(M) = r` (`pr38`, `pr39`).
 -/

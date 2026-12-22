@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperIII/FinalForms.olean -i build/PaperIII/FinalForms.ilean PaperIII/FinalForms.lean"
-	User time (seconds): 2.20
-	System time (seconds): 0.87
+	User time (seconds): 2.43
+	System time (seconds): 0.89
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.09
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.34
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1563332
+	Maximum resident set size (kbytes): 1560104
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 38606
-	Voluntary context switches: 560
-	Involuntary context switches: 549
+	Minor (reclaiming a frame) page faults: 37145
+	Voluntary context switches: 220
+	Involuntary context switches: 76
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 192

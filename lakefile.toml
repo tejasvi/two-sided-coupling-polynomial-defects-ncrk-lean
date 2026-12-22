@@ -1,6 +1,6 @@
 name = "PaperVIII"
-version = "0.1.0"
-defaultTargets = ["PaperIII", "PaperVIII"]
+version = "0.2.0"
+defaultTargets = ["PaperIII", "PaperVIII", "TensorRanksII", "MLNC", "PaperIV", "Bridge", "PaperVI", "PaperVII"]
 
 [leanOptions]
 autoImplicit = false
@@ -20,6 +20,30 @@ globs = ["PaperIII.+"]
 [[lean_lib]]
 name = "PaperVIII"
 globs = ["PaperVIII.+"]
+
+[[lean_lib]]
+name = "TensorRanksII"
+globs = ["TensorRanksII.+"]
+
+[[lean_lib]]
+name = "MLNC"
+globs = ["MLNC.+"]
+
+[[lean_lib]]
+name = "PaperIV"
+globs = ["PaperIV.+"]
+
+[[lean_lib]]
+name = "Bridge"
+globs = ["Bridge.+"]
+
+[[lean_lib]]
+name = "PaperVI"
+globs = ["PaperVI.+"]
+
+[[lean_lib]]
+name = "PaperVII"
+globs = ["PaperVII.+"]
 
 [[lean_lib]]
 name = "AxiomsCheck"

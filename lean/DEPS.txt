@@ -46,4 +46,122 @@ PaperVIII/Core.lean PaperVIII/CoreLemmas.lean
 PaperVIII/Analytic.lean
 PaperVIII/CubeRoot.lean PaperVIII/Core.lean PaperVIII/Analytic.lean
 PaperVIII/Main.lean PaperVIII/CubeRoot.lean
-AxiomsCheck/PaperVIIIAxioms.lean PaperVIII/Main.lean
+AxiomsCheck/PaperVIIIAxioms.lean PaperVIII/Main.lean PaperVIII/Coupled.lean PaperVIII/Exponents.lean PaperVIII/Partition.lean PaperVIII/Coupled39.lean PaperVIII/Partition39.lean
+Bridge/Iface.lean MLNC/Spec9.lean PaperIV/Thm13PR.lean
+Bridge/Mmax.lean Bridge/Iface.lean MLNC/PrReduce.lean MLNC/PrConvAux.lean
+MLNC/Alt3Syz.lean MLNC/Spec7.lean
+MLNC/Blowup.lean MLNC/Spec.lean
+MLNC/CrOne.lean MLNC/CrOneAux.lean
+MLNC/CrOneAux.lean MLNC/Spec4.lean
+MLNC/Dim3Exact.lean MLNC/Spec5.lean MLNC/Blowup.lean MLNC/FieldInv.lean
+MLNC/FieldInv.lean MLNC/FieldInvB.lean
+MLNC/FieldInvA.lean MLNC/Spec2.lean MLNC/Blowup.lean
+MLNC/FieldInvB.lean MLNC/FieldInvA.lean
+MLNC/HigherId.lean MLNC/Spec4.lean
+MLNC/HigherId2.lean MLNC/Spec6.lean MLNC/HigherId.lean
+MLNC/Kron.lean
+MLNC/Main.lean MLNC/Blowup.lean MLNC/Toeplitz.lean MLNC/TightRanks.lean MLNC/TightSup.lean MLNC/FieldInv.lean MLNC/HigherId.lean MLNC/HigherId2.lean MLNC/CrOne.lean MLNC/Alt3Syz.lean MLNC/Dim3Exact.lean MLNC/Popcount.lean MLNC/PopcountF.lean MLNC/PrUbMain.lean MLNC/PrReduce.lean MLNC/PrShift.lean MLNC/PrPoly.lean MLNC/PrConv.lean MLNC/PrAccount.lean MLNC/PrCons.lean
+MLNC/Popcount.lean MLNC/Spec8.lean MLNC/HigherId2.lean
+MLNC/PopcountF.lean MLNC/Spec8.lean MLNC/FieldInv.lean
+MLNC/PrAccount.lean MLNC/PrIface.lean MLNC/FieldInv.lean MLNC/Popcount.lean MLNC/PopcountF.lean
+MLNC/PrCons.lean MLNC/Spec9.lean MLNC/PopcountF.lean MLNC/Popcount.lean MLNC/CrOne.lean MLNC/FieldInv.lean MLNC/TightSup.lean MLNC/PrReduce.lean
+MLNC/PrConv.lean MLNC/PrConvAux.lean
+MLNC/PrConvAux.lean MLNC/PrIface.lean MLNC/CrOneAux.lean
+MLNC/PrIface.lean MLNC/Spec9.lean
+MLNC/PrPoly.lean MLNC/PrPolyAux.lean
+MLNC/PrPolyAux.lean MLNC/PrIface.lean
+MLNC/PrReduce.lean MLNC/PrShift.lean
+MLNC/PrShift.lean MLNC/PrIface.lean MLNC/PopcountF.lean
+MLNC/PrUbMain.lean MLNC/PrIface.lean
+MLNC/Spec.lean
+MLNC/Spec2.lean MLNC/Spec.lean
+MLNC/Spec3.lean MLNC/Spec.lean
+MLNC/Spec4.lean MLNC/Spec.lean
+MLNC/Spec5.lean MLNC/Spec2.lean
+MLNC/Spec6.lean MLNC/Spec2.lean MLNC/Spec4.lean
+MLNC/Spec7.lean
+MLNC/Spec8.lean MLNC/Spec5.lean
+MLNC/Spec9.lean MLNC/Spec3.lean MLNC/Spec8.lean
+MLNC/TightRanks.lean MLNC/Wedge.lean MLNC/Kron.lean
+MLNC/TightSup.lean MLNC/Spec3.lean
+MLNC/Toeplitz.lean MLNC/Spec.lean
+MLNC/Wedge.lean MLNC/Spec.lean
+PaperIV/H12.lean PaperIV/Thm13PR.lean TensorRanksII/NcrkGBound.lean
+PaperIV/M9.lean PaperIV/Rig4M9.lean
+PaperIV/MultilinDefs.lean
+PaperIV/Nonvanish.lean PaperIV/RankMinor.lean
+PaperIV/RankMinor.lean PaperIV/MultilinDefs.lean
+PaperIV/Rig4A.lean PaperIV/Rig4Gen.lean
+PaperIV/Rig4B.lean PaperIV/Rig4A.lean
+PaperIV/Rig4C.lean PaperIV/Rig4B.lean
+PaperIV/Rig4D.lean PaperIV/Rig4C.lean
+PaperIV/Rig4Dual.lean PaperIV/Rig4Infra.lean
+PaperIV/Rig4E.lean PaperIV/Rig4D.lean
+PaperIV/Rig4F.lean PaperIV/Rig4E.lean
+PaperIV/Rig4Final.lean PaperIV/Rig4F.lean PaperIV/H12.lean
+PaperIV/Rig4Gen.lean PaperIV/Rig4RPQ.lean
+PaperIV/Rig4Infra.lean PaperIV/RankMinor.lean TensorRanksII/NcrkGBound.lean
+PaperIV/Rig4Lin.lean PaperIV/Rig4Dual.lean
+PaperIV/Rig4M9.lean PaperIV/Rig4M9a.lean
+PaperIV/Rig4M9a.lean PaperIV/Rig4Lin.lean
+PaperIV/Rig4RPQ.lean PaperIV/M9.lean
+PaperIV/Thm13PR.lean PaperIV/Thm13Part1.lean TensorRanksII/NcrkPopcount.lean
+PaperIV/Thm13Part1.lean PaperIV/Nonvanish.lean
+PaperVI/CompIneq.lean PaperVI/M11Upper.lean
+PaperVI/Core9.lean PaperVI/Reduction.lean
+PaperVI/Exact1213.lean PaperVI/Core9.lean PaperVI/Lower.lean PaperVI/H17.lean
+PaperVI/GenCases.lean PaperVI/Statements.lean
+PaperVI/H13.lean PaperIV/Rig4Final.lean
+PaperVI/H17.lean PaperVI/M11Upper.lean
+PaperVI/Lower.lean PaperVI/M11Upper.lean MLNC/Main.lean Bridge/Mmax.lean
+PaperVI/M11QFacts.lean PaperVI/Residual.lean
+PaperVI/M11Upper.lean PaperVI/M11QFacts.lean
+PaperVI/Reduction.lean PaperVI/CompIneq.lean
+PaperVI/Residual.lean PaperVI/Span.lean
+PaperVI/Seven.lean PaperVI/GenCases.lean
+PaperVI/Span.lean PaperVI/Seven.lean
+PaperVI/Statements.lean PaperVI/H13.lean
+PaperVII/Adapt.lean PaperVII/MasterSchur.lean
+PaperVII/Laurent.lean PaperVII/Statements.lean PaperIV/Rig4Gen.lean PaperIV/Rig4F.lean TensorRanksII/NcrkBlock.lean
+PaperVII/LogArith.lean PaperVII/Step2.lean
+PaperVII/LogBound.lean PaperVII/LogArith.lean
+PaperVII/LogMain.lean PaperVII/LogBound.lean PaperVII/SmallRanks.lean
+PaperVII/MasterAbs.lean PaperVII/MasterAbs1.lean
+PaperVII/MasterAbs1.lean PaperVII/Adapt.lean
+PaperVII/MasterAux.lean PaperVII/Laurent.lean
+PaperVII/MasterBlk.lean PaperVII/MasterAux.lean
+PaperVII/MasterPencil.lean PaperVII/MasterPt.lean
+PaperVII/MasterPt.lean PaperVII/MasterBlk.lean
+PaperVII/MasterSchur.lean PaperVII/MasterPencil.lean
+PaperVII/PolyStep.lean PaperVII/Step2.lean
+PaperVII/Statements.lean PaperVI/Exact1213.lean
+PaperVII/Step1.lean PaperVII/MasterAbs.lean
+PaperVII/Step2.lean PaperVII/Step1.lean
+TensorRanksII/NcrkBlock.lean TensorRanksII/NcrkTransport.lean
+TensorRanksII/NcrkDefs.lean
+TensorRanksII/NcrkG.lean TensorRanksII/NcrkDefs.lean
+TensorRanksII/NcrkGBound.lean TensorRanksII/NcrkRank2Struct.lean TensorRanksII/NcrkG.lean
+TensorRanksII/NcrkPopcount.lean TensorRanksII/NcrkRec.lean
+TensorRanksII/NcrkRank2.lean TensorRanksII/NcrkPopcount.lean
+TensorRanksII/NcrkRank2Prim.lean TensorRanksII/NcrkRank2.lean
+TensorRanksII/NcrkRank2Struct.lean TensorRanksII/NcrkRank2Prim.lean
+TensorRanksII/NcrkRec.lean TensorRanksII/NcrkBlock.lean
+TensorRanksII/NcrkTransport.lean TensorRanksII/NcrkDefs.lean
+PaperVIII/StepGen.lean PaperVIII/Analytic.lean
+PaperVIII/StepLink.lean PaperVII/Step2.lean
+PaperVIII/TCap.lean PaperVII/PolyStep.lean
+PaperVIII/Thr38.lean
+PaperVIII/Coupled.lean PaperVIII/StepLink.lean PaperVIII/TCap.lean PaperVIII/StepGen.lean PaperVIII/Thr38.lean PaperVIII/CubeRoot.lean PaperVII/LogMain.lean
+PaperVIII/Exponents.lean PaperVIII/Coupled.lean
+PaperVII/PaperIIIBase.lean PaperVII/Statements.lean PaperIII/FinalForms.lean
+PaperVII/SmallRanks.lean PaperVII/LogArith.lean PaperVII/PaperIIIBase.lean
+Bridge/Encode.lean Bridge/Iface.lean MLNC/PrConvAux.lean
+Bridge/Main.lean Bridge/Iface.lean Bridge/Mmax.lean Bridge/Encode.lean MLNC/Main.lean
+PaperVIII/Partition.lean PaperVIII/Exponents.lean Bridge/Main.lean
+PaperVIII/Lift.lean PaperVIII/Core.lean
+PaperVIII/Core2.lean PaperVIII/Coupled.lean PaperVIII/Lift.lean PaperVII/MasterAbs.lean
+PaperVIII/Chain2.lean PaperVII/PolyStep.lean
+PaperVIII/Thr39.lean PaperVIII/Thr38.lean
+PaperVIII/Final39.lean PaperVIII/Chain2.lean PaperVIII/Thr39.lean PaperVIII/StepGen.lean PaperVIII/Core2.lean
+PaperVIII/Coupled39.lean PaperVIII/Coupled.lean PaperVIII/Final39.lean
+PaperVIII/Partition39.lean PaperVIII/Partition.lean PaperVIII/Coupled39.lean

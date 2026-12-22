@@ -1,4 +1,9 @@
 import PaperVIII.Main
+import PaperVIII.Coupled
+import PaperVIII.Exponents
+import PaperVIII.Partition
+import PaperVIII.Coupled39
+import PaperVIII.Partition39
 
 #print axioms PaperVIII.finrank_range_resMap_add_le
 #print axioms PaperVIII.ncrk_le_add_lncrk_resQ
@@ -16,3 +21,47 @@ import PaperVIII.Main
 #print axioms PaperVIII.cubeRoot_bound
 #print axioms PaperVIII.cubeRoot_bound_anyField
 #print axioms PaperVIII.sliceRank_cubeRoot
+#print axioms PaperVIII.step_gen
+#print axioms PaperVIII.core_normalized_link
+#print axioms PaperVIII.tcap_bound
+#print axioms PaperVIII.thr38
+#print axioms PaperVIII.u_le_38
+#print axioms PaperVIII.coupled_step
+#print axioms PaperVIII.coupled_bound
+#print axioms PaperVIII.base38_defect
+#print axioms PaperVIII.coupled38_half
+#print axioms PaperVIII.coupled38_half_anyField
+#print axioms PaperVIII.sliceRank38_half
+#print axioms PaperVIII.coupled38
+#print axioms PaperVIII.coupled38_anyField
+#print axioms PaperVIII.sliceRank38
+#print axioms PaperVIII.lt_38_of_f1_le_one
+#print axioms PaperVIII.defect_le38
+#print axioms PaperVIII.thm11_1
+#print axioms PaperVIII.thm11_1_anyField
+#print axioms PaperVIII.thm11_1_sliceRank
+#print axioms PaperVIII.mmax_le_of_bound
+#print axioms PaperVIII.deltaM_ge_of_bound
+#print axioms PaperVIII.deltaM38
+#print axioms PaperVIII.deltaM_half
+#print axioms PaperVIII.pr38
+#print axioms PaperVIII.core_numbers2
+#print axioms PaperVIII.lift_bound
+#print axioms PaperVIII.step_gen2
+#print axioms PaperVIII.chain4
+#print axioms PaperVIII.thr39
+#print axioms PaperVIII.u_le_39
+#print axioms PaperVIII.contra39
+#print axioms PaperVIII.final39
+#print axioms PaperVIII.coupled39_step
+#print axioms PaperVIII.coupled39_fin
+#print axioms PaperVIII.half39_le
+#print axioms PaperVIII.coupled39
+#print axioms PaperVIII.coupled39_anyField
+#print axioms PaperVIII.sliceRank39
+#print axioms PaperVIII.defect_le39
+#print axioms PaperVIII.defect_le39_anyField
+#print axioms PaperVIII.sliceRank_le39
+#print axioms PaperVIII.deltaM39
+#print axioms PaperVIII.deltaM_half39
+#print axioms PaperVIII.pr39
