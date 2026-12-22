@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below, together with the paper."
+type: software
+title: "Lean 4 formalization of Paper VIII (Simultaneous Two-Sided Coupling and Improved Polynomial Defects Below 2r), Lemma 2.1 and Theorem 1.1 (2)"
+version: "1"
+date-released: "2026-12-21"
+license: Apache-2.0
+authors:
+  - given-names: "Tejasvi Singh"
+    family-names: "Tomar"
+keywords:
+  - Lean 4
+  - Mathlib
+  - non-commutative rank
+  - commutative rank
+  - matrix spaces
+  - slice rank
+references:
+  - type: article
+    title: "Simultaneous Two-Sided Coupling and Improved Polynomial Defects Below 2r for Non-Commutative Rank, Slice Rank, and Partition Rank"
+    authors:
+      - given-names: "Tejasvi Singh"
+        family-names: "Tomar"
+    doi: "10.5281/zenodo.25503975"
+    year: 2026
+  - type: software
+    title: "Lean 4 formalization of Paper III, Sections 3-4 (part), version 6"
+    authors:
+      - given-names: "Tejasvi Singh"
+        family-names: "Tomar"
+    doi: "10.5281/zenodo.25500860"
+    year: 2026
