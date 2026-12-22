@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperIII/SliceRank.olean -i build/PaperIII/SliceRank.ilean PaperIII/SliceRank.lean"
-	User time (seconds): 4.15
-	System time (seconds): 0.93
-	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.10
+	User time (seconds): 4.46
+	System time (seconds): 1.04
+	Percent of CPU this job got: 91%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.02
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1631944
+	Maximum resident set size (kbytes): 1630772
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 38947
-	Voluntary context switches: 994
-	Involuntary context switches: 304
+	Minor (reclaiming a frame) page faults: 38758
+	Voluntary context switches: 1872
+	Involuntary context switches: 1965
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 1504

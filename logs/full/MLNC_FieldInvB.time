@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/MLNC/FieldInvB.olean -i build/MLNC/FieldInvB.ilean MLNC/FieldInvB.lean"
-	User time (seconds): 3.54
-	System time (seconds): 1.08
-	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.63
+	User time (seconds): 4.84
+	System time (seconds): 1.31
+	Percent of CPU this job got: 65%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.40
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2608732
+	Maximum resident set size (kbytes): 2609628
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 55163
-	Voluntary context switches: 382
-	Involuntary context switches: 65
+	Minor (reclaiming a frame) page faults: 55404
+	Voluntary context switches: 694
+	Involuntary context switches: 1289
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 1520

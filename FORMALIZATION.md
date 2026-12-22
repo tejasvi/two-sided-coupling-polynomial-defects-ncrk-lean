@@ -26,10 +26,10 @@ is standalone and depends only on Mathlib. It consists of three parts:
   paper's hypothesis in the encoding of the MLNC modules (`MLNC.thm_pr_ub`); these give the partition-rank bounds.
   Their definitions of `crk` and `ncrk` (`TensorRanksII`) are the same as those of the Paper III part, so statements
   transfer by `rfl` (`crk_eq_tr`, `ncrk_eq_tr` in `Coupled.lean`).
-- `PaperVIII/`, 32 modules for the results below.
+- `PaperVIII/`, 34 modules for the results below.
 
-`AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 92 declarations: the 16 of version 1, all named in
-`PaperVIII/Main.lean`, and the 76 added in versions 2–4, all named in the statements table.
+`AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 106 declarations: the 16 of version 1, all named in
+`PaperVIII/Main.lean`, and the 90 added in versions 2–5, all named in the statements table.
 Each depends only on `propext`, `Classical.choice` and `Quot.sound`. The `PaperIII` and `PaperVIII` sources
 contain no `sorry`, no `axiom`, no `native_decide` and no `set_option`. The included modules of the Paper VII
 record contain no `sorry`, `axiom` or `native_decide`, and one linter option
@@ -87,6 +87,9 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 | `R₀` with `r^α ≤ u₀ r` for every integer `r > R₀` (`α < 1`, `u₀ > 0`) | `exists_R0` (`CoupledGen.lean`) | none |
 | **Theorem 1.2 (3), first claim, for every `0 < α < α₂*`**: there is `c(α) ∈ (0, 1]` with `δ_M(r) ≥ c(α) r^α` for every `r ≥ 2` | `thm12_3_deltaM` (`PartitionGen.lean`) | none |
 | Theorem 1.2 (3), the partition-rank bounds with defect `c(α) r^α` for every `0 < α < α₂*` (the paper states them for `3/8` and `39/100`), under the paper's hypothesis, in the encoding of the MLNC modules: `PR_F(M) ≤ 4r − c(α) r^α` (`d = 2`), `PR_F(M) ≤ 2^d r − c(α) d r^α` (`d ≥ 3`) | `thm12_3_pr` (`PartitionGen.lean`) | none (Paper III, Theorem 1.3 (2) from the included modules, `MLNC.thm_pr_ub`) |
+| **Theorem 1.2 (1), the root `α_{2A}*`** (new in version 5): `f_{2A}` is strictly increasing on `(log₂(6/5), 1/2]`; `f_{2A}(α) = 1/4` has a unique root `α_{2A}*` (`alpha2A`) in `(log₂(6/5), 1/2)`, it lies in `(3/8, 39/100)`, and `f_{2A}(α) < 1/4` for `log₂(6/5) < α < α_{2A}*`; with it, the existence claim of Theorem 1.2 (1) for `0 < α < α_{2A}*`, over an infinite field | `f2A_lt_of_lt`, `f2A_root_unique`, `alpha2A_spec`, `thm12_1_final` (`Roots2B.lean`), with `apow_eq`, `apow_lt`, `bpow_lt_full` | none |
+| **Theorem 1.2 (2), the root `α_vlo0`** (new in version 5): `v_lo(α) = 0`, i.e. `b(α)^{1/α} = 1/4`, has a unique root `α_vlo0` (`alphaVlo0`) in `(log₂(11/10), 1/2)`, and it lies in `(1/3, 1/2)`; `v_lo` is strictly decreasing on `(log₂(11/10), 1/2]`; `α₂* < α_vlo0` | `alphaVlo0_spec`, `vlo_lt`, `vlo_third_pos`, `vlo_half_neg`, `alpha2_lt_alphaVlo0` (`Alpha2V.lean`) | none |
+| The analytic claims of the proof of Theorem 1.2 (2) on `L` and `R` (new in version 5): `L` is strictly decreasing on `(1/3, α_vlo0]`, and `L(α) > R(α)` for every `1/3 < α < α₂*` | `Lfun_lt_of_lt`, `LR_gt_of_lt` (`Alpha2V.lean`) | none |
 
 ## Proofs: notes
 
@@ -317,6 +320,21 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 27. **Theorem 1.2 (3) for every `α < α₂*`** (`PartitionGen.lean`). `thm12_3_deltaM` applies `mmax_le_of_bound`
    and `deltaM_ge_of_bound` (note 19) to `thm12_2` for fields `K : Type` (an algebraically closed field is
    infinite), and `thm12_3_pr` combines it with `pr_any_of`.
+28. **The root `α_{2A}*`** (`Roots2B.lean`). With `y = 2^α` and `x = 1/y`, the first base of `f_{2A}` is
+   `x(1 + x)/5 = x² (y + 1)/5`, so its term is `(x²)^{1/α} ((y + 1)/5)^{1/α} = ((y + 1)/5)^{1/α}/4` (`apow_eq`).
+   From `α` to `β > α` the base `(y + 1)/5` increases and stays in `(0, 1]` (`y ≤ 4` for `α ≤ 2`) and the exponent
+   decreases, so this term increases (`apow_lt`). The second term `b(α)^{1/α}` increases on `(log₂(11/10), 1/2]`, where
+   `0 < b ≤ 1` (`x < 10/11` and `x ≥ 0.7071`; `bpow_lt_full`). So `f_{2A}` is strictly increasing on
+   `(log₂(6/5), 1/2]` (`f2A_lt_of_lt`), and its root given by `f2A_root` is the only one in `(log₂(6/5), 1/2)`
+   (`alpha2A_spec`).
+29. **The root `α_vlo0` and the claims on `L` and `R`** (`Alpha2V.lean`). `v_lo = 1/4 − b^{1/α}` is strictly
+   decreasing on `(log₂(11/10), 1/2]` (`vlo_lt`). At `α = 1/3` and `α = 1/2` the exponents are `3` and `2`:
+   `b(1/3) ≤ 0.4554` (from `x ≥ 0.7937`) gives `v_lo(1/3) ≥ 1/4 − 0.0945 > 0`, and `b(1/2) ≥ 3/4` (from
+   `x ≤ 0.7072`) gives `v_lo(1/2) ≤ 1/4 − 9/16 < 0`. With the continuity of `v_lo` on `[1/3, 1/2]` this gives a root
+   (intermediate value theorem), unique in `(log₂(11/10), 1/2)` (`alphaVlo0_spec`); `v_lo(α₂*) > 0` then gives
+   `α₂* < α_vlo0` (`alpha2_lt_alphaVlo0`). `L = v_lo^α` is strictly decreasing on `(1/3, α_vlo0]`, where
+   `0 ≤ v_lo ≤ 1/4` (`Lfun_lt_of_lt`), and `L > R` on `(1/3, α₂*)`: on `(1/3, 39/100)` by `R ≤ 1/5 < L(39/100) ≤ L`,
+   and on `[39/100, α₂*)` by `alpha2_spec` (`LR_gt_of_lt`).
 
 ## Differences from the paper
 
@@ -390,10 +408,14 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
    `log b(y)/log y` for each base `b` of `f₁`; the Lean compares the bases and the exponents directly
    (`f1_lt_of_lt`). The existence of the root comes from the intermediate value theorem on `[1/3, 3/8]`, and the
    Lean locates the root in `(1/3, 3/8)` in place of the paper's numerical value `α₁* ≈ 0.354366`.
-13. **The root `α_{2A}*`.** The paper proves that `f_{2A}` is increasing on `(log₂(11/10), 1/2]` and that its root
-   is unique, with `α_{2A}* ≈ 0.384359`. The Lean proves that a root exists and that every root in
-   `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)`, by bounds on `f_{2A}` on `(log₂(6/5), 3/8]` and `[39/100, 1/2)`, and
-   states Theorem 1.2 (1) for every such root. Uniqueness is not needed for the existence claim.
+13. **The root `α_{2A}*`.** The paper proves that both terms of `f_{2A}` increase on `(log₂(11/10), 1/2]` by
+   differentiating `log a(y)/log y` and `log b(y)/log y` for its two bases, and that the root is unique, with
+   `α_{2A}* ≈ 0.384359`. The Lean proves that a root exists and that every root in `(log₂(6/5), 1/2)` lies in
+   `(3/8, 39/100)`, by bounds on `f_{2A}` on `(log₂(6/5), 3/8]` and `[39/100, 1/2)`, and (version 5) that `f_{2A}` is
+   strictly increasing on `(log₂(6/5), 1/2]` by comparing bases and exponents directly (note 28), so the root is unique
+   (`alpha2A`).
+   Theorem 1.2 (1) is stated for every root (version 3) and for `α_{2A}*` over an infinite field (`thm12_1_final`).
+   The Lean locates `α_{2A}*` in `(3/8, 39/100)` in place of the numerical value.
 14. **The existence claim of Theorem 1.2 (2) for `39/100 < α < α₂*`.** The paper fixes `α ∈ [α_{2A}*, α₂*)`,
    chooses `R₀` such that (8), (11) and (12) hold at `r₀ = R₀ + 1` with `c = 1`, sets `c(α) = R₀^{−α}`,
    and shows that lowering `c` preserves these conditions. The Lean instead:
@@ -417,17 +439,16 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 16. **The root `α₂*`.** The paper proves uniqueness on `(1/3, α_vlo0)` by splitting at `α_{R min} ≈ 0.376701`. The
    Lean splits at `39/100` and `395/1000`, with explicit rational bounds (note 22), and proves uniqueness on
    `(1/3, 1/2]`. This contains `(1/3, α_vlo0)`, since the paper defines `α_vlo0` as a root in
-   `(log₂(11/10), 1/2)`. The Lean's `L` agrees with the paper's where `v_lo ≥ 0`. `α_vlo0` itself is not
-   formalized: `v_lo(α₂*) > 0`, with `v_lo` decreasing on `[1/3, 1/2]` (`bpow_lt_wide`), places `α₂*` below the
-   zero of `v_lo` in that interval. The Lean locates `α₂*` in `(39/100, 395/1000)` in place of the numerical value
-   `α₂* ≈ 0.394886`.
+   `(log₂(11/10), 1/2)`. The Lean's `L` agrees with the paper's where `v_lo ≥ 0`. Version 5 formalizes `α_vlo0`
+   (`alphaVlo0`, note 29): it is the unique root of `v_lo` in `(log₂(11/10), 1/2)`, it lies in `(1/3, 1/2)` (in place
+   of the paper's value `α_vlo0 ≈ 0.396049`), and `α₂* < α_vlo0`. The Lean locates `α₂*` in `(39/100, 395/1000)` in
+   place of the numerical value `α₂* ≈ 0.394886`.
 
 ## Not formalized
 
-- The analytic statements of Theorem 1.2 (1)–(2) not listed above: the uniqueness of `α_{2A}*` and its value
-  `α_{2A}* ≈ 0.384359` (its existence, the positivity of `1 − x² ± t_eff` and the location
-  `3/8 < α_{2A}* < 39/100` are proved); the root `α_vlo0` (the Lean proves `v_lo(α₂*) > 0`); and the value
-  `α₂* ≈ 0.394886` (the Lean proves `39/100 < α₂* < 395/1000`, and the existence and uniqueness of `α₂*`).
+- The numerical values `α_{2A}* ≈ 0.384359`, `α_vlo0 ≈ 0.396049` and `α₂* ≈ 0.394886` in Theorem 1.2 (the Lean
+  proves the existence and uniqueness of the three roots and locates them in `(3/8, 39/100)`, `(1/3, 1/2)` and
+  `(39/100, 395/1000)`).
 - The numerical value `α₁* ≈ 0.354366` (the Lean proves `1/3 < α₁* < 3/8`).
 - The limit arguments of the proofs of Theorem 1.1 (1) and Theorem 1.2 (1); the Lean derives these existence
   claims from explicit bounds (Differences, items 7 and 11).
@@ -437,6 +458,6 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 
 ## Build
 
-Clean from-scratch build of 176 modules: 38 under `PaperIII/`, 32 under `PaperVIII/`, the 104 modules of the
+Clean from-scratch build of 178 modules: 38 under `PaperIII/`, 34 under `PaperVIII/`, the 104 modules of the
 Paper VII record, and the axiom checks `AxiomsCheck/PaperIIIAxioms.lean` and `AxiomsCheck/PaperVIIIAxioms.lean`.
 All compile without error and with no compiler messages, apart from the `#print axioms` output (`logs/`).

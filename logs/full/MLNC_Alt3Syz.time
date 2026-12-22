@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/MLNC/Alt3Syz.olean -i build/MLNC/Alt3Syz.ilean MLNC/Alt3Syz.lean"
-	User time (seconds): 3.90
-	System time (seconds): 1.00
-	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.90
+	User time (seconds): 5.28
+	System time (seconds): 1.10
+	Percent of CPU this job got: 95%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.66
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2395252
+	Maximum resident set size (kbytes): 2397548
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 52273
-	Voluntary context switches: 421
-	Involuntary context switches: 55
+	Minor (reclaiming a frame) page faults: 52490
+	Voluntary context switches: 967
+	Involuntary context switches: 1113
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 2416

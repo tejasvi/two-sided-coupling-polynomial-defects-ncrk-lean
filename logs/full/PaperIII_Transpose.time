@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperIII/Transpose.olean -i build/PaperIII/Transpose.ilean PaperIII/Transpose.lean"
-	User time (seconds): 3.10
-	System time (seconds): 0.83
-	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.92
+	User time (seconds): 4.38
+	System time (seconds): 1.03
+	Percent of CPU this job got: 23%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:22.70
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1384292
+	Maximum resident set size (kbytes): 1415088
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 1
-	Minor (reclaiming a frame) page faults: 35866
-	Voluntary context switches: 994
-	Involuntary context switches: 48
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 35567
+	Voluntary context switches: 2150
+	Involuntary context switches: 2745
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 1256

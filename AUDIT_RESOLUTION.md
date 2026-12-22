@@ -442,3 +442,49 @@ minor finding and two nits.
 3. **Long lines in Parts 2–4 of `AUDIT.md` and in `AUDIT_RESOLUTION.md`** (finding 3). They are byte-identical to
    version 3 and are kept, as decided before.
 
+
+
+---
+
+# Part 8: version 5
+
+# Audit resolution: Paper VIII, version 5 (the roots `α_{2A}*` and `α_vlo0`, and the claims on `L` and `R`)
+
+The audit of version 5 found the statements, proofs, unchanged parts, build and documents correct (verdict PASS with
+nits) and raised seven findings, one of them minor. All were applied. The fixes to Lean docstrings change comments
+only: with comments and docstrings removed, the final sources are identical to the audited ones. The final sources
+were built again from scratch, and that build is the one shipped in `logs/full/`.
+
+1. **`thm12_1_final` over an infinite field** ((a) 1). The docstring of `Roots2B.lean`, the statements-table row and
+   Differences item 13 of `FORMALIZATION.md`, and the release description now say that `thm12_1_final` is the
+   existence claim of Theorem 1.2 (1) over an infinite field.
+2. **`f_{2A}(α) < 1/4`** ((a) 2). The release description now says "for `log₂(6/5) < α < α_{2A}*`".
+3. **The summary in `Main.lean`** ((c) 1, minor). Its sentence on the uniqueness of the root of `f_{2A}(α) = 1/4`
+   now says that the root is unique (`Roots2B.lean`), in agreement with the paragraph on version 5.
+4. **The wording deferred in version 4** ((c) 2). The summary in `Main.lean` now says "the explicit bounds of
+   Theorem 1.2 (2)–(3)", "the explicit bound of Theorem 1.2 (2)" and "Theorem 1.2 (3) for the exponents `3/8` and
+   `39/100`".
+5. **Line lengths** ((e) 1). The two long lines are rewrapped; every non-table line is at most 120 characters after
+   filling.
+6. **A blank line in the list of notes** ((e) 2). Removed.
+7. **The bases in Differences item 13** ((e) 3). The item now names `log a(y)/log y` and `log b(y)/log y` for the two
+   bases of `f_{2A}`.
+
+## Rebuild
+
+The final sources were built from scratch in the same way as the audited ones: all 178 modules compiled with exit
+code 0 and no compiler messages other than the output of the two axiom checks. That output is byte-identical to the
+output of the audited build (106 and 161 declarations, each depending only on `propext`, `Classical.choice` and
+`Quot.sound`, or on a subset of them). These are the logs shipped in `logs/full/`.
+
+## Final check
+
+The final check of the pack and the release files found all checks passed (verdict PASS with nits) and raised two
+nits, none required before publication.
+
+1. **The header of `AUDIT.md`** (nit 1) now says, as in version 4, that the audit in Part 8 checked the clean build of
+   the audited sources, that the final sources differ from them in comments and docstrings only, and that their build
+   is checked in the final check of Part 8.
+2. **Long lines in Parts 2–4 of `AUDIT.md` and in `AUDIT_RESOLUTION.md`** (nit 2) are byte-identical to version 4 and
+   are kept, as decided before.
+

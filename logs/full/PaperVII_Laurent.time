@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVII/Laurent.olean -i build/PaperVII/Laurent.ilean PaperVII/Laurent.lean"
-	User time (seconds): 6.99
-	System time (seconds): 1.39
-	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.38
+	User time (seconds): 8.17
+	System time (seconds): 1.69
+	Percent of CPU this job got: 80%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.19
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3341328
+	Maximum resident set size (kbytes): 3335388
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 69513
-	Voluntary context switches: 1211
-	Involuntary context switches: 73
+	Minor (reclaiming a frame) page faults: 111629
+	Voluntary context switches: 2733
+	Involuntary context switches: 3273
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 2336

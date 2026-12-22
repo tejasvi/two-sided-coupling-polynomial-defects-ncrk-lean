@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVII/PolyStep.olean -i build/PaperVII/PolyStep.ilean PaperVII/PolyStep.lean"
-	User time (seconds): 28.07
-	System time (seconds): 1.67
-	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:29.75
+	User time (seconds): 33.62
+	System time (seconds): 2.15
+	Percent of CPU this job got: 31%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:52.54
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3438836
+	Maximum resident set size (kbytes): 3428888
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 80208
-	Voluntary context switches: 387
-	Involuntary context switches: 308
+	Minor (reclaiming a frame) page faults: 98701
+	Voluntary context switches: 885
+	Involuntary context switches: 6648
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 3600

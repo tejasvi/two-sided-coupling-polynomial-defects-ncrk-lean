@@ -10,6 +10,8 @@ import PaperVIII.Roots2A
 import PaperVIII.CoupledGen
 import PaperVIII.Alpha2U
 import PaperVIII.PartitionGen
+import PaperVIII.Roots2B
+import PaperVIII.Alpha2V
 
 #print axioms PaperVIII.finrank_range_resMap_add_le
 #print axioms PaperVIII.ncrk_le_add_lncrk_resQ
@@ -103,3 +105,17 @@ import PaperVIII.PartitionGen
 #print axioms PaperVIII.vlo_alpha2_pos
 #print axioms PaperVIII.thm12_3_deltaM
 #print axioms PaperVIII.thm12_3_pr
+#print axioms PaperVIII.apow_eq
+#print axioms PaperVIII.apow_lt
+#print axioms PaperVIII.bpow_lt_full
+#print axioms PaperVIII.f2A_lt_of_lt
+#print axioms PaperVIII.f2A_root_unique
+#print axioms PaperVIII.alpha2A_spec
+#print axioms PaperVIII.thm12_1_final
+#print axioms PaperVIII.vlo_lt
+#print axioms PaperVIII.vlo_third_pos
+#print axioms PaperVIII.vlo_half_neg
+#print axioms PaperVIII.alphaVlo0_spec
+#print axioms PaperVIII.alpha2_lt_alphaVlo0
+#print axioms PaperVIII.Lfun_lt_of_lt
+#print axioms PaperVIII.LR_gt_of_lt

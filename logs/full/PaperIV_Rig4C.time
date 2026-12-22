@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperIV/Rig4C.olean -i build/PaperIV/Rig4C.ilean PaperIV/Rig4C.lean"
-	User time (seconds): 6.82
-	System time (seconds): 1.13
-	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.96
+	User time (seconds): 8.25
+	System time (seconds): 1.20
+	Percent of CPU this job got: 38%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:24.74
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2657352
+	Maximum resident set size (kbytes): 2656988
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 59128
-	Voluntary context switches: 621
-	Involuntary context switches: 61
+	Minor (reclaiming a frame) page faults: 60920
+	Voluntary context switches: 1088
+	Involuntary context switches: 2344
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 3232

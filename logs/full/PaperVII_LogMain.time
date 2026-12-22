@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVII/LogMain.olean -i build/PaperVII/LogMain.ilean PaperVII/LogMain.lean"
-	User time (seconds): 7.82
-	System time (seconds): 1.35
-	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.20
+	User time (seconds): 8.95
+	System time (seconds): 1.72
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.86
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3461996
+	Maximum resident set size (kbytes): 3460440
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 73996
-	Voluntary context switches: 778
-	Involuntary context switches: 990
+	Minor (reclaiming a frame) page faults: 100511
+	Voluntary context switches: 1188
+	Involuntary context switches: 1299
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 3088

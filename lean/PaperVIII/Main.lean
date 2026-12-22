@@ -40,17 +40,18 @@ Section 3 for a general exponent (`StepGen.lean`) with the thresholds at `α = 3
 * **Theorem 1.1 (1)** (`thm11_1`, `thm11_1_anyField`, `thm11_1_sliceRank`), with no named input: for every
   positive root `α₁` of `f₁(α) = 1` and every `0 < α < α₁`, the bound `2r − (1/2) r^α`.
 
-Theorem 1.2 (2)–(3) are in the modules `Coupled39.lean`, `Partition.lean`, `Partition39.lean` and
-`PartitionInf.lean`, which are not imported here either. They add the combinatorial core of Section 4, part (2),
-with the lift (`Core2.lean`, `Lift.lean`), Steps 1–3 with the intermediate bounds (`step_gen2`), the chain of
-Paper VII, Section 3, Step 3, for the block `Q₀` (`Chain2.lean`), and the thresholds and the final contradiction
-at `α = 39/100` (`Thr39.lean`, `Final39.lean`):
+The explicit bounds of Theorem 1.2 (2)–(3) are in the modules `Coupled39.lean`, `Partition.lean`,
+`Partition39.lean` and `PartitionInf.lean`, which are not imported here either. They add the combinatorial core of
+Section 4, part (2), with the lift (`Core2.lean`, `Lift.lean`), Steps 1–3 with the intermediate bounds
+(`step_gen2`), the chain of Paper VII, Section 3, Step 3, for the block `Q₀` (`Chain2.lean`), and the thresholds and
+the final contradiction at `α = 39/100` (`Thr39.lean`, `Final39.lean`):
 
-* **Theorem 1.2 (2)** (`coupled39`), with no named input: `ncrk X ≤ 2r − (1/2) r^{39/100}` (the base range
-  `r ≤ 4096` comes from Theorem 1.2 (1)); over every field and for slice rank (`coupled39_anyField`,
+* **The explicit bound of Theorem 1.2 (2)** (`coupled39`), with no named input: `ncrk X ≤ 2r − (1/2) r^{39/100}`
+  (the base range `r ≤ 4096` comes from Theorem 1.2 (1)); over every field and for slice rank (`coupled39_anyField`,
   `sliceRank39`); and `ncrk X ≤ 2r − (1/2) r^α` for every `0 < α ≤ 39/100` (`defect_le39`).
-* **Theorem 1.2 (3)**, with no named input: `δ_M(r) ≥ (2/3) r^{3/8}` and `δ_M(r) ≥ (1/2) r^{39/100}` for `r ≥ 2`
-  (`deltaM38`, `deltaM39`; `deltaM_half`, `deltaM_half39` for smaller exponents), and the partition-rank bounds
+* **Theorem 1.2 (3) for the exponents `3/8` and `39/100`**, with no named input: `δ_M(r) ≥ (2/3) r^{3/8}` and
+  `δ_M(r) ≥ (1/2) r^{39/100}` for `r ≥ 2` (`deltaM38`, `deltaM39`; `deltaM_half`, `deltaM_half39` for smaller
+  exponents), and the partition-rank bounds
   for an `𝓜_d`-matrix over a finite field with `MRk_F(M) = r` (`pr38`, `pr39`); under the paper's hypothesis
   (`F` infinite, or `MRk_F(M) = r`), in the encoding of the included MLNC modules (`pr38_any`, `pr39_any`,
   `PartitionInf.lean`).
@@ -61,7 +62,7 @@ here either. `f₁(α) = 1` has a unique positive root `α₁*`, it lies in `(1/
 `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)`, and one exists (`f2A_root_bounds`, `f2A_root`); both bases of `f_{2A}`
 are positive for `α > log₂(6/5)` (`f2A_bases_pos`). With `defect_le39` this gives, for every such root `α_{2A}` and
 every `0 < α < α_{2A}`, the bound `2r − (1/2) r^α`: the existence claim of Theorem 1.2 (1) (`thm12_1`,
-`thm12_1_anyField`, `thm12_1_sliceRank`). The uniqueness of the root is not proved.
+`thm12_1_anyField`, `thm12_1_sliceRank`); the root is unique (`Roots2B.lean`, below).
 
 Theorem 1.2 (2)–(3) for every exponent below `α₂*` are in `Alpha2.lean`, `Alpha2U.lean`, `FinalGen.lean`,
 `ThrGen.lean`, `CoupledGen.lean` and `PartitionGen.lean`, which are not imported here either. With
@@ -72,4 +73,11 @@ named input, for every `0 < α < α₂*` there is `c ∈ (0, 1]` with `ncrk X �
 bounds with defect `c r^α` (`thm12_3_pr`). For `39/100 < α < α₂*` the thresholds come from the limiting conditions
 at `u = 0` by continuity (`thrGen`), and the final contradiction from the concavity of `φ` (`contraGen`,
 `finalGen`).
+
+The remaining analytic statements of Theorem 1.2 are in `Roots2B.lean` and `Alpha2V.lean`, which are not imported
+here either: `f_{2A}` is strictly increasing on `(log₂(6/5), 1/2]`, so `f_{2A}(α) = 1/4` has a unique root `α_{2A}*`
+(`alpha2A`) in `(log₂(6/5), 1/2)`, in `(3/8, 39/100)` (`f2A_lt_of_lt`, `alpha2A_spec`, `thm12_1_final`); `v_lo(α) = 0`
+has a unique root `α_vlo0` (`alphaVlo0`) in `(log₂(11/10), 1/2)`, in `(1/3, 1/2)`, and `α₂* < α_vlo0`
+(`alphaVlo0_spec`, `alpha2_lt_alphaVlo0`); `L` is strictly decreasing on `(1/3, α_vlo0]` and `L > R` on `(1/3, α₂*)`
+(`Lfun_lt_of_lt`, `LR_gt_of_lt`).
 -/

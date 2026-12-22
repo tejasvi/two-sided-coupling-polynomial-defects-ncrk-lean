@@ -1,4 +1,4 @@
-# Lean 4 formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2 — version 4
+# Lean 4 formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2 — version 5
 
 **License:** Apache-2.0 (see `LICENSE`).
 
@@ -14,25 +14,43 @@ Non-Commutative Rank, Dimension-Dependent Bounds, and Tightness of the Multiline
 `10.5281/zenodo.25489400` and "Paper VII" is Zenodo `10.5281/zenodo.25496967`.
 
 The package depends only on Mathlib. It consists of:
-- the library `PaperVIII` (namespace `PaperVIII`): 32 modules, 6,680 lines;
+- the library `PaperVIII` (namespace `PaperVIII`): 34 modules, 6,994 lines;
 - the library `PaperIII` (namespace `PaperIII`): 38 modules. These, together with
   `AxiomsCheck/PaperIIIAxioms.lean`, are included byte-identically from version 6 of the Paper III Lean record
   (Zenodo `10.5281/zenodo.25500860`), whose documentation and audits cover them;
 - 104 modules of the Paper VII Lean record, version 1 (Zenodo `10.5281/zenodo.25508796`), included byte-identically:
   `PaperVII` (18 modules) and the parts of the libraries it builds on, `TensorRanksII` (10), `MLNC` (37),
   `PaperIV` (21), `PaperVI` (14) and `Bridge` (4). That record's documentation and audits cover them;
-- two axiom-check files: `AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 92 declarations of `PaperVIII`
+- two axiom-check files: `AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 106 declarations of `PaperVIII`
   and `AxiomsCheck/PaperIIIAxioms.lean` those of 161 declarations of `PaperIII`.
 
-In total there are 38,479 lines of Lean. Every printed declaration depends only on `propext`,
+In total there are 38,809 lines of Lean. Every printed declaration depends only on `propext`,
 `Classical.choice` and `Quot.sound`. The `PaperIII` and `PaperVIII` sources contain no `sorry`, no `axiom`
 declaration, no `native_decide` and no `set_option`; the included Paper VII record modules contain no `sorry`,
 `axiom` or `native_decide`, and one linter option (`MLNC/TightSup.lean`).
 
-## What is new in version 4
+## What is new in version 5
 
-Versions 1, 2 and 3 of this record are Zenodo `10.5281/zenodo.25510861`, `10.5281/zenodo.25518595` and
-`10.5281/zenodo.25522257`. Version 4 adds, with no named input:
+Versions 1–4 of this record are Zenodo `10.5281/zenodo.25510861`, `10.5281/zenodo.25518595`,
+`10.5281/zenodo.25522257` and `10.5281/zenodo.25525402`. Version 5 adds, with no named input, the remaining
+analytic statements of Theorem 1.2:
+
+- **The root `α_{2A}*` is unique**: `f_{2A}` is strictly increasing on `(log₂(6/5), 1/2]`, so `f_{2A}(α) = 1/4` has a
+  unique root `α_{2A}*` (`alpha2A`) in `(log₂(6/5), 1/2)`, which lies in `(3/8, 39/100)`, and `f_{2A}(α) < 1/4` for
+  `log₂(6/5) < α < α_{2A}*` (`f2A_lt_of_lt`, `alpha2A_spec`); the existence claim of Theorem 1.2 (1) for
+  `0 < α < α_{2A}*`, over an infinite field (`thm12_1_final`).
+- **The root `α_vlo0`**: `v_lo(α) = 0`, i.e. `b(α)^{1/α} = 1/4`, has a unique root `α_vlo0` (`alphaVlo0`) in
+  `(log₂(11/10), 1/2)`, which lies in `(1/3, 1/2)`, and `α₂* < α_vlo0` (`alphaVlo0_spec`, `alpha2_lt_alphaVlo0`).
+- **`L` and `R`**: `L` is strictly decreasing on `(1/3, α_vlo0]`, and `L(α) > R(α)` for every `1/3 < α < α₂*`
+  (`Lfun_lt_of_lt`, `LR_gt_of_lt`).
+- The modules `Roots2B` and `Alpha2V`.
+
+All other source files of version 4 are unchanged except `PaperVIII/Main.lean` (docstring),
+`AxiomsCheck/PaperVIIIAxioms.lean` and `DEPS.txt` (new entries, and new dependencies of the axiom-check entry).
+
+## What version 4 added
+
+Version 4 added, with no named input:
 
 - **The existence claim of Theorem 1.2 (2)**: for every `0 < α < α₂*` there is `c(α) ∈ (0, 1]` such that
   `M(r), SR_F(T) ≤ 2r − c(α) r^α` (`thm12_2`, `thm12_2_anyField`, `thm12_2_sliceRank`). For `39/100 < α < α₂*`,
@@ -47,9 +65,8 @@ Versions 1, 2 and 3 of this record are Zenodo `10.5281/zenodo.25510861`, `10.528
   and the partition-rank bounds with defect `c(α) r^α` under the paper's hypothesis (`thm12_3_pr`).
 - The modules `Alpha2`, `Alpha2U`, `FinalGen`, `ThrGen`, `CoupledGen` and `PartitionGen`.
 
-All other source files of version 3 are unchanged except `PaperVIII/Main.lean` and `PaperVIII/Roots2A.lean`
-(docstrings), `AxiomsCheck/PaperVIIIAxioms.lean` and `DEPS.txt` (new entries, and new dependencies of the axiom-check
-entry).
+Apart from these, version 4 changed only `PaperVIII/Main.lean` and `PaperVIII/Roots2A.lean` (docstrings),
+`AxiomsCheck/PaperVIIIAxioms.lean` and `DEPS.txt`.
 
 ## What version 3 added
 
@@ -134,7 +151,11 @@ input:
   the thresholds at `α = 3/8` are checked by explicit rational bounds, uniformly for every `r > 1024`.
 - **Theorem 1.2 (1), existence claim**: for every root `α_{2A}` of `f_{2A}(α) = 1/4` in `(log₂(6/5), 1/2)` and
   every `0 < α < α_{2A}`, `M(r), SR_F(T) ≤ 2r − (1/2) r^α` (`thm12_1`, `thm12_1_anyField`, `thm12_1_sliceRank`);
-  every such root lies in `(3/8, 39/100)`, and one exists (`f2A_root_bounds`, `f2A_root`).
+  every such root lies in `(3/8, 39/100)`, and one exists (`f2A_root_bounds`, `f2A_root`); the root is unique,
+  `α_{2A}*` (`alpha2A_spec`, `thm12_1_final`).
+- **The roots of Theorem 1.2 (2)**: `v_lo(α) = 0` has a unique root `α_vlo0` in `(log₂(11/10), 1/2)`, and
+  `α₂* < α_vlo0` (`alphaVlo0_spec`, `alpha2_lt_alphaVlo0`); `L` is strictly decreasing on `(1/3, α_vlo0]` and
+  `L > R` on `(1/3, α₂*)` (`Lfun_lt_of_lt`, `LR_gt_of_lt`).
 - **The root `α₁*` of Theorem 1.1**: `f₁(α) = 1` has a unique positive root `α₁*`, with `1/3 < α₁* < 3/8`
   (`f1_root`, `f1_root_bounds`).
 - **Theorem 1.1 (1)**: for every positive root `α₁` of `f₁(α) = 1` (the paper's `α₁* ≈ 0.354366`) and every
@@ -159,8 +180,8 @@ input:
 Not formalized are, in particular:
 - in Theorem 1.1, the numerical value `α₁* ≈ 0.354366` (the Lean proves that the root exists, is unique and lies
   in `(1/3, 3/8)`);
-- the uniqueness and the value of `α_{2A}*`, the root `α_vlo0`, and the value `α₂* ≈ 0.394886` (the Lean proves
-  that `α₂*` exists, is the only root of `L = R` in `(1/3, 1/2]`, with `L = max(0, v_lo)^α`, and lies in
+- the numerical values `α_{2A}* ≈ 0.384359`, `α_vlo0 ≈ 0.396049` and `α₂* ≈ 0.394886` (the Lean proves the
+  existence and uniqueness of the three roots and locates them in `(3/8, 39/100)`, `(1/3, 1/2)` and
   `(39/100, 395/1000)`);
 - the limit arguments of the proofs of Theorem 1.1 (1) and Theorem 1.2 (1) (the Lean derives these existence
   claims from explicit bounds);
@@ -172,7 +193,7 @@ Not formalized are, in particular:
 ## Layout
 
 - `paper8_lean.tar.gz` contains:
-  - `lean/PaperVIII/*.lean`, the 32 modules of this record;
+  - `lean/PaperVIII/*.lean`, the 34 modules of this record;
   - `lean/PaperIII/*.lean`, the 38 modules of the Paper III record;
   - `lean/{PaperVII,TensorRanksII,MLNC,PaperIV,PaperVI,Bridge}/*.lean`, the 104 modules of the Paper VII record;
   - `lean/AxiomsCheck/PaperVIIIAxioms.lean` and `lean/AxiomsCheck/PaperIIIAxioms.lean`;
@@ -180,7 +201,7 @@ Not formalized are, in particular:
 - `logs/full/` holds the logs of the recorded clean build: per-module exit codes, compiler output, timings
   and the axiom outputs.
 - `FORMALIZATION.md`, `NOVELTY.md`, `AUDIT.md` and `AUDIT_RESOLUTION.md` are the documentation, the novelty
-  check, the independent audits (of versions 1, 2, 3 and 4) and the responses to them.
+  check, the independent audits (of versions 1–5) and the responses to them.
 - `lean-toolchain` and `lakefile.toml` are provided for building with Lake.
 
 ## Build and verify
