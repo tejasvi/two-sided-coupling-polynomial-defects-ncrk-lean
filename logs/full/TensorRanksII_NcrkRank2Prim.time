@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/TensorRanksII/NcrkRank2Prim.olean -i build/TensorRanksII/NcrkRank2Prim.ilean TensorRanksII/NcrkRank2Prim.lean"
-	User time (seconds): 7.19
-	System time (seconds): 0.97
-	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.16
+	User time (seconds): 10.82
+	System time (seconds): 1.27
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.10
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2696160
+	Maximum resident set size (kbytes): 2696540
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 74292
-	Voluntary context switches: 836
-	Involuntary context switches: 42
+	Minor (reclaiming a frame) page faults: 66490
+	Voluntary context switches: 850
+	Involuntary context switches: 103
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 9640

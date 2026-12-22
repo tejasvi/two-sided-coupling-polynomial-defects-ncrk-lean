@@ -1,6 +1,6 @@
-# Novelty check: Lean formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2 (explicit bounds)
+# Novelty check: Lean formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2
 
-Date: 2026-12-22 (repeated for this version). Method: keyword-only web searches (Lean 4, Mathlib,
+Date: 2026-12-22 (repeated for this version, version 4). Method: keyword-only web searches (Lean 4, Mathlib,
 non-commutative rank, commutative rank, rank gap, polynomial defect, slice rank, partition rank, compression,
 matrix spaces). No statement of the paper was typed into a search.
 
@@ -11,8 +11,11 @@ matrix spaces). No statement of the paper was typed into a search.
   - the explicit bounds of Theorem 1.2 (1)–(2): `M(r), SR_F(T) ≤ 2r − (2/3) r^{3/8}` and
     `≤ 2r − (1/2) r^{39/100}`; and the existence claim of Theorem 1.2 (1), with the location of the root
     `α_{2A}*`;
-  - Theorem 1.2 (3) for these two exponents: `δ_M`, and the partition-rank bounds over a field `F` that is
-    infinite or has `MRk_F(M) = r`.
+  - the existence claim of Theorem 1.2 (2): `M(r), SR_F(T) ≤ 2r − c(α) r^α` with `c(α) ∈ (0, 1]` for every
+    `0 < α < α₂*`, with the existence, location and uniqueness of the root `α₂*`;
+  - Theorem 1.2 (3): `δ_M(r) ≥ c(α) r^α` for every `0 < α < α₂*`, and the partition-rank bounds over a field
+    `F` that is infinite or has `MRk_F(M) = r`, for the exponents `3/8` and `39/100` and, with defect
+    `c(α) r^α`, for every `0 < α < α₂*`.
 
   All are proved with no named input. The bound `2r − (1/2) r^{3/8}` is also proved by a second route. The
   first inequality of the cited Paper VI, Lemma 3.1 (1), in a residual form that implies it, is also proved

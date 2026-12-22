@@ -2,7 +2,7 @@ import PaperVIII.Partition39
 import PaperVIII.Roots1
 
 /-!
-# Paper VIII, Theorem 1.2 (1): the root `α_{2A}*` of `f_{2A}(α) = 1/4`
+# Paper VIII, Theorem 1.2 (1): roots of `f_{2A}(α) = 1/4`
 
 With `x = 2^{−α}` and `t_eff(α) = (5 − x − 6x²)/5` (`teff`),
 `f_{2A}(α) = (1 − x² − t_eff(α))^{1/α} + (1 − x² + t_eff(α))^{1/α}` (`f2A`). The two bases are `x(1 + x)/5` and
@@ -12,7 +12,8 @@ With `x = 2^{−α}` and `t_eff(α) = (5 − x − 6x²)/5` (`teff`),
 * `f2A_lt_quarter`, `quarter_lt_f2A` — `f_{2A}(α) < 1/4` for `log₂(6/5) < α ≤ 3/8`, and `f_{2A}(α) > 1/4` for
   `39/100 ≤ α < 1/2`.
 * `f2A_root` — `f_{2A}(α) = 1/4` has a root in `(3/8, 39/100)` (intermediate value theorem), and every root in
-  `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)` (`f2A_root_bounds`).
+  `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)` (`f2A_root_bounds`). Uniqueness is not proved; the bound does not
+  need it.
 * `thm12_1`, `thm12_1_anyField`, `thm12_1_sliceRank` — **the existence claim of Theorem 1.2 (1)**: for every root
   `α_{2A}` of `f_{2A}(α) = 1/4` in `(log₂(6/5), 1/2)` and every `0 < α < α_{2A}`,
   `M(r), SR_F(T) ≤ 2r − (1/2) r^α`.

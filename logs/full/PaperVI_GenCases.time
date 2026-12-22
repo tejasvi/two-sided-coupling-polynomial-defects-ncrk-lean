@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVI/GenCases.olean -i build/PaperVI/GenCases.ilean PaperVI/GenCases.lean"
-	User time (seconds): 6.39
-	System time (seconds): 0.81
-	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.20
+	User time (seconds): 8.84
+	System time (seconds): 1.18
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.02
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2704372
+	Maximum resident set size (kbytes): 2698740
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 58925
-	Voluntary context switches: 621
-	Involuntary context switches: 47
+	Minor (reclaiming a frame) page faults: 63857
+	Voluntary context switches: 617
+	Involuntary context switches: 69
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 5504

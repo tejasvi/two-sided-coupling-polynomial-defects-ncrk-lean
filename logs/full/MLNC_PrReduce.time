@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/MLNC/PrReduce.olean -i build/MLNC/PrReduce.ilean MLNC/PrReduce.lean"
-	User time (seconds): 3.89
-	System time (seconds): 0.79
+	User time (seconds): 5.82
+	System time (seconds): 1.04
 	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.68
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.86
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2630800
+	Maximum resident set size (kbytes): 2630472
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 55764
-	Voluntary context switches: 931
-	Involuntary context switches: 42
+	Minor (reclaiming a frame) page faults: 55482
+	Voluntary context switches: 946
+	Involuntary context switches: 61
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 2176

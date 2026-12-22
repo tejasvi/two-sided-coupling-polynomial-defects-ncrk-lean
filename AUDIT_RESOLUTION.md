@@ -385,3 +385,60 @@ nits, none of them required before publication.
 2. **Line numbers cited in Part 6** (nit 2) refer to the files as they were at the time of the check, as the header
    of `AUDIT.md` says.
 3. **Long lines** (nit 3) in Part 4 of `AUDIT.md` and in `CITATION.cff` are kept, as decided after Part 5.
+
+
+---
+
+# Part 7: version 4
+
+# Audit resolution: Paper VIII, version 4 (Theorem 1.2 (2) for every `α < α₂*`, the root `α₂*`, Theorem 1.2 (3))
+
+The audit of version 4 found the statements, proofs, unchanged parts, build and documents correct (verdict PASS
+with nits) and raised eight optional nits. All of them were applied. The fixes to Lean docstrings change comments
+only: with comments and docstrings removed, the final sources are identical to the audited ones. The final sources
+were then built again from scratch, and that build is the one shipped in `logs/full/`.
+
+1. **`α_vlo0` in the docstring of `Alpha2U.lean`** ((a) 1). The module docstring now says that, since `v_lo` is
+   decreasing on `[1/3, 1/2]`, `α₂*` lies below any zero of `v_lo` there (the paper's `α_vlo0`).
+2. **The docstrings of `FinalGen.lean`** ((a) 2). They now call the conditions of `ContraPack` the explicit forms of
+   the paper's (11) and (12), with `v_lo ≥ 0` in place of `max(0, ·)`, and the bounds that `finalGen` takes at `u`
+   include `0 ≤ B`.
+3. **The three docstring nits deferred in version 3** ((c) 1). The title and the docstring of `Roots2A.lean` now
+   speak of roots of `f_{2A}(α) = 1/4` and say that uniqueness is not proved. The summary in `Main.lean` now says
+   "the explicit bound of Theorem 1.2 (1)" at both places, names `f2A_bases_pos`, gives the form of the existence
+   claim of Theorem 1.2 (1) (`c = 1/2`, for every root), and says that the uniqueness of the root is not proved.
+4. **Display numbers** ((e) 1). `FORMALIZATION.md` now writes (8), (11) and (12) in place of the labels of the
+   paper's LaTeX source.
+5. **The labels (L1)–(L7)** ((e) 2). Note 23 now says that the labels are those of the Lean docstrings, that (L7)
+   is `L > R` (`lim_L`), and that (L3), `0 < t_eff < 1 − x²`, is not needed; the statements-table row refers to
+   note 23, and the docstring of `lim_conds` says the same.
+6. **The conditions of `ThrAt`** ((e) 3). Note 24 now groups them correctly: `A ≤ Ā`, `B ≤ B̄`, `t_cap ≤ t̄` and
+   the second and third conditions of (8) are strict at `u = 0` and continuous in `u`, while `u < 1/8`,
+   `β_R ≥ β̄`, `0 ≤ B` and `(B̄ + t̄) u ≤ X̄` hold for `u ≤ min(1/9, 4ε/3, ε/(B̄ + t̄))`. The statements-table row
+   lists `0 ≤ B`.
+7. **The extension of `L`** ((e) 4). The release description (in its three places), the statements-table row of
+   `FORMALIZATION.md` and the summary in `Main.lean` now say that `L = max(0, v_lo)^α`, the paper's `L` where
+   `v_lo ≥ 0`.
+8. **Blank lines** ((e) 5). The two blank lines inside the numbered lists of `FORMALIZATION.md` were removed.
+
+## Rebuild
+
+The final sources were built from scratch in the same way as the audited ones: all 176 modules compiled with exit
+code 0 and no compiler messages other than the output of the two axiom checks. That output is byte-identical to the
+output of the audited build (92 and 161 declarations, each depending only on `propext`, `Classical.choice` and
+`Quot.sound`, or on a subset of them). These are the logs shipped in `logs/full/`.
+
+## Final check
+
+The final check of the pack and the release files found all checks passed (verdict PASS with nits) and raised one
+minor finding and two nits.
+
+1. **Files changed since version 3** (finding 1, minor). The release description now lists `PaperVIII/Roots2A.lean`
+   (docstring) among the version-3 files that changed. Only the release description and the checksums of the release
+   files changed; the tarball and the logs are unchanged.
+2. **"Theorem 1.2 (2)–(3)" in the summary of `Main.lean`** (finding 2). It is left for the next change of the Lean
+   sources; the statements table of `FORMALIZATION.md` says which statements are explicit bounds and which are
+   existence claims.
+3. **Long lines in Parts 2–4 of `AUDIT.md` and in `AUDIT_RESOLUTION.md`** (finding 3). They are byte-identical to
+   version 3 and are kept, as decided before.
+

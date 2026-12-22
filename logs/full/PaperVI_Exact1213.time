@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVI/Exact1213.olean -i build/PaperVI/Exact1213.ilean PaperVI/Exact1213.lean"
-	User time (seconds): 1.57
-	System time (seconds): 0.83
+	User time (seconds): 2.42
+	System time (seconds): 1.08
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.40
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.52
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2747976
+	Maximum resident set size (kbytes): 2747376
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 58304
-	Voluntary context switches: 206
-	Involuntary context switches: 38
+	Minor (reclaiming a frame) page faults: 57740
+	Voluntary context switches: 208
+	Involuntary context switches: 59
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 232

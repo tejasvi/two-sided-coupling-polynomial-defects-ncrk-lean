@@ -11,15 +11,19 @@ checks, where there were any:
 - Part 5, version 3, second stage: the root `α₁*` of Theorem 1.1, and the fixes made after Part 4 (its
   "final sources" are those of the second stage, and the pack checked there was superseded);
 - Part 6, version 3, final sources: the existence claim of Theorem 1.2 (1) and the root `α_{2A}*`, and the
-  fixes made after Part 5.
+  fixes made after Part 5;
+- Part 7, version 4: the existence claim of Theorem 1.2 (2) for every `α < α₂*`, the root `α₂*`, and
+  Theorem 1.2 (3) for these `α`.
 
 Each part refers to the files and logs as they were at the time of its checks. In Part 1, `logs/full/` means
-the logs shipped with version 1, and in Parts 2 and 3 those of version 2 (in Part 2, the logs of the final
-clean build of its first stage, which was not released on its own). The logs shipped with this version, in
-`logs/full/`, are those of the final clean build of version 3, checked in Part 6; the clean builds checked in
-Parts 4 and 5 belong to earlier stages of version 3, which were not released on their own. The shipped logs are
-sanitized, and the internal checksum list of the build and the list of source hashes recorded with it are
-not shipped.
+the logs shipped with version 1, in Parts 2 and 3 those of version 2 (in Part 2, the logs of the final
+clean build of its first stage, which was not released on its own), and in Parts 4–6 those of version 3 (the
+clean builds checked in Parts 4 and 5 belong to earlier stages of version 3, which were not released on
+their own). The logs shipped with this version, in `logs/full/`, are those of the clean build of the final
+sources of version 4. The audit in Part 7 checked the clean build of the audited sources; the final sources
+differ from them in comments and docstrings only (see the resolution of Part 7), and their build is checked
+in the final check of Part 7. The shipped logs are sanitized, and the internal checksum list of the build and
+the list of source hashes recorded with it are not shipped.
 
 ---
 
@@ -5011,3 +5015,825 @@ sanitizing substitutions only: all 170 modules have `rc=0`, and all 72 + 161 axi
 `Classical.choice` and `Quot.sound`. The documents, the public audit files and the wrappers are as intended, with
 every placeholder correctly filled. No BLOCKER, no MAJOR and no MINOR finding. The three NITs need no change of the
 Lean sources and no new build, and none is required before publication.
+
+
+---
+
+# Part 7: version 4
+
+# Audit of version 4: Paper VIII, Theorem 1.2 (2)–(3) for every exponent below `α₂*`, and the root `α₂*`
+
+Scope:
+- the six new modules of `PaperVIII/`:
+  - `Alpha2.lean` (280 lines): the definitions `bfun`, `vlo`, `Lfun`, `Rfun`, `alpha2` and the theorems `bfun_eq`,
+    `Rfun_eq`, `rpow395_le`, `le_rpow200_79`, `half_rpow_bounds`, `bfun_bounds`, `R_bracket_pos`, `bpow_lt`,
+    `vlo_le`, `Lfun_anti`, `Rfun_lt`, `LR_anti`, `LR_39`, `LR_395`, `LR_continuousOn`, `alpha2_exists`,
+    `alpha2_spec`;
+  - `Alpha2U.lean` (181): `half_rpow_wide`, `half_rpow_hi`, `bfun_bounds_wide`, `bpow_lt_wide`, `Lfun_anti_wide`,
+    `R_bracket_wide`, `Rfun_lt_wide`, `Rfun_le_fifth`, `L39_ge`, `alpha2_unique`, `vlo_alpha2_pos`;
+  - `FinalGen.lean` (301): `phiGen`, `ContraPack`, `lt_rpow_one_div`, `contraGen`, `finGen_pre`, `finGen_bounds`,
+    `finalGen`;
+  - `ThrGen.lean` (356): `exists_delta`, `le_rpow395`, `rpow200_79_le`, `half_rpow_ge_7604`, `quarter_rpow`,
+    `half_mul_rpow`, `lim_conds`, `Rfun_pos`, `lim_L`, `exists_pack`, `ThrAt`, `thrGen`;
+  - `CoupledGen.lean` (270): `coupledGen_step`, `coupledGen_fin`, `exists_R0`, `thm12_2`, `thm12_2_anyField`,
+    `thm12_2_sliceRank`;
+  - `PartitionGen.lean` (41): `thm12_3_deltaM`, `thm12_3_pr`;
+
+  together with what they use from modules unchanged since version 3 (`final39`, `fin39_pre`, `fin39_bounds`,
+  `coupled39_step`, `coupled39_fin`, `tcap_bound`, `step_gen2`, `core_numbers2`, `chain4`,
+  `concaveOn_rpow_half_sub`, `le_rpow_natdiv`, `rpow_natdiv_le`, `le_rpow39`, `rpow10039_le`, `rpow39_le`,
+  `rpow_lt_rpow_base_exp`, `defect_le39`, `cubeRoot_bound`, `mmax_le_of_bound`, `deltaM_ge_of_bound`, `pr_any_of`);
+- the other source changes (`PaperVIII/Main.lean`, `AxiomsCheck/PaperVIIIAxioms.lean`, `DEPS.txt`), and the
+  byte-identity of every other file with version 3;
+- the clean build of the version-4 sources (to be shipped as `logs/full/`);
+- `FORMALIZATION.md`, `NOVELTY.md` and the release description in their pre-release form: the passages new in
+  version 4, the counts, the public wording and the line lengths after filling.
+
+Sources and method:
+- Paper VIII, `main.tex`, read as text: Theorem 1.2 (lines 96–126; part (2) at 107–114, part (3) at 115–125); the
+  setup of Section 3 (`u`, `γ`, `β_Q`, `β_R`, `A`, `B`, lines 203–227) and displays (5)–(7) (lines 271–284); the
+  root analysis and the limiting auxiliary inequalities (302–318); the proof of part (1) with displays (8)–(10)
+  (321–361); the proof of part (2) (363–424). The display numbers were read off the compiled paper: (8) is the four
+  auxiliary conditions (LaTeX label `AUX`), (9) the threshold inequality of part (1), (10) `t < t_cap(r)`, (11) the
+  three conditions on `v_{lo,0}` and `w_min` (label `AUX2`) and (12) the two endpoint inequalities (label `T2B`).
+- Version 3: its source tree, which equals the `lean/` tree of the shipped version-3 tarball (171 files, compared in
+  memory), its audit, the resolution of that audit, and its clean-build logs.
+- The documents in their pre-release form. `FORMALIZATION.md` and `NOVELTY.md` are copied verbatim by the packaging
+  tool; in the release description the placeholders are filled in within their lines. I filled them in memory:
+  `6,674` lines for the 32 `PaperVIII` modules and `38,473` for all 176 `.lean` files (newline count and Python's
+  line split agree, and every file ends with a newline), the DOIs `10.5281/zenodo.25510861` (version 1),
+  `10.5281/zenodo.25518595` (version 2) and `10.5281/zenodo.25508796` (the Paper VII Lean record), and stand-ins of
+  23 and 24 characters for the DOI of version 3. Line numbers below are those of the shipped files.
+- I built nothing and ran no Lean or Lake. All checks are read-only: `diff`, `cmp`, `sha256sum`, `grep`, and Python
+  checks of my own, run with `python3 -I` outside the source tree:
+  - exact rational arithmetic (`fractions`) for every numerical bound of the new modules (52 comparisons), and a
+    floating-point bisection for the roots `α₂*`, `α_vlo0` and `α_{R min}`;
+  - a tree comparison (byte by byte), a comment stripper and an import checker (`import` and `public import`);
+  - a log checker (names, exit codes, commands and options, dependency order, outputs, axiom lines, source hashes,
+    the internal checksum list of the build) and an in-memory run of the log sanitization of the packaging tool;
+  - name coverage, placeholder filling, line-length, wording and character scans of the documents.
+- I re-derived every step of the new proofs by hand. That the Lean steps compile I take from the clean build, which
+  I checked (part (d)). Its logs appeared while I was working; all checks of part (d) were run on the complete logs.
+
+---
+
+## (a) Statements: PASS with nits
+
+### The definitions (`Alpha2.lean:22-33`)
+
+`x = 2^{−α}` is written `(2 : ℝ) ^ (-α)`, and `teff` is the `t_eff` of version 3 (`Roots2A.lean`).
+
+| Lean | Definition | Paper |
+|---|---|---|
+| `bfun α` (`:23`) | `1 − x² + t_eff(α)` | `b(2^α) = 1 − x² + t_eff(α)` (`main.tex:107`, `:306`) |
+| `vlo α` (`:26`) | `1/4 − bfun(α)^{1/α}` | `v_lo(α)` (`main.tex:312`) |
+| `Lfun α` (`:29`) | `max(0, vlo α)^α` | `L(α) = v_lo(α)^α`, defined on `(1/3, α_vlo0]` (`main.tex:310-313`) |
+| `Rfun α` (`:32-33`) | `3(1 − x)(1 − x²) + (1 − 3x) t_eff(α)` | `R(α)`, the right side of the equation of part (2) (`main.tex:109`, `:314`) |
+
+- `bfun_eq` and `Rfun_eq` give `b = (10 − x − 11x²)/5` and `R = (20 − 31x − 18x² + 33x³)/5` with `x = (1/2)^α`;
+  I expanded both, and the second is the paper's closed form (`main.tex:314`).
+- **The equation.** `Lfun = Rfun` is the paper's equation `(1/4 − (1 − x² + t_eff)^{1/α})^α = 3(1 − x)(1 − x²) +
+  (1 − 3x) t_eff` wherever `v_lo ≥ 0`, which is the case on the paper's interval `(1/3, α_vlo0)` (`main.tex:312`:
+  `v_lo ∈ [0, 1/4)` there). Where `v_lo < 0`, `Lfun = 0` (for `α > 0`) rather than Lean's value of a real power of a
+  negative base. So `Lfun` extends the paper's `L` by `0`, and the statements on roots in `(1/3, 1/2]` are about this
+  extension. On `[1/3, 1/2]` the base of `vlo` is positive (`bfun_bounds_wide`).
+
+### The new theorems and their hypotheses
+
+| Lean | Statement |
+|---|---|
+| `alpha2` (`Alpha2.lean:260`) | `Classical.choose alpha2_exists`: a root of `Lfun = Rfun` in `(39/100, 395/1000)` |
+| `alpha2_spec` (`:264`) | `39/100 < α₂* < 395/1000`, `L(α₂*) = R(α₂*)`, every root in `[39/100, 395/1000]` equals `α₂*`, and `R(a) < L(a)` for `39/100 ≤ a < α₂*` |
+| `LR_anti` (`:145`) | `L − R` is strictly decreasing on `[39/100, 2/5]` |
+| `Lfun_anti_wide`, `Rfun_lt_wide` (`Alpha2U.lean:74`, `:97`) | `L` is nonincreasing on `[1/3, 1/2]`; `R` is strictly increasing on `[39/100, 1/2]` |
+| `alpha2_unique` (`:144`) | `1/3 < a ≤ 1/2` and `L(a) = R(a)` imply `a = α₂*` |
+| `vlo_alpha2_pos` (`:161`) | `0 < v_lo(α₂*)` |
+| `lim_conds` (`ThrGen.lean:57`) | `0 < α ≤ 395/1000`, `x = (1/2)^α`: `(3/2)(1 − x)^{1/α} < 1/4`; `1 < 2(1/4 − (1 − x)^{1/α}/2)^α`; `0 < w_min = 1/4 − (1 − x²)^{1/α}`; `(10 − x − 11x²)/5 < 2(w_min/2)^α`; `(30 − 2x − 32x²)/5 < 6x w_min^α` |
+| `lim_L` (`:139`) | `39/100 ≤ α < α₂*`: `0 < v_lo(α)` and `R(α) < v_lo(α)^α` |
+| `ContraPack α β A B t X` (`FinalGen.lean:29`) | `0 ≤ X`, `0 < A`, `0 < B + t`, `0 ≤ β − (B + t)^{1/α}`, `3X < β − A^{1/α}`, `B + t < 2((β − A^{1/α} − X)/2)^α`, and `2A + 4B + 2t < φ̄(s)` for `s = β − (B + t)^{1/α}` and `s = A^{1/α}`, with `φ̄(s) = 2s^α + 5((β − X − s)/2)^α + ((β − 3X − s)/2)^α` (`phiGen`) |
+| `contraGen` (`:45`) | `0 < α ≤ 1`, a `ContraPack`, `β − (B + t)^{1/α} < v < A^{1/α}`, `β − v < w`, `0 ≤ X' ≤ X` and `2v^α + 5((w − X')/2)^α + ((w − 3X')/2)^α < 2A + 4B + 2t` give `False` |
+| `finalGen` (`:196`) | the hypotheses of `final39` for `0 < α < 1` and `0 < c ≤ 1`, with a `ContraPack` and, at the given `u`, `β̄ ≤ β_R`, `A ≤ Ā`, `B ≤ B̄`, `0 ≤ B`, `t_cap ≤ t̄`, `(B̄ + t̄) u ≤ X̄` in place of `u ≤ 0.00313`, give `False` |
+| `exists_pack` (`ThrGen.lean:155`) | `39/100 ≤ α < α₂*`: there is `ε > 0` with `ContraPack α (1/4 − ε) (1 − x² + ε) (1 − x² + ε) (t_eff + ε) ε` |
+| `ThrAt α β̄ Ā B̄ t̄ X̄ u` (`:269`) | `u < 1/8`; `(3/2)η ≤ β_R − u` and `1 < 2(β_R − η/2)^α` with `η = (1 − ((1 − u)/2)^α)^{1/α}`, `β_R = 1/4 − 3u/4`; `β̄ ≤ β_R`; `A(u) ≤ Ā`; `B(u) ≤ B̄`; `0 ≤ B(u)`; `t_cap(u) ≤ t̄`; `(B̄ + t̄) u ≤ X̄` |
+| `thrGen` (`:279`) | `39/100 ≤ α < α₂*`: there are constants, a `ContraPack` for them and `u₀ > 0` with `ThrAt` at every `0 < u ≤ u₀` |
+| `coupledGen_step` (`CoupledGen.lean:25`) | the hypotheses of `coupled39_step` at any rank `r ≥ 1` with `c r^α ≤ u₀ r`, for `0 < α < 1`, `0 < c ≤ 1`, a `ContraPack` and `ThrAt` on `(0, u₀]`, give `False` |
+| `coupledGen_fin` (`:138`) | the same data, `c r^α ≤ u₀ r` for every `r > R₀`, and the bound for `1 ≤ crk ≤ R₀` give `ncrk X + c r^α ≤ 2r` for every space of `Fin p × Fin q` matrices |
+| `exists_R0` (`:179`) | `α < 1`, `u₀ > 0`: there is `R₀ : ℕ` with `r^α ≤ u₀ r` for every `r > R₀` |
+| `thm12_2` (`:206`) | `0 < α < α₂*`: `∃ c, 0 < c ∧ c ≤ 1 ∧ ∀ (K : Type u) [Field K] [Infinite K] {p q : Type} … (X : Submodule K (Matrix p q K)), ncrk X + c (crk X)^α ≤ 2 crk X` |
+| `thm12_2_anyField` (`:247`) | the same `∃ c` before `∀ (F : Type u) [Field F] … (L : Submodule F (Matrix p q F))`, with `r = crk (bc (AlgebraicClosure F) L)` |
+| `thm12_2_sliceRank` (`:259`) | the same `∃ c` before `∀ (F : Type u) [Field F] {a b d : Type} … T`: `sliceRank T + c r^α ≤ 2r`, `r = genRank (AlgebraicClosure F) T` |
+| `thm12_3_deltaM` (`PartitionGen.lean:18`) | `0 < α < α₂*`: `∃ c, 0 < c ∧ c ≤ 1 ∧ ∀ r ≥ 2, c r^α ≤ δ_M(r)` (`PaperIV.deltaM`) |
+| `thm12_3_pr` (`:31`) | `0 < α < α₂*`: `∃ c ∈ (0, 1]` such that for every field `F : Type` and every `𝓜_d`-matrix `M` (MLNC encoding, `a b : Type`) with `CR(M) ≥ 2` and `F` infinite or `MRk_F(M) = CR(M)`: `PR_F(M) ≤ 4r − c r^α` (`d = 2`) and `PR_F(M) ≤ 2^d r − c d r^α` (`d ≥ 3`) |
+
+### `alpha2` is the paper's `α₂*`
+
+- The paper defines `α₂*` as the unique root of `L = R` in `(1/3, α_vlo0)`, where `α_vlo0` is the unique root of
+  `b(2^α)^{1/α} = 1/4` in `(log₂(11/10), 1/2)` (`main.tex:107-109`, `:310`). `alpha2_unique` proves that `alpha2` is
+  the only root of `Lfun = Rfun` in `(1/3, 1/2]`, which contains `(1/3, α_vlo0)`, and `Lfun` is the paper's `L`
+  there. So the paper's `α₂*`, a root in `(1/3, α_vlo0)`, is `alpha2`.
+- Conversely, `alpha2 ∈ (39/100, 395/1000)` and `v_lo(alpha2) > 0`, so `Lfun(alpha2) = v_lo(alpha2)^{alpha2}`, the
+  paper's left side. `α_vlo0` is not defined in Lean, and `alpha2 < α_vlo0` is not a Lean statement; it follows from
+  the paper's characterization of `α_vlo0` (finding 1).
+- A floating-point bisection gives the root `0.3948863` (the paper: `0.394886`), `α_vlo0 = 0.3960486` (`0.396049`)
+  and `α_{R min} = 0.3767013` (`0.376701`); `L − R` changes sign exactly once on a grid of 200,000 points of
+  `(1/3, 1/2]`. I also reproduced the paper's `L(α_{R min}) ≈ 0.3338`, `R(1/3) ≈ 0.1112`, `R(α_vlo0) ≈ 0.1059`
+  (`main.tex:316`) and the five limiting quantities at `2/5`: `0.20672`, `0.12171`, `0.13180`, `0.08901`, `0.00060`
+  (the paper: above `0.206`, `0.121`, `0.131`, `0.089`, `0.00059`; `main.tex:318`).
+- Nothing makes a claim weaker than stated: `alpha2` is pinned down by `alpha2_unique`, it exceeds `39/100`, so the
+  new range `(39/100, α₂*)` is not empty, and the final theorems have no hypothesis beyond `0 < α < alpha2`.
+
+### Comparison with Theorem 1.2 (2) (`main.tex:107-114`)
+
+- **"has a unique root `α₂* ≈ 0.394886 > 39/100`".** Existence and `α₂* > 39/100` (`alpha2_spec`); uniqueness on
+  `(1/3, 1/2]`, which contains the paper's interval (`alpha2_unique`); the enclosure `α₂* < 395/1000` in place of the
+  decimal value. `α_vlo0` is not formalized.
+- **"For every `0 < α < α₂*`, there exists an explicit constant `c(α) ∈ (0, 1]` such that `M(r), SR_F(T) ≤ 2r −
+  c(α) r^α` for all `r ≥ 1`."** `thm12_2` and its two variants.
+  - Quantifier order: `c` is chosen after `α` and before the field (in any universe `u`) and the space, so it
+    depends on `α` only, uniformly over all fields and sizes; `0 < c ≤ 1`.
+  - The bound holds for every `r ≥ 0`. `M(r)` is covered because the bound holds for every space over every infinite
+    field, in particular over `F̄` (as for `coupled39`, `FORMALIZATION.md`, Differences, item 3); `SR_F(T)` by
+    `thm12_2_sliceRank`, over every field with `r` taken over `F̄`. The index types are in `Type`, as in all earlier
+    statements.
+  - "Explicit": for `39/100 < α < α₂*` the Lean's constant is `c(α) = (3/4)(R₀ + 1)^{−α}` with
+    `R₀ = ⌈u₀^{−1/(1−α)}⌉₊` and `u₀` obtained by continuity, so no numerical value is computed. The paper's `R₀` is
+    also obtained from limits; `FORMALIZATION.md` (Differences, item 14) says this. For `α ≤ 39/100`, `c = 1/2`
+    (`defect_le39`, unchanged since version 2).
+
+### Comparison with Theorem 1.2 (3) (`main.tex:115-125`)
+
+- **"For every `0 < α < α₂*` and every integer `r ≥ 2`, `δ_M(r) ≥ c(α) r^α`."** `thm12_3_deltaM`, with
+  `c ∈ (0, 1]` chosen before `r`. It applies `thm12_2` in universe `0`, as `δ_M` (`PaperIV.deltaM`) is defined
+  through `M(r)` over algebraically closed fields `K : Type` (`FORMALIZATION.md`, note 19).
+- **The partition-rank bounds.** The paper states them for `3/8` and `39/100` (`pr38_any`, `pr39_any`, version 3).
+  `thm12_3_pr` states them with defect `c(α) r^α` for every `0 < α < α₂*`, which goes beyond the paper's statement
+  and is presented as such. The hypothesis "`F` infinite, or `F` finite with `MRk_F(M) = r`" is formalized as
+  `Infinite F ∨ maxRank M = commRank M`, which contains it; `F, a, b : Type`, as in version 3.
+
+### The intermediate statements
+
+- The fields of `ContraPack` are the explicit forms of (11) and (12) for comparison constants, with `0 ≤ X`, `0 < A`,
+  `0 < B + t` and `0 ≤ v_lo`. The paper's `v_{lo,0}` has `max(0, ·)`; requiring `v_lo ≥ 0` is stronger, but it holds
+  near `ε = 0` by `lim_L`, and `FORMALIZATION.md` (Differences, item 14) says so. The paper's `v_{lo,0} < v_{hi,0}`
+  is not required: if it fails, the hypotheses `v_lo < v < v_hi` of `contraGen` are already contradictory.
+- `ThrAt` contains the first three conditions of (8) in the form of `tcap_bound` (the second one non-strict, as in
+  version 3) and the comparison bounds at `u`.
+- The statements-table rows `FORMALIZATION.md:79-89` and notes 22–27 describe all of these correctly, up to the nits
+  of part (e). The docstrings of the new modules match their statements, except findings 1–2.
+
+### Findings
+
+1. **NIT, `PaperVIII/Alpha2U.lean:16`.** "`vlo_alpha2_pos` — `v_lo(α₂*) > 0`, so … and `α₂* < α_vlo0`." `α_vlo0` is
+   not defined in Lean, and the Lean statements do not give this: `v_lo` is shown to be decreasing only on
+   `[1/3, 1/2]` (`bpow_lt_wide`), and neither a zero of `v_lo` in `[1/3, 1/2]` nor the absence of one in
+   `(log₂(11/10), 1/3)` is proved. With the paper's uniqueness of `α_vlo0` the conclusion holds. `FORMALIZATION.md`
+   (Differences, item 16) words it correctly ("places `α₂*` below the zero of `v_lo` in that interval").
+   - Fix (at the next change of the Lean sources): "…is the paper's left side; since `v_lo` is decreasing on
+     `[1/3, 1/2]`, `α₂*` lies below any zero of `v_lo` there (the paper's `α_vlo0`)."
+2. **NIT, `PaperVIII/FinalGen.lean:9-10` and `:28`.** Both docstrings call the conditions of `ContraPack` "the
+   explicit forms of the paper's (8), (11) and (12)". None comes from (8): the conditions of (8) that the Lean uses
+   are in `ThrAt` (`ThrGen.lean:269-275`) and go to `tcap_bound`; `FORMALIZATION.md:83` says "(AUX2) and (T2B)",
+   i.e. (11) and (12). Also, `:13-15` lists the bounds that `finalGen` takes at `u` without `0 ≤ B` (`hB0`, `:199`).
+   - Fix (at the next change of the Lean sources): "(the explicit forms of the paper's (11) and (12), with
+     `v_lo ≥ 0` in place of `max(0, ·)`)", and "`0 ≤ B`" added at `:14`.
+
+---
+
+## (b) Proofs: PASS
+
+I re-derived every step. `p(x) = 20 − 31x − 18x² + 33x³ = 5R` and `bracket(x, y) = 31 + 18(x + y) −
+33(x² + xy + y²)`, so that `p(x) − p(y) = −(x − y)·bracket(x, y)`.
+
+### `Alpha2.lean`
+
+- `bfun_eq`, `Rfun_eq`: unfold, `2^{−α} = (1/2)^α` (`two_rpow_neg_eq`), `ring`; the identities
+  `1 − x² + (5 − x − 6x²)/5 = (10 − x − 11x²)/5` and `3(1 − x)(1 − x²) + (1 − 3x)(5 − x − 6x²)/5 =
+  (20 − 31x − 18x² + 33x³)/5` hold.
+- `half_rpow_bounds`: on `[39/100, 2/5]`, `0.7578 ≤ x ≤ 0.7632` (base `1/2 < 1`, so `x` decreases in `α`).
+- `bfun_bounds`: `b` decreases in `x > 0`; `b(0.7632) > 0` and `b(0.7578) ≤ 1`.
+- `R_bracket_pos`: for `x, y ∈ [0.7578, 0.7632]` the bracket decreases in each variable (`18 − 33(2x + y) < 0`), so
+  its minimum is `0.81025…` at `(0.7632, 0.7632)`.
+- `bpow_lt`: for `39/100 ≤ α < β ≤ 2/5`, `x_β < x_α`, `b(β) − b(α) = (x_α − x_β)(1 + 11(x_α + x_β))/5 > 0`,
+  `0 < b(α)`, `b(β) ≤ 1` and `1/β ≤ 1/α`; so `b(α)^{1/α} ≤ b(α)^{1/β} < b(β)^{1/β}` (`rpow_lt_rpow_base_exp`).
+- `Lfun_anti`: `v_lo(β) < v_lo(α)` and `v_lo ≤ 1/4`. If `max(0, v_lo(β)) > 0`, it is at most `1`, so its `β`-th power
+  is at most its `α`-th power, which is at most `max(0, v_lo(α))^α`; if it is `0`, `0^β = 0`.
+- `Rfun_lt`: `R(β) − R(α) = (x_α − x_β)·bracket/5 > 0`. `LR_anti`: `L` nonincreasing and `R` strictly increasing.
+- `LR_39`: `x ≥ 0.7631`, and the identity at `y = 0.7631` gives `R ≤ p(0.7631)/5 = 0.1052616… ≤ 0.1053`; `b ≤
+  b(0.7631) = 0.5662724… ≤ 0.5663`, `b^{100/39} ≤ 0.5663^{100/39} ≤ 0.2328`, `v_lo ≥ 0.0172` and
+  `L ≥ 0.0172^{39/100} ≥ 0.205`. So `R < L`.
+- `LR_395`: `x ≤ 0.7605`, so `R ≥ p(0.7605)/5 = 0.1057667… ≥ 0.1057`; `b ≥ b(0.7605) = 0.5755074… ≥ 0.5755`,
+  `b^{200/79} ≥ 0.2468`, `v_lo ≤ 0.0032` and `L ≤ 0.0032^{395/1000} ≤ 0.1035` (also when `v_lo ≤ 0`). So `L < R`.
+- `LR_continuousOn`: `(1/2)^α` is continuous, `1/α` is continuous on the interval, `b^{1/α}` is continuous where the
+  exponent is positive (no sign condition on the base), then `max(0, ·)`, the power `α > 0`, and `R` as a polynomial
+  in `x` (via `Set.EqOn` with the closed forms).
+- `alpha2_exists`: the intermediate value theorem for a decreasing function (`intermediate_value_Icc'`) on
+  `[39/100, 395/1000]`; the endpoints are excluded by `LR_39` and `LR_395`.
+- `alpha2_spec`: uniqueness and `L > R` on `[39/100, α₂*)` from `LR_anti`, applied with `α₂* < 395/1000 ≤ 2/5`.
+
+### `Alpha2U.lean`
+
+- `half_rpow_wide`: `0.7071 ≤ x ≤ 0.7938` on `[1/3, 1/2]`; `half_rpow_hi` adds `x ≤ 0.7632` for `α ≥ 39/100`.
+- `bfun_bounds_wide`, `bpow_lt_wide`, `Lfun_anti_wide`: as in `Alpha2.lean` with `x ∈ [0.7071, 0.7938]`
+  (`b(0.7938) > 0`, `b(0.7071) = 0.7586… ≤ 1`).
+- `R_bracket_wide`, `Rfun_lt_wide`: on `[0.7071, 0.7632]²` the bracket still decreases in each variable
+  (`18 − 99 · 0.7071 < 0`), minimum `0.81025…`.
+- `Rfun_le_fifth`: on `[1/3, 39/100]`, `x ∈ [0.7631, 0.7938]`; `p'' = 198x − 36 > 0` there, so `p` lies below its
+  chord, and `p(0.7631) = 0.526308…`, `p(0.7938) = 0.556272…` are at most `1`. I also checked a certificate of the
+  form that `nlinarith` uses: `1 − p(x) = 33x(x − a)(b − x) + λ(x − a)(b − x) + ℓ(x)` with `a = 0.7631`,
+  `b = 0.7938`, `λ = 33(a + b) − 18 = 33.3777 > 0` and `ℓ` linear with `ℓ(a) = 0.47369…`, `ℓ(b) = 0.44372…`.
+- `alpha2_unique`: for `a < 39/100`, `L(a) ≥ L(39/100) ≥ 0.205 > 1/5 ≥ R(a)` (`Lfun_anti_wide`, `L39_ge`,
+  `Rfun_le_fifth`); for `39/100 ≤ a ≤ 395/1000`, `alpha2_spec`; for `a > 395/1000`,
+  `L(a) ≤ L(395/1000) < R(395/1000) < R(a)`.
+- `vlo_alpha2_pos`: `x ≤ 0.7632` at `α₂* > 39/100`, so `R(α₂*) ≥ p(0.7632)/5 = 0.105245… > 0`; if `v_lo ≤ 0`, then
+  `L = 0 < R`, contradicting `L = R`.
+
+### `ThrGen.lean`
+
+- `exists_delta`: the eventual inequality between the limits of two continuous functions at `0`, then the ball form of
+  the neighbourhood.
+- `half_rpow_ge_7604`: `x ≥ 0.7604` for `α ≤ 395/1000` (`2^{−0.395} = 0.7604893…`).
+- `lim_conds`, for `0 < α ≤ 395/1000` (`x ≥ 0.7604`, `x < 1`, `1/α ≥ 200/79`):
+  - `η_∞ = (1 − x)^{1/α} ≤ (1 − x)^{200/79} ≤ 0.2396^{200/79} ≤ 0.03` (a base in `(0, 1]` has the smaller power at the
+    larger exponent); `1 − x² ≤ 0.4218` and `W = (1 − x²)^{1/α} ≤ 0.4218^{200/79} ≤ 0.1125`.
+  - (L1) `(3/2)η_∞ ≤ 0.045 < 1/4`; (L4) `1/4 − W ≥ 0.1375 > 0`.
+  - (L2) `1/4 − η_∞/2 ∈ [0.235, 1]`, so its `α`-th power is at least its `0.395`-th power, at least
+    `0.235^{0.395} ≥ 0.55`, and `2 · 0.55 > 1`.
+  - (L5) `(1/4 − W)/2 ≥ 0.06875`, its power is at least `0.347`, and `b ≤ b(0.7604) = 0.575862… ≤ 0.5759 < 0.694`.
+  - (L6) `(1/4 − W)^α ≥ 0.1375^{0.395} ≥ 0.4566`; `(30 − 2x − 32x²)/5` decreases in `x > 0` and is at most
+    `1.995307…` at `0.7604`, while `6x(1/4 − W)^α ≥ 6 · 0.7604 · 0.4566 = 2.083191…`.
+
+  These hold uniformly on `(0, 395/1000]`, which contains `[39/100, α₂*)`.
+- `Rfun_pos`: `R ≥ 0.105245… > 0` on `[39/100, 2/5]`. `lim_L`: by `alpha2_spec`, `R < L` on `[39/100, α₂*)`; if
+  `v_lo ≤ 0`, then `L = 0 < R`; so `v_lo > 0` and `L = v_lo^α > R`.
+- `exists_pack`. The fields of the `ContraPack` at `ε = 0`, with `t = t_eff` and `b = 1 − x² + t_eff`:
+
+  | Field | At `ε = 0` | From |
+  |---|---|---|
+  | `0 ≤ X`, `0 < A`, `0 < B + t` | `0 ≤ ε`, `0 < 1 − x² + ε`, `0 < b + 2ε` | `ε > 0`, `x < 1`, `b > 0` (for every `ε > 0`) |
+  | `0 ≤ v_lo` | `1/4 − b^{1/α} = v_lo(α) > 0` | `lim_L` |
+  | `3X < w_lo` | `0 < 1/4 − (1 − x²)^{1/α} = w_min` | (L4) |
+  | `B + t < 2((w_lo − X)/2)^α` | `b < 2(w_min/2)^α` | (L5) |
+  | `2A + 4B + 2t < φ̄(v_lo)` | `φ̄(v_lo) − RHS = 2(v_lo^α − R) > 0` | `lim_L` |
+  | `2A + 4B + 2t < φ̄(v_hi)` | `φ̄(v_hi) − RHS = 6x w_min^α − (30 − 2x − 32x²)/5 > 0` | (L6) |
+
+  At `ε = 0`, `(b^{1/α}/2)^α = b·x` (`half_mul_rpow`, `Real.rpow_mul` with `b > 0`), so `φ̄(v_lo) = 2v_lo^α + 6xb`,
+  and `6(1 − x²) + 2t_eff − 6xb = 2R` identically (I expanded it); likewise `φ̄(v_hi) = 2(1 − x²) + 6x w_min^α` and
+  `4(1 − x²) + 2t_eff = (30 − 2x − 32x²)/5`. These are the paper's identities at `u₀ = 0` (`main.tex:372-376`). The
+  five non-trivial conditions are strict inequalities between functions of `ε` that are continuous on `ℝ` (powers
+  with exponents `α, 1/α ≥ 0`), so `exists_delta` gives `δ₁, …, δ₅`, and `ε = min δᵢ/2` satisfies all of them.
+- `thrGen`. With `ε` fixed: `A(0) = B(0) = 1 − (1/4)^α = 1 − x² < 1 − x² + ε` (`quarter_rpow`),
+  `t_cap(0) = (4 + (1 − x) − 5x² − x²)/5 = t_eff < t_eff + ε`, and the second and third conditions of (8) at `u = 0`
+  are (L1) and (L2); all five are continuous in `u`, which gives `δ₁, …, δ₅`. With `δ = min δᵢ` and
+  `u₀ = min(δ/2, 1/9, 4ε/3, ε/(B̄ + t̄))`, every `0 < u ≤ u₀` has `|u| < δᵢ`, `u < 1/8`, `β̄ = 1/4 − ε ≤ (1 − 3u)/4`
+  (as `u ≤ 4ε/3`), `0 ≤ B(u)` (as `(1 − 3u)/4 ∈ [0, 1]`) and `(B̄ + t̄) u ≤ ε = X̄` (as `B̄ + t̄ > 0`). The choice of
+  `u₀` is right.
+
+### `FinalGen.lean`
+
+- `contraGen`: `v_lo < v < v_hi < β − 3X` (field `hw`), and `v_lo ≥ 0`, so both endpoints lie in `[0, β − 3X]`. There
+  `φ̄` is concave: `2s^α`, and `((c − s)/2)^α` on `(−∞, c]` for `c = β − X` and `c = β − 3X`
+  (`concaveOn_rpow_half_sub`, `0 < α ≤ 1`). A concave function on an interval is at least the minimum of its endpoint
+  values, so `φ̄(v) > 2A + 4B + 2t`. Since `β − v < w` and `X' ≤ X`, `0 ≤ β − X − v ≤ w − X'` and
+  `0 ≤ β − 3X − v ≤ w − 3X'`, so `φ̄(v)` is at most the left side of the hypothesis: a contradiction.
+- `finGen_pre`: display (10) gives `5T < 5 t_cap W ≤ 5 t̄ W`; display (6) gives `g(v₁) ≤ 2v₁ − q₁ < AW − T ≤ ĀW`, so
+  `(v₁/r)^α < Ā` and `v₁/r < Ā^{1/α}` (`lt_rpow_one_div`); display (7) gives `(u₁/r)^α < B̄ + t̄` in the same way.
+- `finGen_bounds`: `fin39_bounds` with its numerical inputs (`X ≤ 0.0018`, `w > 0.14`, `0.069^{39/100} ≥ 0.352`)
+  replaced by the hypotheses `3X < w` and `B + t < 2((w − X)/2)^α`.
+- `finalGen`: display (5) gives `v + w > β_R ≥ β̄`, so `v > v_lo` and `w > w_lo > 3X̄ ≥ 3X`; `2u₁ − p₁ < X r < u₁`
+  gives `1 ≤ u₁ < p₁`; the auxiliary inequality at `w` follows from that of the pack, since `w − X ≥ w_lo − X̄`; the
+  data of Proposition 2.2, `chain4` and the lifted inequality then give `2v^α + 5((w − X)/2)^α + ((w − 3X)/2)^α <
+  2A + 4B + 2t ≤ 2Ā + 4B̄ + 2t̄`, which `contraGen` refutes.
+
+### `finalGen` and `coupledGen_step` against version 3
+
+I compared the two pairs line by line, with the exponent `39/100` of version 3 written `α`.
+- **`finalGen` and `final39`** differ only in: the hypotheses (the pack and the bounds at `u`, in place of
+  `u ≤ 0.00313` and `thr39`); `v + w > β̄`, computed in `finalGen` (in `fin39_pre` before); `3X < w` and the auxiliary
+  inequality, derived from the pack (in place of `X ≤ 0.0018`, `w > 0.14` and `0.069^{39/100} ≥ 0.352`); `0 < α` and
+  `α < 1` passed to `F_mono`, `g_ge` and `chain4` (in place of `norm_num`); and `contraGen` in place of `contra39`.
+  The data of Proposition 2.2, the induction hypothesis, the lifted inequality, the chain and the division by `W` are
+  unchanged.
+- **`coupledGen_step` and `coupled39_step`** differ only in: the hypotheses (`α`, the pack, `ThrAt` on `(0, u₀]`,
+  `1 ≤ r` and `c r^α ≤ u₀ r`, in place of `4096 < r` and `c ≤ 1/2`); `0 < u ≤ u₀` from `u = c r^α / r` (in place of
+  `u_le_39`); the bounds at `u` from `ThrAt` (in place of `thr39`); `c ≤ 1` passed to `F_mono`; and `finalGen` in
+  place of `final39`. The condition `u < 1/6` of `step_gen2` comes from `u < 1/8` in `ThrAt`.
+- **`coupledGen_fin`** is `coupled39_fin` with the base range `R₀` and the step condition `c r^α ≤ u₀ r`.
+
+### `CoupledGen.lean`, the rest, and `PartitionGen.lean`
+
+- `exists_R0`: `r > R₀ ≥ u₀^{−1/(1−α)}` gives `r^{1−α} ≥ 1/u₀`, so `r^α/u₀ ≤ r^α r^{1−α} = r`.
+- `thm12_2`: for `α ≤ 39/100`, `defect_le39` with `c = 1/2`. Otherwise `39/100 < α < α₂* < 395/1000 < 1`: `thrGen`,
+  `exists_R0`, `c = (3/4)/(R₀ + 1)^α ∈ (0, 3/4]`, `c r^α ≤ r^α ≤ u₀ r` for `r > R₀`; for `1 ≤ crk Y ≤ R₀`,
+  `c (crk Y)^α ≤ c (R₀ + 1)^α = 3/4 ≤ (3/4)(crk Y)^{1/3}`, so `cubeRoot_bound` gives the base range; then
+  `coupledGen_fin` and `realizes_mat` for arbitrary index types.
+- `thm12_2_anyField`: `K = AlgebraicClosure F` (same universe) and `ncrk L ≤ ncrk L_{F̄}` (`ncrk_le_ncrk_bc`).
+  `thm12_2_sliceRank`: `genRank_eq_crk` and `sliceRank_le_ncrk`.
+- `thm12_3_deltaM`: `thm12_2` in universe `0`; `mmax_le_of_bound` asks for the bound over algebraically closed
+  `K : Type`, which are infinite; `deltaM_ge_of_bound` with `α ≤ 1`. `thm12_3_pr`: `pr_any_of`.
+
+### The numerical bounds, checked with exact fractions
+
+Each power with a rational exponent is reduced in the Lean to integer powers (`le_rpow_natdiv`, `rpow_natdiv_le` and
+their wrappers); the ratio is left side over right side of the reduced inequality.
+
+| Bound | Lean check | Exact comparison | Ratio |
+|---|---|---|---|
+| `2^{−2/5} ≥ 0.7578` | `le_rpow_natdiv` | `0.7578⁵ ≤ (1/2)²` | `0.999616` |
+| `2^{−39/100} ≤ 0.7632` | `rpow39_le` | `(1/2)³⁹ ≤ 0.7632¹⁰⁰` | `0.990818` |
+| `2^{−39/100} ≥ 0.7631` | `le_rpow39` | `0.7631¹⁰⁰ ≤ (1/2)³⁹` | `0.996128` |
+| `0.5663^{100/39} ≤ 0.2328` | `rpow10039_le` | `0.5663¹⁰⁰ ≤ 0.2328³⁹` | `0.982472` |
+| `0.0172^{39/100} ≥ 0.205` | `le_rpow39` | `0.205¹⁰⁰ ≤ 0.0172³⁹` | `0.976735` |
+| `2^{−395/1000} ≤ 0.7605` | `rpow395_le` | `(1/2)⁷⁹ ≤ 0.7605²⁰⁰` | `0.997210` |
+| `0.5755^{200/79} ≥ 0.2468` | `le_rpow200_79` | `0.2468⁷⁹ ≤ 0.5755²⁰⁰` | `0.968728` |
+| `0.0032^{395/1000} ≤ 0.1035` | `rpow395_le` | `0.0032⁷⁹ ≤ 0.1035²⁰⁰` | `0.829427` |
+| `2^{−1/2} ≥ 0.7071` | `le_rpow_natdiv` | `0.7071² ≤ 1/2` | `0.999981` |
+| `2^{−1/3} ≤ 0.7938` | `rpow_natdiv_le` | `1/2 ≤ 0.7938³` | `0.999624` |
+| `2^{−395/1000} ≥ 0.7604` | `le_rpow395` | `0.7604²⁰⁰ ≤ (1/2)⁷⁹` | `0.976768` |
+| `0.2396^{200/79} ≤ 0.03` | `rpow200_79_le` | `0.2396²⁰⁰ ≤ 0.03⁷⁹` | `0.000160` |
+| `0.4218^{200/79} ≤ 0.1125` | `rpow200_79_le` | `0.4218²⁰⁰ ≤ 0.1125⁷⁹` | `0.955577` |
+| `0.235^{395/1000} ≥ 0.55` | `le_rpow395` | `0.55²⁰⁰ ≤ 0.235⁷⁹` | `0.005730` |
+| `0.06875^{395/1000} ≥ 0.347` | `le_rpow395` | `0.347²⁰⁰ ≤ 0.06875⁷⁹` | `0.834356` |
+| `0.1375^{395/1000} ≥ 0.4566` | `le_rpow395` | `0.4566²⁰⁰ ≤ 0.1375⁷⁹` | `0.957786` |
+
+- All sixteen hold. The polynomial bounds hold in exact arithmetic as well: `p(0.7631)/5 = 0.1052616… ≤ 0.1053`,
+  `b(0.7631) = 0.5662724… ≤ 0.5663`, `p(0.7605)/5 = 0.1057667… ≥ 0.1057`, `b(0.7605) = 0.5755074… ≥ 0.5755`,
+  `p(0.7632)/5 = 0.105245… > 0`, `bracket(0.7632, 0.7632) = 0.81025… > 0`, `p ≤ 0.556272… ≤ 1` on
+  `[0.7631, 0.7938]`, `1 − 0.7604² = 0.42179184 ≤ 0.4218`, `b(0.7604) = 0.575862… ≤ 0.5759` and
+  `1.995307… < 2.083191…`; the remaining steps (`0.1053 < 0.205`, `0.1035 < 0.1057`, `1/5 < 0.205`,
+  `(3/2) · 0.03 < 1/4`, `2 · 0.55 > 1`, `0.5759 < 2 · 0.347`) are immediate. 52 comparisons in all, no failure.
+- The tightest are `2^{−2/5} = 0.7578582… ≥ 0.7578`, `b(0.7605) = 0.5755074… ≥ 0.5755` and `0.7071² ≤ 1/2`.
+- In floating point, `L(39/100) = 0.206185`, `R(39/100) = 0.105257`, `L(395/1000) = 0.101483` and
+  `R(395/1000) = 0.105769`, inside the bounds used.
+
+### Vacuity and hygiene
+
+- `ContraPack` is inhabited (`exists_pack`), `ThrAt` holds on `(0, u₀]` (`thrGen`), and `(39/100, α₂*)` is not
+  empty. The hypotheses of `contraGen`, `finalGen` and `coupledGen_step` describe a minimal counterexample, which is
+  why they are contradictory; `coupledGen_fin` discharges them by strong induction, and the final theorems keep only
+  `0 < α < α₂*`. None of the theorems is true for a trivial reason: for `crk X = 0` the bound says `ncrk X = 0`, and
+  for `crk X ≥ 1` it is a genuine defect.
+- No `sorry`, `admit`, `axiom`, `native_decide` or `set_option` in `PaperIII/`, `PaperVIII/` and `AxiomsCheck/`
+  (`grep`, and a scan with comments removed); the `decide` calls are kernel `decide`, in unchanged modules. In the
+  modules of the Paper VII record, only the linter option of `MLNC/TightSup.lean:14`.
+
+### Findings
+
+None.
+
+---
+
+## (c) Unchanged parts: PASS with nits
+
+- **Tree.** The version-4 tree has 177 files (176 `.lean` files and `DEPS.txt`), version 3 has 171. By byte
+  comparison, 168 files are identical, the six new modules are added, and three files changed:
+  `AxiomsCheck/PaperVIIIAxioms.lean`, `DEPS.txt` and `PaperVIII/Main.lean`. No file is removed, and there is no
+  symbolic link or hidden file. Since the version-3 tree equals the `lean/` tree of the shipped version-3 tarball,
+  the 168 files are those released with version 3; in particular the 38 `PaperIII` modules,
+  `AxiomsCheck/PaperIIIAxioms.lean` and the 104 modules of the Paper VII record are still the included ones.
+- **`Main.lean`.** Nine lines (`:63-71`) are inserted at the end of the module docstring (`/-!` at `:5`, `-/` now at
+  `:72`); lines 1–62 are unchanged. With comments and docstrings removed, the code is still the four tokens `module`,
+  `public import PaperVIII.CubeRoot`. The new paragraph is accurate: it names the modules, the statements of
+  `alpha2_spec`, `alpha2_unique`, `vlo_alpha2_pos`, `thm12_2` and its variants, `thm12_3_deltaM`, `thm12_3_pr`,
+  and the route (`thrGen`, `contraGen`, `finalGen`), and claims nothing about `α_vlo0` (but see (e) 4).
+- **The axiom check.** Three imports (`:10-12`: `CoupledGen`, `Alpha2U`, `PartitionGen`) and 20 lines
+  `#print axioms` (`:86-105`) are added; the other 82 lines are unchanged; 92 declarations in all.
+- **`DEPS.txt`.** The axiom-check entry (`:49`) gains the same three modules, and six entries are new (`:171-176`).
+  All 176 entries equal the `import` and `public import` lines of their files, in order; there is no cycle, and the
+  only external imports are Mathlib's.
+
+### Findings
+
+1. **NIT (carried over), `PaperVIII/Roots2A.lean:5`, `:14-15`, and `PaperVIII/Main.lean:30`, `:35`, `:59-62`.** The
+   resolution of the audit of version 3 left its three docstring nits ((a) 1, (c) 1, (c) 2) "for the next source
+   change". This version changes the Lean sources, including the docstring of `Main.lean`, but applies none of them:
+   `Roots2A.lean` is byte-identical and lines 1–62 of `Main.lean` are unchanged. `FORMALIZATION.md` still states
+   what these docstrings omit.
+   - Fix: apply the two `Main.lean` fixes now (they need a new clean build), or record in the resolution of this
+     audit that the three stay deferred (keeping the version-3 files byte-identical is a reason for `Roots2A.lean`).
+
+---
+
+## (d) Build: PASS
+
+- **Files.** 356: `RESULTS.txt`, 176 compiler outputs, 176 timing files, `DEPS.txt`, `SOURCES.sha256` and the
+  internal checksum list of the build.
+- **Modules and exit codes.** `RESULTS.txt` has its start line, 176 module lines and its end line. The names are
+  exactly the 176 modules of the tree, each once, all with `rc=0`. Every timing file ends with "Exit status: 0" and
+  records `nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o
+  build/<module>.olean -i build/<module>.ilean <module>.lean`, with the toolchain `v4.35.0` and one output directory
+  for the whole run.
+- **Order.** No module started before every module it imports (by `DEPS.txt`) had finished. The new modules took
+  31.1 s (`FinalGen`), 21.2 s (`Alpha2`), 10.8 s (`Alpha2U`), 36.6 s (`ThrGen`), 31.6 s (`CoupledGen`) and 4.1 s
+  (`PartitionGen`), then 4.2 s for the Paper VIII axiom check. The build took 17 min 8 s and started about two
+  minutes after the last change of a source file.
+- **Outputs.** 174 outputs are empty; only the two axiom-check outputs are not. So there is no warning or other
+  compiler message.
+- **Axiom lines.**
+  - Paper VIII: 92 lines, with the names in the order of the `#print axioms` lines, each
+    `[propext, Classical.choice, Quot.sound]`. The first 72 are byte-identical to those of version 3; the 20 new ones
+    are those of the new declarations.
+  - Paper III: 161 lines, byte-identical to version 3: 156 with the three axioms and five with `propext` and
+    `Quot.sound` only (`H12_strictMono`, `le_H12`, `H12_add_three_le`, `r0seq_le`, `defect_ge_of_threshold`).
+  - All 253 lines are within `propext`, `Classical.choice` and `Quot.sound`.
+- **Sources.** `SOURCES.sha256` has 177 entries and equals the hashes of the current version-4 tree (and a snapshot
+  of the tree that I took before the logs appeared). The internal checksum list of the build lists the same 177
+  files with the same hashes, besides 11 entries for the build's own tools (identical to those of the version-3
+  build). So the tree that was built is the audited tree.
+- **`DEPS.txt`.** The copy in the logs is byte-identical to that of the sources.
+- **Sanitization.** Run in memory on the 354 log files that would be shipped, the sanitization of the packaging tool
+  leaves none of the internal strings it checks for.
+
+### Findings
+
+None. Observation: as before, the logs do not record the commit of the prebuilt Mathlib.
+
+---
+
+## (e) Documents: PASS with nits
+
+### What I checked
+
+- **Counts.** `PaperVIII/`: 32 modules (`FORMALIZATION.md:29`; the release description, lines 17 and 172). The axiom
+  check: 92 declarations, "the 16 of version 1, all named in `PaperVIII/Main.lean`, and the 76 added in versions 2–4,
+  all named in the statements table" (`FORMALIZATION.md:31-32`; the release description, lines 24–25, with the 161 of
+  Paper III). Compared by name: the first 16 printed names all occur in `Main.lean`, and the other 76 all occur, in
+  backquotes, in the table. The build: 176 modules = 38 + 32 + 104 + 2 (`FORMALIZATION.md:440`). The filled line
+  counts are consistent: `6,674 = 5,236 + 1,429 + 9` (the six new modules and the new lines of `Main.lean`) and
+  `38,473 = 37,012 + 1,429 + 9 + 23` (with the new lines of the axiom check).
+- **The new rows** (`FORMALIZATION.md:79-89`) state the theorems as in part (a), with the right inputs: "none" for
+  `thm12_2` and its variants, `alpha2_spec`, `alpha2_unique`, `vlo_alpha2_pos`, the monotonicity lemmas, `lim_conds`,
+  `lim_L`, `exists_pack`, `thrGen`, `exists_R0`, `thm12_3_deltaM` and `thm12_3_pr`, and the hypotheses of
+  `contraGen`, `finalGen`, `coupledGen_step` and `coupledGen_fin` (see findings 1–4).
+- **Notes 22–27** (`FORMALIZATION.md:269-318`). The constants, identities and logic match part (b): note 22 (the
+  monotonicity, `0.205 > 0.1053`, `0.1035 < 0.1057`, `R ≤ 1/5` by convexity, `L ≥ 0.205`, `v_lo(α₂*) > 0`), note 23
+  (`0.7604`, `200/79`, `0.03`, `0.1125`), note 24 (the identities `2(L − R)` and `6x w_min^α − (30 − 2x − 32x²)/5`,
+  `exists_delta`, `u₀`), note 25 (the argument of note 17 with the pack), note 26 (`R₀ = ⌈u₀^{−1/(1−α)}⌉₊`,
+  `c(α) = (3/4)(R₀ + 1)^{−α}`, the base range from Theorem 1.1 (2)) and note 27 (but see findings 2–3).
+- **Differences.** Items 10 and 11 (`:372-387`) are updated correctly. Item 14 (`:397-411`) renders the paper's route
+  (`α ∈ [α_{2A}*, α₂*)`, `R₀` at `c = 1`, `c(α) = R₀^{−α}`, lowering `c`; `main.tex:363-388`) and the Lean's (the
+  `ε`-constants, `u₀`, no monotonicity in `c` or `r`, `v_lo` without `max(0, ·)`, `c(α) = (3/4)(R₀ + 1)^{−α}`, no
+  numerical `R₀`) correctly. Item 15 (`:412-416`) is right: the paper argues by monotonicity on `(0, 2/5]`
+  (`main.tex:318`), the Lean uniformly on `(0, 395/1000]`. Item 16 (`:417-423`) is right and careful about `α_vlo0`.
+- **"Not formalized"** (`:425-436`): the uniqueness and value of `α_{2A}*`, the root `α_vlo0`, the value of `α₂*`, the
+  value of `α₁*` and the limit arguments of Theorems 1.1 (1) and 1.2 (1) — correct and complete for the statements of
+  the paper. The version-3 item on `c(α)` for `39/100 < α < α₂*` is rightly removed. Nothing about `α_vlo0` is claimed
+  as proved in any of the three documents.
+- **Build** (`:438-442`): as found in part (d).
+- **The release description.** "What is new in version 4" (lines 32–50) is correct, and its sentence on unchanged
+  files (lines 49–50) is exact (part (c)). "What is formalized" (lines 111–114, 126–127), "Not formalized"
+  (lines 157–167), "Layout" and "Build and verify" (lines 169–203) agree with the sources and the logs; the options
+  now include `--threads=1`. The titles of the three documents drop "(explicit bounds)", which is now fair: the
+  existence claims of Theorem 1.2 (1)–(3) are formalized, and the analytic statements that are not are listed.
+- **`NOVELTY.md:14-18`** is correct. Its date line says that the searches were repeated for version 4; I made no web
+  searches and cannot confirm it.
+- **Wording.** After filling, the three documents contain no absolute path, no host or machine name, no build-run
+  tag, no internal name of a work folder or version, none of the terms excluded by the packaging tool or by the
+  public-record rules (results without hypotheses are described as having "no named input"), and no placeholder.
+  The remaining matches are the Lean names of one included library of the Paper VII record and of a namespace built
+  on it (`FORMALIZATION.md:18`, `:25`, `:246-247`; the release description, lines 23 and 174), and "AI agents" in the
+  acknowledgement (line 209), all unchanged since version 2. No byte-order mark, carriage return, tab, control
+  character or trailing whitespace.
+- **Line lengths after filling.** No line other than a table row exceeds 120 characters: the longest are 119
+  (`FORMALIZATION.md:284`), 115 (the release description, line 124) and 112 (`NOVELTY.md:23`); lines 21, 34 and 35
+  of the release description have 107, 102 and at most 64 characters. 43 table rows of `FORMALIZATION.md` are longer
+  (33 in version 3), as table rows always were.
+
+### Findings
+
+1. **NIT, `FORMALIZATION.md:83`, `:398`, `:404`, `:409`.** "(AUX)", "(AUX2)" and "(T2B)" are labels of the paper's
+   LaTeX source. The published paper numbers these displays (8), (11) and (12), and the rest of `FORMALIZATION.md`
+   (including row `:83` itself, "the first three conditions of (8)") and the Lean docstrings use the numbers. A reader
+   of the paper cannot find "(AUX2)".
+   - Fix: write (8), (11) and (12).
+2. **NIT, `FORMALIZATION.md:82`, `:286-287`, `:292-293`, `:296`, `:413`.** "(L1), (L2), (L4)–(L6)" are labels of the
+   document (and of the docstrings of `ThrGen.lean`), defined only in note 23, after the row that uses them. "(L3)"
+   is never defined, so the range reads as a gap, and "(L7)" occurs only in the docstring of `lim_L`.
+   - Fix: in note 23, "(the numbering of the Lean docstrings: (L3), `0 < t_eff < 1 − x²`, is not needed, see
+     Differences, item 15; (L7) is `L > R`)", or renumber at the next change of the Lean sources.
+3. **NIT, `FORMALIZATION.md:295-297` (note 24) and `:83`.** "the conditions of `ThrAt` that are not linear in `u`
+   (the first three conditions of (8), …) are strict at `u = 0` … and continuous in `u`; the others hold for
+   `u ≤ min(1/9, 4ε/3, ε/(B̄ + t̄))`". The first condition of (8), `u < 1/8`, is linear and comes from `u ≤ 1/9`; the
+   condition `0 ≤ B` of `ThrAt`, which is not linear, is in neither group (it holds for `u ≤ 1/3`), and row `:83`
+   omits it from its list of the conditions of `ThrAt`.
+   - Fix: "(the second and third conditions of (8), …)", "the others (`u < 1/8`, `β_R ≥ β̄`, `0 ≤ B`,
+     `(B̄ + t̄) u ≤ X̄`) hold for …", and "`0 ≤ B`" in the row.
+4. **NIT, the release description, lines 43–44, 112–114 and 160–161** (likewise `FORMALIZATION.md:80` and
+   `PaperVIII/Main.lean:65-66`). "the only root of `L = R` in `(1/3, 1/2]`": the paper's `L` is defined only on
+   `(1/3, α_vlo0]`, where `v_lo ≥ 0`; on `(α_vlo0, 1/2]` the claim is about the Lean's extension
+   `L = max(0, v_lo)^α`, which the release description never mentions (`FORMALIZATION.md` explains it in note 22 and
+   Differences, item 16, but not in the row).
+   - Fix: add once "(with `L = max(0, v_lo)^α`, the paper's `L` where `v_lo ≥ 0`)"; for `Main.lean`, at the next
+     change of the Lean sources.
+5. **NIT (cosmetic), `FORMALIZATION.md:268` and `:396`.** New blank lines before note 22 and before Differences,
+   item 14; version 3 has none inside these lists. In CommonMark they make both lists loose, so all 27 notes and
+   all 16 items are rendered as spaced paragraphs.
+   - Fix: delete the two blank lines.
+
+---
+
+## Overall verdict: PASS with nits
+
+| Part | Verdict |
+|---|---|
+| (a) Statements | PASS with nits |
+| (b) Proofs | PASS |
+| (c) Unchanged parts | PASS with nits |
+| (d) Build | PASS |
+| (e) Documents | PASS with nits |
+
+- **Statements.** `bfun`, `vlo`, `Rfun` are the paper's `b`, `v_lo`, `R`, and `Lfun = max(0, v_lo)^α` is the paper's
+  `L` wherever `v_lo ≥ 0`, so `Lfun = Rfun` is the paper's equation on its interval. `alpha2` is the only root in
+  `(1/3, 1/2]`, which contains `(1/3, α_vlo0)`, so it is the paper's `α₂*`; it lies in `(39/100, 395/1000)` and has
+  `v_lo(α₂*) > 0` (a bisection gives `0.3948863`). `thm12_2` and its variants state the existence claim of
+  Theorem 1.2 (2) for every `0 < α < α₂*`, with `c ∈ (0, 1]` chosen before the field (any universe) and the space;
+  `thm12_3_deltaM` states the first claim of part (3), and `thm12_3_pr` the partition-rank bounds for every such `α`.
+  All have no named input. `α_vlo0` and the decimal value of `α₂*` are not formalized, as the documents say.
+- **Proofs.** I re-derived every step. All 52 numerical comparisons hold in exact arithmetic; the continuity
+  arguments (`exists_delta`, `exists_pack` at `ε = 0`, the choice of `u₀`) are right; `finalGen` and
+  `coupledGen_step` are `final39` and `coupled39_step` with the general constants in place of the explicit ones; no
+  vacuity.
+- **Unchanged parts.** Exactly the six new modules and the three expected files differ from version 3; `Main.lean`
+  changed in its docstring only, and `DEPS.txt` matches the imports.
+- **Build.** All 176 modules compiled with `rc=0` and no messages; all 92 + 161 axiom lines are within `propext`,
+  `Classical.choice` and `Quot.sound`; `SOURCES.sha256` and the internal checksum list match the audited tree; the
+  order respects the imports.
+- **Documents.** The counts, the new rows, notes 22–27, Differences, items 10, 11 and 14–16, "Not formalized", the
+  release description and `NOVELTY.md` are accurate; every printed declaration is named; the wording rules hold, and
+  no line other than a table row exceeds 120 characters after filling.
+
+No BLOCKER, no MAJOR and no MINOR finding.
+
+Optional (NIT):
+- documents, no new build:
+  - `FORMALIZATION.md:83`, `:398`, `:404`, `:409`: display numbers in place of LaTeX labels ((e) 1);
+  - `FORMALIZATION.md:82`, `:286-296`, `:413`: the labels (L1)–(L7) ((e) 2);
+  - `FORMALIZATION.md:295-297`, `:83`: the conditions of `ThrAt` in note 24 and the row ((e) 3);
+  - the release description, lines 43–44, 112–114, 160–161, and `FORMALIZATION.md:80`: the extension of `L` ((e) 4);
+  - `FORMALIZATION.md:268`, `:396`: two blank lines ((e) 5);
+  - the resolution of this audit: the deferred docstring nits of version 3 ((c) 1);
+- Lean docstrings, which would need a new clean build:
+  - `PaperVIII/Alpha2U.lean:16`: `α₂* < α_vlo0` ((a) 1);
+  - `PaperVIII/FinalGen.lean:9-10`, `:13-15`, `:28`: "(8)" and `0 ≤ B` ((a) 2);
+  - `PaperVIII/Main.lean:65-66`: the extension of `L` ((e) 4);
+  - `PaperVIII/Roots2A.lean:5`, `:14-15`, `PaperVIII/Main.lean:30`, `:35`, `:59-62`: the deferred nits of
+    version 3 ((c) 1).
+
+  None is required before publication.
+
+---
+
+## Final check
+
+Scope:
+- the delivery pack of version 4: `SHA256SUMS`, `paper8_lean.tar.gz`, `logs/full/`, `FORMALIZATION.md`,
+  `NOVELTY.md`, `AUDIT.md` and `AUDIT_RESOLUTION.md`;
+- the changes made to the Lean sources after the audit of Part 7, and the clean build of the final sources;
+- the release files: the release description, `CITATION.cff`, `lakefile.toml`, `LICENSE`, `lean-toolchain` and
+  their `SHA256SUMS`;
+- spot checks of `thm12_2`, `alpha2_unique`, `thm12_3_deltaM` and `thm12_3_pr` against Theorem 1.2 of the paper
+  (`main.tex`, lines 96–126).
+
+Sources and method:
+- Besides the pack and the release files I used the final source tree; the unsanitized logs of the final clean
+  build, with the list of source hashes recorded with it and the internal checksum list of the build; a copy of the
+  audited sources, whose 177 hashes I matched against the list recorded with the audited build; the source tree and
+  the shipped tarball of version 3; and the documents in their pre-release form.
+- I built nothing and ran no Lean or Lake. All checks are read-only: `sha256sum`, `cmp`, `diff`, GNU `tar` and
+  `gzip`, and Python checks of my own, run with `python3 -I` outside the source tree:
+  - a tree comparison (byte by byte), a Lean comment stripper (nested block comments, docstrings and line comments
+    removed, string literals kept) and an import checker (`import` and `public import`);
+  - a log checker (names, exit codes, commands and options, dependency order, outputs, axiom lines, source hashes)
+    and an in-memory rerun of the log sanitization of the packaging tool;
+  - name coverage, placeholder, line-length, wording and character scans of the documents and the release files.
+- I unpacked the tarball, with Python's safe extraction filter, into a fresh scratch folder. There I also rebuilt it
+  from a copy of the final sources with the archive recipe of the packaging tool, and regenerated the audited form
+  of `FORMALIZATION.md` with the generator tool of the record, writing only to scratch.
+- Line numbers below are those of the shipped files.
+
+### 1. The delivery pack: PASS
+
+- **`SHA256SUMS`.** 359 entries, sorted: the four documents, the tarball and the 354 files of `logs/full/`;
+  together they are exactly the files of the pack other than `SHA256SUMS` itself. All 359 hashes match. There is
+  no symbolic link, hidden file or extra file.
+- **`paper8_lean.tar.gz`.**
+  - It is deterministic: the gzip header has no file name and time 0, and the 187 members (10 directories and 177
+    regular files) are sorted by name, all under `lean/`, with owner and group 0, empty owner and group names, the
+    modification time 2026-12-21 00:00 UTC and the modes 0775 and 0664.
+  - It unpacks to exactly the 177 files of the final source tree (176 `.lean` files and `DEPS.txt`, in the same
+    nine folders), byte-identical.
+  - Rebuilt from a copy of the final sources with the recipe of the packaging tool (names sorted, numeric owner and
+    group 0, fixed time, `gzip -n`), the archive is byte-identical to the shipped one (SHA-256 `c3c3cde2…1556`).
+- **`logs/full/`.** 354 files: `RESULTS.txt`, `DEPS.txt`, and one compiler output and one timing file for each of
+  the 176 modules.
+  - `RESULTS.txt` has its start line, 176 module lines and its end line. The names are exactly the 176 modules of
+    the tree, each once, all with `rc=0`. Every timing file ends with exit status 0 and records
+    `nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o
+    build/<module>.olean -i build/<module>.ilean <module>.lean`.
+  - 174 outputs are empty. The only non-empty ones are those of `AxiomsCheck/PaperIIIAxioms.lean` and
+    `AxiomsCheck/PaperVIIIAxioms.lean`, and they contain axiom lines only.
+  - Axiom lines: 92 for Paper VIII, each `[propext, Classical.choice, Quot.sound]`, and 161 for Paper III, 156 with
+    these three axioms and 5 with `propext` and `Quot.sound` only. Their names and order are those of the
+    `#print axioms` lines of the two files. Both outputs are byte-identical to those of the audited build.
+  - Order: `DEPS.txt` equals `lean/DEPS.txt`, and each of its 176 entries lists exactly the `import` and
+    `public import` lines of its file that refer to the tree (no cycle; all other imports are Mathlib's). No module
+    started before every module it imports had finished (at the one-second resolution of the log). The build ran
+    on 2026-12-22 from 11:06:48 to 11:20:11 UTC, starting about 40 s after the last change of a source file.
+  - Sanitization: applying the substitutions of the packaging tool to the unsanitized logs of the final build
+    reproduces all 354 shipped files byte for byte. The shipped files contain no absolute path, no user, host or
+    machine name, no internal folder name and no build-round tag; all paths are relative (`build/…`,
+    `PaperVIII/…`), and the host field is the generic placeholder of the sanitization. The unsanitized timing files
+    show one toolchain (Lean `v4.35.0`) and one output directory for the whole run.
+- **The built tree.** The list of source hashes recorded with the final build (177 entries) equals the hashes of
+  the final source tree, and so do the 177 source entries of the internal checksum list of the build; its 11
+  entries for the build's own tools are identical to those of the audited build.
+
+### 2. The changes after the audit: PASS with nits
+
+- **Which files.** The audited sources and the final sources have the same 177 paths. 172 files are byte-identical,
+  and exactly five differ: `lean/PaperVIII/Alpha2U.lean`, `FinalGen.lean`, `Main.lean`, `Roots2A.lean` and
+  `ThrGen.lean`. `DEPS.txt` and both axiom-check files are unchanged.
+- **Comments only.** With comments and docstrings removed, each of the five files is identical to its audited
+  version, both as a token sequence and line by line with indentation kept (blank lines dropped). Every changed line
+  lies in a module docstring or in a declaration docstring (`ContraPack`, `lim_conds`). The fixes add six lines
+  (`Alpha2U.lean` 1, `FinalGen.lean` 1, `Main.lean` 3, `Roots2A.lean` 1), which is why the line counts of the
+  release description, 6,680 and 38,479, exceed those of Part 7 (6,674 and 38,473) by six. No changed line exceeds
+  120 characters.
+- **The new docstrings** are accurate and implement the resolution:
+  - item 1, `Alpha2U.lean:16-17`: `bpow_lt_wide` makes `b^{1/α}` strictly increasing, hence `v_lo` strictly
+    decreasing, on `[1/3, 1/2]`; with `vlo_alpha2_pos`, every zero `z` of `v_lo` in `[1/3, 1/2]` has `α₂* < z`, and
+    the paper's `α_vlo0 ≈ 0.396049` is such a zero;
+  - item 2, `FinalGen.lean:9-10`, `:14-15`, `:28-29`: in the paper's numbering of displays, (8), (11) and (12) are
+    the four auxiliary conditions, the three conditions on `v_{lo,0}` and `w_min`, and the two endpoint
+    inequalities (`main.tex:332`, `:377`, `:385`). The fields `hvlo`, `hw`, `haux`, `hlo` and `hhi` of `ContraPack`
+    are the explicit forms of (11) and (12) for the comparison constants, with `0 ≤ v_lo` in place of `max(0, ·)`
+    (the condition `v_{lo,0} < v_{hi,0}` is not needed, as Differences, item 15, says), and `0 ≤ B` is the
+    hypothesis `hB0` of `finalGen` (`:200`);
+  - item 3, `Roots2A.lean:5`, `:15-16`, and `Main.lean:30-31`, `:35-37`, `:61-64`: the title speaks of roots of
+    `f_{2A}(α) = 1/4`, the module docstring says that uniqueness is not proved, and the summary says "the explicit
+    bound of Theorem 1.2 (1)" at both places, names `f2A_bases_pos`, states the existence claim of Theorem 1.2 (1)
+    for every root with `c = 1/2`, and says that the uniqueness of the root is not proved; these are the three nits
+    deferred in version 3, applied as proposed there;
+  - item 5, `ThrGen.lean:56`: `lim_L` states `0 < v_lo` and `R < v_lo^α`, that is `L > R`, and the general route
+    has no hypothesis of the form `0 < t_eff < 1 − x²`;
+  - item 7, `Main.lean:67-68`: `L = max(0, v_lo)^α` is `Lfun`, the paper's `L` where `v_lo ≥ 0`.
+- One nit concerns passages of the summary that the fixes left as they were (finding 2).
+
+### 3. The documents in the pack: PASS with nits
+
+- **The fixes.** Regenerated from the version-3 document by the generator tool, the audited form of
+  `FORMALIZATION.md` has exactly the hash recorded during the audit, and it differs from the shipped file only by
+  resolution items 4–8: rows 80, 82 and 83 (the extension of `L`, the reference to note 23, (11) and (12), `0 ≤ B`),
+  note 23 (lines 288–290), note 24 (lines 296–298), Differences, item 14 (lines 398, 404 and 409), and the two
+  blank lines (both numbered lists now have blank lines only next to their headings). No LaTeX label remains. The
+  new grouping of note 24 is right: `u < 1/8` holds for `u ≤ 1/9`, `β_R = 1/4 − 3u/4 ≥ 1/4 − ε` for `u ≤ 4ε/3`,
+  `0 ≤ B` for `u ≤ 1/3`, and `(B̄ + t̄) u ≤ ε` for `u ≤ ε/(B̄ + t̄)`, as in `thrGen` (`ThrGen.lean:338-354`).
+  `NOVELTY.md` is unchanged since the audit.
+- **Counts and names.** `lean/` has 38 `PaperIII` modules, 32 `PaperVIII` modules, the 104 modules of the Paper VII
+  record (18, 10, 37, 21, 14 and 4) and the two axiom checks, 176 in all, as `FORMALIZATION.md:29`, `:440-441` and
+  the release description (lines 17–25 and 174–177) say. Of the 92 printed declarations, the first 16 are named in
+  `Main.lean` and the other 76 in the statements table, as `FORMALIZATION.md:31-32` says, and all 92 are declared in
+  `PaperVIII/`. Every backquoted identifier of `FORMALIZATION.md`, `NOVELTY.md` and the release description that
+  names a declaration or a module of the record exists in the sources; the only exception is the documented
+  reference to a module of the Paper VII record that is not included.
+- **Hygiene claims.** With comments removed, the `PaperIII`, `PaperVIII` and axiom-check sources contain no `sorry`,
+  `admit`, `axiom`, `native_decide` or `set_option`, and the included modules of the Paper VII record contain no
+  `sorry`, `axiom` or `native_decide` and only the linter option of `MLNC/TightSup.lean:14`, as both
+  `FORMALIZATION.md` and the release description say.
+- **`AUDIT.md`.** It consists of the header and seven parts: Parts 1–6 are byte-identical to the body of the
+  `AUDIT.md` of version 3, and Part 7 is the audit of version 4, verbatim (parts (a)–(e) and the overall verdict).
+  The header lists the seven parts and describes the shipped logs correctly: `logs/full/` is the sanitized log set
+  of the clean build of the final sources, which differ from the audited sources in comments and docstrings only
+  (part 2 above), and neither the internal checksum list of the build nor the list of source hashes is in the pack.
+  `AUDIT_RESOLUTION.md` has the same structure, with the resolution of Part 7 verbatim; its statements (eight nits,
+  all applied; comments and docstrings only; a rebuild of 176 modules with `rc=0` and axiom outputs byte-identical
+  to those of the audited build) are right.
+- **Wording.** None of the terms excluded from the public record occurs in the four documents: there is no absolute
+  path, host or machine name, build-round tag or internal name of a work folder or version, and results without
+  hypotheses are described as having "no named input". The remaining matches are the Lean names of an included
+  library of the Paper VII record and of a namespace built on it, the name of the preprint server and the
+  acknowledgement, all unchanged since version 2, and, in Part 2 of `AUDIT.md`, the names of the template
+  placeholders and of the input files of the packaging tool, shipped so since version 2. No document has a
+  byte-order mark, a carriage return, a tab, a control character or trailing whitespace.
+- **Line lengths.** Outside tables, `FORMALIZATION.md` has at most 119 characters (43 table rows are longer, as
+  before) and `NOVELTY.md` 112; `AUDIT.md` and `AUDIT_RESOLUTION.md` have the 23 long lines of version 3 (finding 3)
+  and no other.
+
+### 4. The release files: PASS with nits (finding 1 is MINOR)
+
+- **`SHA256SUMS`** lists the five other files of the release folder, and all five hashes match.
+- **The release description.**
+  - Placeholders: compared with its template, only lines 17, 21, 27, 34 and 35 differ, and no placeholder remains.
+    The DOIs are `10.5281/zenodo.25510861` (version 1), `10.5281/zenodo.25518595` (version 2) and
+    `10.5281/zenodo.25522257` (version 3) on lines 34–35, and `10.5281/zenodo.25508796` (the Paper VII Lean record)
+    on line 21. The line counts, 6,680 for `lean/PaperVIII/*.lean` (line 17) and 38,479 for all 176
+    `lean/*/*.lean` (line 27), equal the newline counts of the shipped sources (every file ends with a newline).
+  - Changes since the audit: the template without the three edits of resolution item 7 has exactly the hash
+    recorded during the audit, so these edits (in lines 43–45, 114–115 and 162–163) are its only changes.
+  - The counts (32; 38; 104 = 18 + 10 + 37 + 21 + 14 + 4; 92; 161), the options of the recorded build (with
+    `--threads=1`), the toolchain, the Mathlib commit and the DOIs of the paper and of version 6 of the Paper III
+    record agree with the sources, the logs, `FORMALIZATION.md` and `CITATION.cff`.
+  - Lines 50–51 are no longer exact (finding 1).
+- **Version metadata.**
+  - `CITATION.cff`: version `"4"`, release date 2026-12-22, a title that, like those of the documents, no longer
+    has "(explicit bounds)", and references to the paper (`10.5281/zenodo.25503975`), to version 6 of the Paper III
+    record (`10.5281/zenodo.25500860`) and to the Paper VII Lean record (`10.5281/zenodo.25508796`). It differs
+    from version 3 only in its title and version.
+  - `lakefile.toml`: version `0.4.0`; nine libraries (`PaperIII`, `PaperVIII`, the six libraries of the Paper VII
+    record and `AxiomsCheck`, with the first eight as default targets); Mathlib at
+    `56a005855ea17e0b0958f73ec801ae140b0a1679`; the options `autoImplicit = false`, `relaxedAutoImplicit = false`
+    and `Elab.async = false`. It differs from version 3 only in its version.
+  - `LICENSE` (the Apache-2.0 text) and `lean-toolchain` (`leanprover/lean4:v4.35.0`) are byte-identical to those
+    of version 3.
+- **Wording and widths.** The release files follow the wording rules; the only matches are the file name of the
+  release description in `SHA256SUMS`, the Lean library names in `lakefile.toml` and the acknowledgement, as in
+  version 3. The release description has at most 116 characters per line, `lakefile.toml` 111 and `LICENSE` 77;
+  `CITATION.cff`, which is exempt, has two longer lines (4 and 21), as before.
+
+### 5. Statement sanity: PASS
+
+- **Definitions** (`lean/PaperVIII/Alpha2.lean:23-33`, with `teff` at `Roots2A.lean:29`): `bfun`, `vlo` and `Rfun`
+  are the paper's `b(2^α) = 1 − x² + t_eff`, `v_lo` and `R` (`main.tex:97`, `:107-109`, `:306-314`), and
+  `Lfun = max(0, vlo)^α` is the paper's `L` where `v_lo ≥ 0`.
+- **`alpha2_unique`** (`Alpha2U.lean:145`): `1/3 < a ≤ 1/2` and `Lfun a = Rfun a` imply `a = alpha2`. With
+  `alpha2_spec` (`Alpha2.lean:264`: a root with `39/100 < α₂* < 395/1000`) and `vlo_alpha2_pos`, this is what the
+  release description (lines 43–45 and 113–115) and `FORMALIZATION.md` (row 80) say. Since `(1/3, α_vlo0)` lies in
+  `(1/3, 1/2]` and `Lfun` is the paper's `L` there, `alpha2` is the paper's unique root `α₂*`. In floating point the
+  root is `0.3948863` (the paper: `0.394886`), `α_vlo0 = 0.3960486`, and `L − R` changes sign once on a grid of
+  100,000 points of `(1/3, 1/2]`.
+- **`thm12_2`** (`CoupledGen.lean:206`): for `0 < α < alpha2` there is `c` with `0 < c ≤ 1` such that for every
+  infinite field `K : Type u`, all finite index types `p q : Type` and every `X : Submodule K (Matrix p q K)`,
+  `ncrk X + c (crk X)^α ≤ 2 crk X`. The constant is chosen before the field and the space, like the paper's
+  `c(α) ∈ (0, 1]` (`main.tex:111`), and the bound holds for every `r ≥ 0`, hence for `M(r)` through the bound over
+  `F̄`. `thm12_2_anyField` (`:247`) and `thm12_2_sliceRank` (`:259`) keep this order of quantifiers, with `r` taken
+  over the algebraic closure. This is what the release description (lines 37–38 and 112–113) and
+  `FORMALIZATION.md` (row 79) say.
+- **`thm12_3_deltaM`** (`PartitionGen.lean:18`): there is `c ∈ (0, 1]`, chosen before `r`, with
+  `c r^α ≤ PaperIV.deltaM r` for every `r ≥ 2`; `PaperIV.deltaM` (`lean/PaperIV/Thm13PR.lean:46`) is the paper's
+  `δ_M` (`main.tex:115-119`). This is the first claim of part (3), as the release description (lines 46 and 127)
+  and row 88 say.
+- **`thm12_3_pr`** (`:31`): there is `c ∈ (0, 1]` such that for every field `F : Type` and every `𝓜_d`-matrix `M`
+  in the encoding of the MLNC modules (`a b : Type`) with `CR(M) ≥ 2` and `Infinite F ∨ MRk_F(M) = CR(M)`,
+  `PR_F(M) ≤ 4r − c r^α` (`d = 2`) and `PR_F(M) ≤ 2^d r − c d r^α` (`d ≥ 3`). The hypothesis contains the paper's
+  ("`F` infinite, or finite with `MRk_F(M) = r`"). The paper states these bounds for `3/8` and `39/100`
+  (`main.tex:119-124`); the general form is presented as going beyond it, in row 89 and in the release description
+  (lines 46–47 and 127–128).
+
+### Findings
+
+1. **MINOR, the release description, lines 50–51.** "All other source files of version 3 are unchanged except
+   `PaperVIII/Main.lean` (docstring), `AxiomsCheck/PaperVIIIAxioms.lean` and `DEPS.txt` (…)." Resolution item 3
+   changed the title and the module docstring of `PaperVIII/Roots2A.lean`, a file of version 3. Comparing the
+   `lean/` tree of the version-3 tarball with that of `paper8_lean.tar.gz`: 167 files are identical, the six new
+   modules are added, and four files changed, `AxiomsCheck/PaperVIIIAxioms.lean`, `DEPS.txt`,
+   `PaperVIII/Main.lean` and `PaperVIII/Roots2A.lean` (the last two in docstrings only, by the comment stripper).
+   The sentence was exact for the audited sources (Part 7, (c)), and the resolution did not update it; a reader who
+   checks it finds a change that it does not mention.
+   - Fix (before publication; the release description and the release `SHA256SUMS` only, with no new build and no
+     change to the pack): "…unchanged except `PaperVIII/Main.lean` and `PaperVIII/Roots2A.lean` (docstrings),
+     `AxiomsCheck/PaperVIIIAxioms.lean` and `DEPS.txt` (…)".
+2. **NIT, `lean/PaperVIII/Main.lean:43`, `:49`, `:52`.** After resolution item 3 the summary calls `coupled38` "the
+   explicit bound of Theorem 1.2 (1)" (`:30`, `:35`), but the parallel passages on parts (2)–(3) stay unqualified:
+   "Theorem 1.2 (2)–(3) are in the modules `Coupled39.lean`, `Partition.lean`, `Partition39.lean` and
+   `PartitionInf.lean`" (`:43`), "**Theorem 1.2 (2)** (`coupled39`)" (`:49`) and "**Theorem 1.2 (3)**" with the
+   bounds for `3/8` and `39/100` (`:52`), while `:66` places "Theorem 1.2 (2)–(3) for every exponent below `α₂*`"
+   in the new modules. This is the pattern of nit (c) 2 of Part 6 (version 3). `FORMALIZATION.md` (rows 65–66 and
+   75–76) and the release description (lines 116 and 123) give these statements in their explicit form. The
+   passages are as in the audited sources.
+   - Fix (at the next change of the Lean sources, since it needs a new clean build): "The explicit bounds of
+     Theorem 1.2 (2)–(3)" at `:43`, "**The explicit bound of Theorem 1.2 (2)**" at `:49`, and "**Theorem 1.2 (3)**
+     for the exponents `3/8` and `39/100`" at `:52`.
+3. **NIT (carried over), line lengths in `AUDIT.md` and `AUDIT_RESOLUTION.md`.** 22 lines of `AUDIT.md` outside
+   tables have 122 to 343 characters: `:1084`, `:1420`, `:1585`, `:1705` and `:1955` (Part 2); `:2362`, `:2421`,
+   `:2570`, `:2593`, `:2616`, `:2631`, `:2670`, `:2671`, `:2694` and `:2832` (Part 3); `:3455`, `:3490`, `:3494`,
+   `:3508`, `:3515`, `:3541` and `:3546` (Part 4). `AUDIT_RESOLUTION.md:51` has 206 (Part 1). They are
+   byte-identical to lines of version 3, shipped so since versions 1–3 and kept by decision after Part 5; the
+   header and Part 7 have none.
+   - Fix: none required; optionally re-wrap them when composing.
+
+Observations (no finding):
+- When this section is added, `AUDIT.md` (and `AUDIT_RESOLUTION.md`, if a response is added) must be composed again
+  and the pack's `SHA256SUMS` regenerated; the reference of the header to "the final check of Part 7" anticipates
+  this section. The fix of finding 1 changes only the release description and the release `SHA256SUMS`. The tarball
+  and the logs are not affected.
+- Resolution item 7 says that the release description gives the extension of `L` in its three places. Lines 43 and
+  114–115 give "`L = max(0, v_lo)^α` (the paper's `L` where `v_lo ≥ 0`)", and lines 162–163 give
+  `L = max(0, v_lo)^α` alone, which suffices after the first two.
+- `NOVELTY.md:3` says that the searches were repeated for version 4. I made no web searches and cannot confirm it.
+- As noted since Part 6, the logs do not record the commit of the prebuilt Mathlib.
+- The modes of the tar members come from the umask of the packaging run (0664 and 0775 here, as before); my
+  reproduction of the tarball used the same.
+- `CITATION.cff` gives the release date 2026-12-22, which is right if version 4 is published on that date.
+
+### Verdict
+
+The pack is complete and consistent. The tarball holds exactly the final sources and is deterministic and
+reproducible. The final sources differ from the audited ones in exactly five Lean files, in comments and docstrings
+only, and the new docstrings implement the resolution accurately. The shipped logs are those of the clean build of
+the final sources, changed only by the sanitizing substitutions: all 176 modules have `rc=0`, the only outputs are
+those of the two axiom checks, and all 92 + 161 axiom lines are within `propext`, `Classical.choice` and
+`Quot.sound`. The documents carry the fixes of the resolution and agree with the sources, and the release files are
+filled in correctly. The four main statements state what the release description and `FORMALIZATION.md` say. There
+is no BLOCKER and no MAJOR finding. Finding 1 (MINOR) is one sentence of the release description, to be corrected
+before publication without a new build; the two NITs are not required before publication.
+
+Final check verdict: PASS with nits

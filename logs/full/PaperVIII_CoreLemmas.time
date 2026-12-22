@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVIII/CoreLemmas.olean -i build/PaperVIII/CoreLemmas.ilean PaperVIII/CoreLemmas.lean"
-	User time (seconds): 3.13
-	System time (seconds): 0.64
+	User time (seconds): 3.48
+	System time (seconds): 0.74
 	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.77
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.22
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1636572
+	Maximum resident set size (kbytes): 1636272
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 38564
-	Voluntary context switches: 820
-	Involuntary context switches: 31
+	Minor (reclaiming a frame) page faults: 38779
+	Voluntary context switches: 814
+	Involuntary context switches: 32
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 2328

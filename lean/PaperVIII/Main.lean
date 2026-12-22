@@ -27,13 +27,14 @@ Formalized, with no named input (the results of Paper III, Sections 2–4, are p
   (`sliceRank_cubeRoot`). The induction step is `step_contra` (`Analytic.lean`), with the inequality (1)
   checked by explicit rational bounds, uniformly for `r ≥ 129`; the base cases `r ≤ 128` are `base_bound`.
 
-Theorem 1.2 (1) and Theorem 1.1 (1) are in the modules `Coupled.lean` and `Exponents.lean`, which are not
-imported here: they also use the master step and the chain of Steps 2–3 of Paper VII, Section 3, from the
+The explicit bound of Theorem 1.2 (1) and Theorem 1.1 (1) are in the modules `Coupled.lean` and `Exponents.lean`,
+which are not imported here: they also use the master step and the chain of Steps 2–3 of Paper VII, Section 3, from the
 modules of the Paper VII Lean record included in this package (`StepLink.lean`, `TCap.lean`), and Steps 1–3 of
 Section 3 for a general exponent (`StepGen.lean`) with the thresholds at `α = 3/8` (`Thr38.lean`):
 
-* **Theorem 1.2 (1)** (`coupled38`), with no named input: `ncrk X ≤ 2r − (2/3) r^{3/8}` (the base range
-  `16 ≤ r ≤ 1024` comes from Paper VII, Theorem 1.2 (1), in the included modules of its Lean record); and
+* **The explicit bound of Theorem 1.2 (1)** (`coupled38`), with no named input: `ncrk X ≤ 2r − (2/3) r^{3/8}`
+  (the base range `16 ≤ r ≤ 1024` comes from Paper VII, Theorem 1.2 (1), in the included modules of its Lean
+  record); and
   `ncrk X ≤ 2r − (1/2) r^{3/8}` (`coupled38_half`, with the base range from Theorem 1.1 (2)); over every field and
   for slice rank (`coupled38_anyField`, `sliceRank38`, `coupled38_half_anyField`, `sliceRank38_half`).
 * **Theorem 1.1 (1)** (`thm11_1`, `thm11_1_anyField`, `thm11_1_sliceRank`), with no named input: for every
@@ -57,7 +58,18 @@ at `α = 39/100` (`Thr39.lean`, `Final39.lean`):
 The roots of Theorems 1.1 and 1.2 (1) are treated in `Roots1.lean` and `Roots2A.lean`, which are not imported
 here either. `f₁(α) = 1` has a unique positive root `α₁*`, it lies in `(1/3, 3/8)`, and `f₁(α) < 1` for
 `0 < α < α₁*` (`f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt`). Every root of `f_{2A}(α) = 1/4` in
-`(log₂(6/5), 1/2)` lies in `(3/8, 39/100)`, and one exists (`f2A_root_bounds`, `f2A_root`); with the bound for
-`α ≤ 39/100` this gives the existence claim of Theorem 1.2 (1) (`thm12_1`, `thm12_1_anyField`,
-`thm12_1_sliceRank`).
+`(log₂(6/5), 1/2)` lies in `(3/8, 39/100)`, and one exists (`f2A_root_bounds`, `f2A_root`); both bases of `f_{2A}`
+are positive for `α > log₂(6/5)` (`f2A_bases_pos`). With `defect_le39` this gives, for every such root `α_{2A}` and
+every `0 < α < α_{2A}`, the bound `2r − (1/2) r^α`: the existence claim of Theorem 1.2 (1) (`thm12_1`,
+`thm12_1_anyField`, `thm12_1_sliceRank`). The uniqueness of the root is not proved.
+
+Theorem 1.2 (2)–(3) for every exponent below `α₂*` are in `Alpha2.lean`, `Alpha2U.lean`, `FinalGen.lean`,
+`ThrGen.lean`, `CoupledGen.lean` and `PartitionGen.lean`, which are not imported here either. With
+`L = max(0, v_lo)^α` (the paper's `L` where `v_lo ≥ 0`), `L = R` has a unique root `α₂*` (`alpha2`) in `(1/3, 1/2]`;
+it lies in `(39/100, 395/1000)`, and `v_lo(α₂*) > 0` (`alpha2_spec`, `alpha2_unique`, `vlo_alpha2_pos`). With no
+named input, for every `0 < α < α₂*` there is `c ∈ (0, 1]` with `ncrk X ≤ 2r − c r^α` (`thm12_2`,
+`thm12_2_anyField`, `thm12_2_sliceRank`), `δ_M(r) ≥ c r^α` for `r ≥ 2` (`thm12_3_deltaM`) and the partition-rank
+bounds with defect `c r^α` (`thm12_3_pr`). For `39/100 < α < α₂*` the thresholds come from the limiting conditions
+at `u = 0` by continuity (`thrGen`), and the final contradiction from the concavity of `φ` (`contraGen`,
+`finalGen`).
 -/

@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVIII/TwoSided.olean -i build/PaperVIII/TwoSided.ilean PaperVIII/TwoSided.lean"
-	User time (seconds): 20.66
-	System time (seconds): 0.73
+	User time (seconds): 24.09
+	System time (seconds): 0.92
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:21.40
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:25.01
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1670236
+	Maximum resident set size (kbytes): 1670772
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 49617
-	Voluntary context switches: 579
-	Involuntary context switches: 64
+	Minor (reclaiming a frame) page faults: 46426
+	Voluntary context switches: 586
+	Involuntary context switches: 87
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 3392

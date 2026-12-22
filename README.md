@@ -1,4 +1,4 @@
-# Lean 4 formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2 (explicit bounds) — version 3
+# Lean 4 formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2 — version 4
 
 **License:** Apache-2.0 (see `LICENSE`).
 
@@ -14,25 +14,46 @@ Non-Commutative Rank, Dimension-Dependent Bounds, and Tightness of the Multiline
 `10.5281/zenodo.25489400` and "Paper VII" is Zenodo `10.5281/zenodo.25496967`.
 
 The package depends only on Mathlib. It consists of:
-- the library `PaperVIII` (namespace `PaperVIII`): 26 modules, 5,236 lines;
+- the library `PaperVIII` (namespace `PaperVIII`): 32 modules, 6,680 lines;
 - the library `PaperIII` (namespace `PaperIII`): 38 modules. These, together with
   `AxiomsCheck/PaperIIIAxioms.lean`, are included byte-identically from version 6 of the Paper III Lean record
   (Zenodo `10.5281/zenodo.25500860`), whose documentation and audits cover them;
 - 104 modules of the Paper VII Lean record, version 1 (Zenodo `10.5281/zenodo.25508796`), included byte-identically:
   `PaperVII` (18 modules) and the parts of the libraries it builds on, `TensorRanksII` (10), `MLNC` (37),
   `PaperIV` (21), `PaperVI` (14) and `Bridge` (4). That record's documentation and audits cover them;
-- two axiom-check files: `AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 72 declarations of `PaperVIII`
+- two axiom-check files: `AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 92 declarations of `PaperVIII`
   and `AxiomsCheck/PaperIIIAxioms.lean` those of 161 declarations of `PaperIII`.
 
-In total there are 37,012 lines of Lean. Every printed declaration depends only on `propext`,
+In total there are 38,479 lines of Lean. Every printed declaration depends only on `propext`,
 `Classical.choice` and `Quot.sound`. The `PaperIII` and `PaperVIII` sources contain no `sorry`, no `axiom`
 declaration, no `native_decide` and no `set_option`; the included Paper VII record modules contain no `sorry`,
 `axiom` or `native_decide`, and one linter option (`MLNC/TightSup.lean`).
 
-## What is new in version 3
+## What is new in version 4
 
-Version 1 of this record is Zenodo `10.5281/zenodo.25510861`, and version 2 is Zenodo `10.5281/zenodo.25518595`.
-Version 3 adds, with no named input:
+Versions 1, 2 and 3 of this record are Zenodo `10.5281/zenodo.25510861`, `10.5281/zenodo.25518595` and
+`10.5281/zenodo.25522257`. Version 4 adds, with no named input:
+
+- **The existence claim of Theorem 1.2 (2)**: for every `0 < α < α₂*` there is `c(α) ∈ (0, 1]` such that
+  `M(r), SR_F(T) ≤ 2r − c(α) r^α` (`thm12_2`, `thm12_2_anyField`, `thm12_2_sliceRank`). For `39/100 < α < α₂*`,
+  the induction of Section 4, part (2), runs with comparison constants obtained from the paper's limiting
+  auxiliary inequalities by continuity (`lim_conds`, `lim_L`, `exists_pack`, `thrGen`), and the final
+  contradiction uses the concavity of `φ` (`contraGen`, `finalGen`). Here `c(α) = (3/4)(R₀ + 1)^{−α}` for an `R₀`
+  shown to exist, and the base range comes from Theorem 1.1 (2). For `α ≤ 39/100`, `c(α) = 1/2`, as in version 2.
+- **The root `α₂*`**: with `L = max(0, v_lo)^α` (the paper's `L` where `v_lo ≥ 0`), `L = R` has a root `α₂*`
+  (`alpha2`) in `(39/100, 395/1000)`; it is the only root in `(1/3, 1/2]`, and `v_lo(α₂*) > 0` (`alpha2_spec`,
+  `alpha2_unique`, `vlo_alpha2_pos`).
+- **Theorem 1.2 (3), first claim, for every `0 < α < α₂*`**: `δ_M(r) ≥ c(α) r^α` for `r ≥ 2` (`thm12_3_deltaM`),
+  and the partition-rank bounds with defect `c(α) r^α` under the paper's hypothesis (`thm12_3_pr`).
+- The modules `Alpha2`, `Alpha2U`, `FinalGen`, `ThrGen`, `CoupledGen` and `PartitionGen`.
+
+All other source files of version 3 are unchanged except `PaperVIII/Main.lean` and `PaperVIII/Roots2A.lean`
+(docstrings), `AxiomsCheck/PaperVIIIAxioms.lean` and `DEPS.txt` (new entries, and new dependencies of the axiom-check
+entry).
+
+## What version 3 added
+
+Version 3 added, with no named input:
 
 - **The partition-rank bounds of Theorem 1.2 (3) under the paper's hypothesis**: for an `𝓜_d`-matrix `M` over a
   field `F` that is infinite or has `MRk_F(M) = r`, with `r = CR(M) ≥ 2` and `F, a, b : Type`,
@@ -89,6 +110,10 @@ entry).
 The full inventory, with the inputs of every theorem, is **`FORMALIZATION.md`**. In summary, with no named
 input:
 
+- **Theorem 1.2 (2), existence claim**: for every `0 < α < α₂*` there is `c(α) ∈ (0, 1]` with
+  `M(r), SR_F(T) ≤ 2r − c(α) r^α` over every field (`thm12_2`, `thm12_2_anyField`, `thm12_2_sliceRank`). Here
+  `α₂*` (`alpha2`) is the only root of `L = R` in `(1/3, 1/2]`, with `L = max(0, v_lo)^α` (the paper's `L` where
+  `v_lo ≥ 0`), and it lies in `(39/100, 395/1000)` (`alpha2_spec`, `alpha2_unique`).
 - **Theorem 1.2 (2), explicit bound**: `M(r), SR_F(T) ≤ 2r − (1/2) r^{39/100}` over every field (`coupled39`,
   `coupled39_anyField`, `sliceRank39`). The induction (`coupled39_fin`) follows Section 4, part (2): for a minimal
   compression of the shared block with `q₁` maximal, the transposed block `Q₀` satisfies the hypotheses of
@@ -100,6 +125,8 @@ input:
   (`deltaM38`, `deltaM39`), and the partition-rank bounds over a field that is infinite or has `MRk_F(M) = r`
   (`pr38_any`, `pr39_any`; over a finite field with `MRk_F(M) = r` also in a second encoding, `pr38`, `pr39`), from
   Paper III, Theorem 1.3 (2) as proved in the Paper VII Lean record.
+- **Theorem 1.2 (3) for every `0 < α < α₂*`**: `δ_M(r) ≥ c(α) r^α` for `r ≥ 2` (`thm12_3_deltaM`), and the
+  partition-rank bounds with defect `c(α) r^α` over a field that is infinite or has `MRk_F(M) = r` (`thm12_3_pr`).
 - **Theorem 1.2 (1), explicit bound**: `M(r), SR_F(T) ≤ 2r − (2/3) r^{3/8}` over every field (`coupled38`,
   `coupled38_anyField`, `sliceRank38`); and, by a second route, `M(r), SR_F(T) ≤ 2r − (1/2) r^{3/8}`
   (`coupled38_half`, `coupled38_half_anyField`, `sliceRank38_half`).
@@ -132,10 +159,11 @@ input:
 Not formalized are, in particular:
 - in Theorem 1.1, the numerical value `α₁* ≈ 0.354366` (the Lean proves that the root exists, is unique and lies
   in `(1/3, 3/8)`);
-- the uniqueness and the value of `α_{2A}*`, the analytic statements on `α_vlo0` and `α₂*`, and the analytic
-  limits of the proofs of Theorems 1.1 and 1.2. The existence of `c(α)` is proved for every `0 < α ≤ 39/100`
-  (`defect_le39`, `defect_le39_anyField`, `sliceRank_le39`, with `c(α) = 1/2`); this covers Theorem 1.2 (1)
-  (`thm12_1`), but not `39/100 < α < α₂*` in Theorem 1.2 (2) and (3);
+- the uniqueness and the value of `α_{2A}*`, the root `α_vlo0`, and the value `α₂* ≈ 0.394886` (the Lean proves
+  that `α₂*` exists, is the only root of `L = R` in `(1/3, 1/2]`, with `L = max(0, v_lo)^α`, and lies in
+  `(39/100, 395/1000)`);
+- the limit arguments of the proofs of Theorem 1.1 (1) and Theorem 1.2 (1) (the Lean derives these existence
+  claims from explicit bounds);
 - Lemma 2.1 (3) and the explicit block matrices of Lemma 2.1 (2) (the coordinate-free form proves what the
   proof of Theorem 1.1 uses);
 - the second inequality and the "in particular" clause of Paper VI, Lemma 3.1 (1), and its statement in terms of
@@ -144,7 +172,7 @@ Not formalized are, in particular:
 ## Layout
 
 - `paper8_lean.tar.gz` contains:
-  - `lean/PaperVIII/*.lean`, the 26 modules of this record;
+  - `lean/PaperVIII/*.lean`, the 32 modules of this record;
   - `lean/PaperIII/*.lean`, the 38 modules of the Paper III record;
   - `lean/{PaperVII,TensorRanksII,MLNC,PaperIV,PaperVI,Bridge}/*.lean`, the 104 modules of the Paper VII record;
   - `lean/AxiomsCheck/PaperVIIIAxioms.lean` and `lean/AxiomsCheck/PaperIIIAxioms.lean`;
@@ -152,7 +180,7 @@ Not formalized are, in particular:
 - `logs/full/` holds the logs of the recorded clean build: per-module exit codes, compiler output, timings
   and the axiom outputs.
 - `FORMALIZATION.md`, `NOVELTY.md`, `AUDIT.md` and `AUDIT_RESOLUTION.md` are the documentation, the novelty
-  check, the independent audits (of versions 1, 2 and 3) and the responses to them.
+  check, the independent audits (of versions 1, 2, 3 and 4) and the responses to them.
 - `lean-toolchain` and `lakefile.toml` are provided for building with Lake.
 
 ## Build and verify
