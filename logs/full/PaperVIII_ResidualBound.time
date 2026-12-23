@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVIII/ResidualBound.olean -i build/PaperVIII/ResidualBound.ilean PaperVIII/ResidualBound.lean"
-	User time (seconds): 5.04
-	System time (seconds): 0.61
+	User time (seconds): 5.35
+	System time (seconds): 0.64
 	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.65
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.00
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1611400
+	Maximum resident set size (kbytes): 1609972
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 43089
-	Voluntary context switches: 1074
-	Involuntary context switches: 59
+	Minor (reclaiming a frame) page faults: 41543
+	Voluntary context switches: 1075
+	Involuntary context switches: 64
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 0

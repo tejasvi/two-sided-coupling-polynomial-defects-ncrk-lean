@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVI/Span.olean -i build/PaperVI/Span.ilean PaperVI/Span.lean"
-	User time (seconds): 7.16
-	System time (seconds): 0.72
+	User time (seconds): 7.00
+	System time (seconds): 0.80
 	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.88
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.80
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2679816
+	Maximum resident set size (kbytes): 2680204
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 74513
+	Minor (reclaiming a frame) page faults: 70915
 	Voluntary context switches: 1144
-	Involuntary context switches: 105
+	Involuntary context switches: 87
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 0

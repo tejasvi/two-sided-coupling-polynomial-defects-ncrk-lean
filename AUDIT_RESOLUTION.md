@@ -537,3 +537,54 @@ regenerated.
 4. **Line widths** (finding 4). The three lines are rewrapped; outside tables, no line of the documents added for
    version 6 is longer than 120 characters.
 5. **The end-of-job marker** (finding 5) is dropped from `logs/full/RESULTS.txt` when the logs are sanitized.
+
+---
+
+# Part 10: version 7
+
+# Audit resolution: Paper VIII, version 7 (Lemma 2.1 in the paper's explicit form)
+
+The audit of version 7 found the statement, the soundness evidence and the definitions correct (verdict PASS with
+nits) and raised one minor finding and five nits. F1–F4 are applied; F5 and F6, both marked optional, are not taken,
+for the reasons below. The changes to the Lean file are to two docstrings and one line break: with comments,
+docstrings and whitespace removed, the final source is identical to the audited one.
+
+1. **F1, the documents (minor).** `FORMALIZATION.md`: a new statements-table row for Lemma 2.1 (1)–(3) in the
+   paper's explicit form (`exists_twoSided_point`, `twoSided_blocks`, with `blocks_Q`, `blocks_R`, `blocks_shared`,
+   `blockForm_Q`, `blockForm_R`; inputs: none, infinite field; it names `nfMat` and the block readers); a pointer in
+   note 2 to a new note 31 (the construction `U = diag(I, U₂) U₁`, the zero blocks and (3) from `higher_id` on
+   `Q̃(L)` and on the column-swapped `R̃(L)`, the shared block from `polarize`, and the zero block below it, the
+   paper's `R_top,2 = 0`, from `higher_id`); Differences, item 1, now describes both forms (infinite field, no size
+   conditions, linear equivalences, the partition `r_Q | r_R | ε` in the index type, the block readers); the
+   Lemma 2.1 item is removed from "Not formalized"; the counts are 40 modules under `PaperVIII/`, four axiom-check
+   files (the new one with 24 theorems) and 186 modules in the clean build. The release description: the Lemma 2.1
+   item, the "Not formalized" list, both module counts, "four axiom-check files" and the lists in the build and
+   verify instructions, and a section "What is new in version 7". `NOVELTY.md`: "Lemma 2.1 (1)–(3)", and a bullet
+   for version 7.
+2. **F2, the `coordU` docstring.** Now: "`U v = ((eW₀ v)₁, U2⁻¹ (eW₀ v)₂)`, i.e. the paper's `U = diag(I, U₂) U₁`
+   with `U₁ = eW₀` and `U₂ = U2⁻¹`".
+3. **F3, the module docstring.** Now: "`TwoSided.lean` proves Lemma 2.1 (1)–(2) in coordinate-free form".
+4. **F4, build and `DEPS.txt`.** The version 7 tree has the two new files and two new `DEPS.txt` lines; it was built
+   from an empty output directory (186 of 186 modules with exit code 0; only the four axiom checks print, and the
+   output of the three existing ones is byte-identical to version 6). The final source is built from scratch again,
+   and that build is the one shipped.
+5. **F5, the sizes (optional, not taken).** `rQ + a = card n` and `rR + b' = card m` follow from the types of `V_Q`
+   and `W_R` (linear equivalences between `K^{r_Q + a}` and `K^n`, resp. `K^m` and `K^{r_R + b'}`), as the audit
+   notes; the statement already gives `r_Q + r_R + ε = r`.
+6. **F6, duplication and naming (optional, not taken).** `nfMat` is needed for index types that are not of the form
+   `Fin k ⊕ Fin p` (the record's `nfLin` requires that form); `nf_base` is the base-point identity for a single
+   linear map, where the record's `nfLin_base` is stated for a map-valued function at a point; `blkQQ` of Paper VII
+   lives in a different namespace, so there is no clash.
+
+## Final check
+
+The final check of the pack and the release description found every check passed (verdict PASS with nits) and raised
+three nits. All three are applied; the Lean sources, the tarball and the build are unchanged.
+
+1. **`nfMat`** (nit 1). The statements-table row of `FORMALIZATION.md` and note 31 now name `nfMat` (`nfMat Φ e₁ e₂ B`
+   is the matrix of `e₂ ∘ Φ(B) ∘ e₁`) and say that `U Q(B) V_Q` and `W_R R(B) U⁻¹` are written with it; the row also
+   names the block readers.
+2. **"24 declarations"** (nit 2). `FORMALIZATION.md` now says that the check files of versions 6 and 7 print the
+   axioms of the 36, resp. 24, theorems added in those versions (the modules also add definitions).
+3. **The reason given for `nf_base`** (nit 3). The resolution of F6 now says that `nf_base` is the base-point identity
+   for a single linear map, where the record's `nfLin_base` is stated for a map-valued function at a point.

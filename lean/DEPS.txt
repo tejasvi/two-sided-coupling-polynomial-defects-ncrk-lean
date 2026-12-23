@@ -182,3 +182,5 @@ PaperVIII/Dec2A.lean PaperVIII/DecTools.lean PaperVIII/Roots2B.lean
 PaperVIII/DecVlo.lean PaperVIII/DecTools.lean PaperVIII/Alpha2V.lean
 PaperVIII/Dec2.lean PaperVIII/DecTools.lean PaperVIII/Alpha2V.lean
 AxiomsCheck/PaperVIIIDecAxioms.lean PaperVIII/DecTools.lean PaperVIII/Dec1.lean PaperVIII/Dec2A.lean PaperVIII/DecVlo.lean PaperVIII/Dec2.lean
+PaperVIII/TwoSidedBlocks.lean PaperVIII/TwoSided.lean
+AxiomsCheck/PaperVIIIBlocksAxioms.lean PaperVIII/TwoSidedBlocks.lean

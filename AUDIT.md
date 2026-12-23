@@ -16,16 +16,17 @@ checks, where there were any:
   Theorem 1.2 (3) for these `α`;
 - Part 8, version 5: the uniqueness of `α_{2A}*`, the root `α_vlo0`, and the claims on `L` and `R`.
 - Part 9, version 6: the numerical values of the roots `α₁*`, `α_{2A}*`, `α_vlo0` and `α₂*`.
+- Part 10, version 7: Lemma 2.1 in the paper's explicit form.
 
 Each part refers to the files and logs as they were at the time of its checks. In Part 1, `logs/full/` means
 the logs shipped with version 1, in Parts 2 and 3 those of version 2 (in Part 2, the logs of the final
 clean build of its first stage, which was not released on its own), and in Parts 4–6 those of version 3 (the
 clean builds checked in Parts 4 and 5 belong to earlier stages of version 3, which were not released on
-their own), in Part 7 those of version 4, and in Part 8 those of version 5. The logs shipped with this
-version, in `logs/full/`, are those of the clean build of the final sources of version 6. The audit in Part 9
-checked the builds of the audited sources; the final sources differ from them in comments, docstrings and line
-breaks only (see the resolution of Part 9), and their build is checked in the final check of Part 9. The
-shipped logs are sanitized, and the internal checksum
+their own), in Part 7 those of version 4, in Part 8 those of version 5, and in Part 9 those of version 6. The
+logs shipped with this version, in `logs/full/`, are those of the clean build of the final sources of
+version 7. The audit in Part 10 checked the builds of the audited sources; the final sources differ from them
+in comments, docstrings and line breaks only (see the resolution of Part 10), and their build is checked in the
+final check of Part 10. The shipped logs are sanitized, and the internal checksum
 list of the build and the list of source hashes recorded with it are not shipped.
 
 ---
@@ -6983,5 +6984,486 @@ The pack is complete and consistent:
 
 There is no BLOCKER. The two MINOR findings are one-line corrections in `FORMALIZATION.md` and `NOVELTY.md`. I
 recommend making them before publication and then regenerating `SHA256SUMS`. The three NITs are not required.
+
+Final check verdict: PASS with nits
+
+---
+
+# Part 10: version 7
+
+**Verdict: PASS with nits.** `PaperVIII/TwoSidedBlocks.lean` states and proves Lemma 2.1 (1)–(3) of the paper,
+with the explicit block matrices of (2), as a faithful generalization (any infinite field, empty blocks allowed). No
+blocker; one MINOR finding (the documents still list these parts as not formalized) and five NITs.
+
+# Audit: Paper VIII, Lemma 2.1 (2)–(3) as explicit block matrices (`PaperVIII/TwoSidedBlocks.lean`)
+
+Scope:
+- the new module `PaperVIII/TwoSidedBlocks.lean` (411 lines);
+- `AxiomsCheck/PaperVIIIBlocksAxioms.lean`;
+- the compile logs `RESULTS.txt`, `PaperVIII_TwoSidedBlocks.out`, `AxiomsCheck_PaperVIIIBlocksAxioms.out` and the
+  two `.time` files;
+- for section 5, the version 6 documents `FORMALIZATION.md`, `NOVELTY.md` and the release description.
+
+I compared the work with:
+- the paper, read as text: Lemma 2.1 (`main.tex`, lines 137–158) and its proof (lines 160–189);
+- the record's definitions and lemmas that the module uses: `PaperIII/Lemma41.lean` (`blkQ`, `blkR`),
+  `PaperIII/Blocks.lean` (`Qlin`, `Rlin`, `inrExt`), `PaperIII/Defs.lean` (`crk`), `PaperIII/LinSpace.lean`
+  (`conj`, `lcrk`, `crk_eq_lcrk`, `lcrk_map_arrowCongr`), `PaperIII/HigherId.lean` (`higher_id`),
+  `PaperIII/Lemma41Three.lean` (`exists_generic_lin2`), `PaperIII/Lemma42.lean` (`lcrk_Rlin`, `card_add_of_equiv`),
+  `PaperIII/NormalForm.lean` (`toLinSp_map_toLin'_symm`), `PaperVIII/PointedNF.lean` (`exists_normal_form_at`,
+  `nfLin`, `nfLin_base`), `PaperVIII/TwoSided.lean` (`polarize`, `RQ_base`, `R_split`, `twoSided_setup`);
+- the Mathlib definitions of `Matrix.fromBlocks`, `Matrix.toBlocks₁₂`, `toBlocks₂₁`, `toBlocks₂₂`,
+  `Matrix.fromRows`, `Matrix.fromCols` and `Matrix.rank`.
+
+I read all files as text and built nothing. Apart from reading, I only compared files byte for byte and listed
+`import` lines. Line numbers without a file name refer to `PaperVIII/TwoSidedBlocks.lean`.
+
+## 1. Statement fidelity: PASS
+
+**Correspondence.**
+
+| Paper, Lemma 2.1 | `PaperVIII/TwoSidedBlocks.lean` |
+|---|---|
+| `L ⊆ Mat_{c₁×b₁}(F̄)`, `A = diag(I_r, 0) ∈ L`, `r = crk(L) ≥ 1`, `b₁, c₁ > r` (`main.tex:138`) | `L : Submodule K (Matrix (Fin r ⊕ m) (Fin r ⊕ n) K)` with `[Infinite K]`, `hA : fromBlocks 1 0 0 0 ∈ L`, `hcrk : crk L = r` (`:362-363`); `c₁ − r = card m`, `b₁ − r = card n` |
+| `r_Q = crk(Q) ≥ 1`, `r_R = crk(R) ≥ 1`, `ε = r − r_Q − r_R ≥ 0` (`main.tex:142`) | `hrQ : crk (L.map blkQ) = rQ`, `hrR : crk (L.map blkR) = rR` (`:363-364`); `ε : ℕ` with `rQ + rR + ε = r` in the conclusion (`:366`, `:368`) |
+| (1): some `B₀ ∈ L` has `rank Q(B₀) = r_Q` and `rank R(B₀) = r_R` (`main.tex:144`) | `exists_twoSided_point` (`:346-347`) |
+| (2): "for any such `B₀`" (`main.tex:145`) | `hB₀`, `hQ₀ : B₀.toBlocks₁₂.rank = rQ`, `hR₀ : B₀.toBlocks₂₁.rank = rR` (`:364-365`) |
+| `U ∈ GL_r`, `V_Q ∈ GL_{b₁−r}`, `W_R ∈ GL_{c₁−r}`; partition of `{1, …, r}` of sizes `(r_Q, r_R, ε)` (`main.tex:145`) | `U : (Fin r → K) ≃ₗ[K] (Fin rQ ⊕ (Fin rR ⊕ Fin ε) → K)`, `VQ : (Fin rQ ⊕ Fin a → K) ≃ₗ[K] (n → K)`, `WR : (m → K) ≃ₗ[K] (Fin rR ⊕ Fin b' → K)` (`:366-367`) |
+| `U Q(B₀) V_Q = [[I, 0], [0, 0], [0, 0]]` (`main.tex:147`) | `nfMat Qlin VQ U B₀ = fromBlocks 1 0 0 0` (`:369`) |
+| `W_R R(B₀) U⁻¹ = [[0, I, 0], [0, 0, 0]]` (`main.tex:148`) | `nfMat Rlin U.symm WR B₀ = fromBlocks 0 (fromCols 1 0) 0 0` (`:370`) |
+| `U Q(B) V_Q = [[P_Q, Q_Q], [R_{Q,1}, 0], [R_{Q,2}, 0]]` for `B ∈ L` (`main.tex:152`) | `:371-373` |
+| `W_R R(B) U⁻¹ = [[−R_{Q,1}, R₁₁, R₁₂], [0, R₂₁, 0]]` for `B ∈ L` (`main.tex:153`) | `:374-376` |
+| (3): `R_{Q,1} Q_Q = 0`, `R_{Q,2} Q_Q = 0`, `R₂₁ R_{Q,1} = 0`, `R₂₁ R₁₂ = 0` (`main.tex:156`) | `:377-380`, same factors in the same order |
+
+**Direction of `nfMat`.** The record's `conj e₁ e₂ f` is `e₂ ∘ f ∘ e₁⁻¹` (`PaperIII/LinSpace.lean:116-121`). So
+`nfMat Φ eV eW B = toLin'⁻¹ (conj eV⁻¹ eW (Φ B))` (`:104-106`) is the matrix of `eW ∘ Φ(B) ∘ eV`. This is what
+`nfMat_mulVec` states (`:108-109`).
+
+In the theorem, `U` and `WR` go from the old to the new coordinates, and `VQ` from the new to the old ones. Write
+`[U]`, `[V_Q]`, `[W_R]` for their matrices, identifying `Fin rQ ⊕ (Fin rR ⊕ Fin ε)` with `{1, …, r}` block by
+block. Then:
+- `nfMat Qlin VQ U B = [U] Q(B) [V_Q]`;
+- `nfMat Rlin U.symm WR B = [W_R] R(B) [U]⁻¹`.
+
+These are the paper's `U Q V_Q` and `W_R R U⁻¹`, not `U⁻¹ Q V_Q⁻¹`. The same `U` serves `Q` and `R`. `U`, `V_Q` and
+`W_R` are chosen before `∀ B ∈ L` (`:366-371`), as in the paper.
+
+**Block readers** (`:74-98`). They are typed `M : Matrix (α ⊕ (β ⊕ γ)) (α ⊕ δ) K` and
+`N : Matrix (β ⊕ ζ) (α ⊕ (β ⊕ γ)) K`. In the theorem this forces `α = Fin rQ`, `β = Fin rR`, `γ = Fin ε`,
+`δ = Fin a` and `ζ = Fin b'`. Write `V₁, V₂, V₃` for the three coordinate blocks of `U`. Then:
+
+- `blkPQ`: rows `V₁`, the first `r_Q` columns; this is `P_Q` (`r_Q × r_Q`);
+- `blkQQ`: rows `V₁`, the other columns; `Q_Q` (`r_Q × (b₁ − r − r_Q)`);
+- `blkRQ1`: rows `V₂`, the first `r_Q` columns; `R_{Q,1}` (`r_R × r_Q`);
+- `blkRQ2`: rows `V₃`, the first `r_Q` columns; `R_{Q,2}` (`ε × r_Q`);
+- `blkR11`: the first `r_R` rows, columns `V₂`; `R₁₁` (`r_R × r_R`);
+- `blkR12`: the first `r_R` rows, columns `V₃`; `R₁₂` (`r_R × ε`);
+- `blkR21`: the other rows, columns `V₂`; `R₂₁` (`(c₁ − r − r_R) × r_R`).
+
+All seven are the paper's blocks. The paper's sizes hold because `VQ` and `WR` are equivalences: they force
+`a = card n − r_Q` and `b' = card m − r_R`. When `a = 0` or `b' = 0`, `Q_Q` has no columns or `R₂₁` has no rows,
+as in `main.tex:155`.
+
+**Displays.** In the paper, `P_Q, …, R₂₁` are names for blocks. So the two displays for `B ∈ L` say three things:
+
+- the block of `Q̃(B)` in rows `V₂ ∪ V₃` and the last `b₁ − r − r_Q` columns vanishes;
+- the block of `R̃(B)` in the first `r_R` rows and columns `V₁` equals `−R_{Q,1}(B)`, entry by entry and not
+  transposed;
+- the blocks of `R̃(B)` in the last `c₁ − r − r_R` rows and columns `V₁`, resp. `V₃`, vanish.
+
+The Lean states exactly this, in the form `M = fromBlocks (readers of M) … 0`:
+- The `(1,1)` block of `R̃(B)` is `-blkRQ1 (nfMat Qlin VQ U B)`, read from `Q̃(B)` (`:374`). Its sign and
+  position are the paper's.
+- The zero blocks are where the paper puts them (`:373`, `:375-376`).
+- The displays at `B₀` (`:369-370`) are the paper's, including `I_{r_R}` in columns `V₂`.
+
+**Generalization.** It is faithful:
+
+- Over an infinite field, the record's `crk` (the largest rank of a member, `PaperIII/Defs.lean:27-29`) is the
+  generic rank, i.e. the commutative rank over the algebraic closure. So the hypotheses say what the paper's say.
+  For `K = F̄` the theorem is the paper's statement. For any other infinite `K` it gives the coordinate changes over
+  `K` itself.
+- Dropping `r ≥ 1`, `r_Q, r_R ≥ 1` and `b₁, c₁ > r` only adds cases in which some blocks have no rows or columns
+  (`Fin 0`). The paper treats its boundary cases the same way (`main.tex:155-156`), and its proof does not use these
+  conditions.
+- The zero block `S(B) = 0` in the paper's decomposition `B = [[P, Q], [R, 0]]` is not assumed. It follows from
+  `hA` and `hcrk` (`higher_id`).
+- `exists_twoSided_point` needs only an infinite field, with no normal-form hypothesis. It is stronger than (1).
+
+**Proof structure.** The proof follows the paper:
+- `U₁ = eW₀` and `V_Q` put `Q(B₀)` in normal form (`:390`).
+- `W_R` and `U2` put into normal form `R(B₀) U₁⁻¹` restricted to the last `r − r_Q` coordinates (`:392-399`). That
+  map has rank `r_R` by `R_split`, which is the paper's `R_top(B₀) = 0` (`main.tex:165`).
+- `U = coordU eW₀ U2` is `diag(I, U2⁻¹) U₁`, i.e. the paper's `diag(I_{r_Q}, U₂) U₁` with `U₂ = U2⁻¹`
+  (`main.tex:167`).
+- The zero blocks and (3) come from `higher_id` with `k = 0`, applied to `Q̃(L)` (`blocks_Q`) and to `R̃(L)` with
+  its first two column blocks swapped (`blocks_R`).
+- The shared block comes from `polarize` (`blocks_shared`).
+
+There is one harmless difference. The paper gets `R_top,2(B) = 0` from the polarization (`main.tex:184`) and then
+applies Paper III, Lemma 3.1 (1) to `(0 | R₂₂(B))` (`main.tex:186`). The Lean gets the whole block
+`(R_top,2 | R₂₂)` from `higher_id` at once (`blockForm_R`, `:165-166`).
+
+## 2. Soundness: PASS
+
+- **Forbidden constructs.** A text search of both new files finds no `sorry`, `admit`, `axiom`, `native_decide`,
+  `set_option` or `unsafe`. It also finds no `attribute`, `instance`, `opaque`, `extern`, `implemented_by`, `macro`,
+  `elab` or `#eval`.
+- **Exit codes and messages.**
+  - `RESULTS.txt` records rc=0 for the module and for the axiom check.
+  - `PaperVIII_TwoSidedBlocks.out` is empty (0 bytes): no errors, warnings or linter messages.
+  - The `.time` files report exit status 0.
+- **Options.** The compile used Lean 4.35.0 with `autoImplicit = false`, `relaxedAutoImplicit = false` and
+  `Elab.async = false`, the options in the record's `lakefile.toml`.
+- **Sources.** The compiled sources are byte-identical to the audited `PaperVIII/TwoSidedBlocks.lean` and
+  `AxiomsCheck/PaperVIIIBlocksAxioms.lean`.
+- **Axioms.** `AxiomsCheck_PaperVIIIBlocksAxioms.out` has 24 lines, one for each of the module's 24 theorems. Each
+  lists a subset of `propext`, `Classical.choice`, `Quot.sound`. `exists_twoSided_point` and `twoSided_blocks` use
+  all three. The definitions are not listed, but their axioms would show up in the theorems that use them.
+- **Version 5 build.** The module was compiled against a build of the version 5 tree. The import closure of
+  `PaperVIII.TwoSided` is 42 record modules: all 38 of `PaperIII/`, and `PaperVIII/{Residual, ResidualBound,
+  PointedNF, TwoSided}.lean`. All 42 are byte-identical in the version 5 and version 6 trees, so the result holds
+  for version 6.
+
+## 3. Definitions: PASS
+
+- **`nfMat`** (`:103-106`) has the body of the record's `nfLin` (`PaperVIII/PointedNF.lean:90-94`), with
+  arbitrary index types `ι`, `κ` in place of `Fin k ⊕ Fin p` and `Fin k ⊕ Fin q`. Like `nfLin`, it is
+  `@[irreducible]`. It is the matrix of `eW ∘ Φ(B) ∘ eV` (section 1).
+- **`coordU`.** `coordU eW₀ U2 = eW₀.trans (sumMapRight U2.symm)` (`:186-188`) sends `v` to
+  `((eW₀ v)₁, U2⁻¹ (eW₀ v)₂)`. So it is `diag(I, U2⁻¹) U₁`. `U2` goes from the new to the old coordinates: `hMnf`
+  (`:217-219`) says `W_R ∘ M₀ ∘ U2 = diag(I, 0)`. Hence the paper's `U₂` is `U2⁻¹`, as the module docstring says
+  (`:26-27`). See F2 for the docstring of `coordU`.
+- **`coordUswap`** (`:197-200`) is `U⁻¹` precomposed with the reindexing by `swapEquiv`. Its input coordinates are
+  in the order `r_R | r_Q | ε` (`coordUswap_apply`, proved by `rfl`).
+- **`sumMapRight e`** (`:41-52`) is `(x₁, x₂) ↦ (x₁, e x₂)`.
+- **`swapEquiv`** (`:60-65`) sends `inl x ↦ inr (inl x)`, `inr (inl y) ↦ inl y` and `inr (inr z) ↦ inr (inr z)`.
+  It swaps the first two blocks.
+- **The block readers** are what their docstrings say (section 1).
+
+## 4. Docstrings and wording: PASS with nits
+
+- The module and theorem docstrings match the declarations, apart from F2 and F3.
+- There is no wording that the record avoids, no internal names (of work units, sessions or machines) and no
+  absolute path.
+- Lines are at most 120 characters, with no tabs and no trailing spaces.
+
+## 5. Other points
+
+The documents need updating (F1). So yes: once the module is part of the record, Lemma 2.1 (3) and the explicit
+block matrices of (2) should come out of "Not formalized".
+
+The module is a leaf: no record module imports it. The proofs of Theorems 1.1 and 1.2, and their logs, are
+unaffected. The documents should still say that the later proofs use the coordinate-free form.
+
+## Findings
+
+**F1 (MINOR): the documents.** The version 6 documents still describe Lemma 2.1 as formalized only in
+coordinate-free form. Before or with the release that adds the module, update:
+
+- **`FORMALIZATION.md:48`** (statements table). Add a row for Lemma 2.1 (1) in matrix form and Lemma 2.1 (2)–(3)
+  with the explicit block matrices. Point it to `exists_twoSided_point` and `twoSided_blocks`
+  (`TwoSidedBlocks.lean`), with inputs "none (infinite field)", and name `nfMat` and the readers `blkPQ`, …,
+  `blkR21`.
+- **`FORMALIZATION.md:115-125`** (notes, item 2). Add the explicit form:
+  - the construction `U = diag(I, U₂) U₁`;
+  - the zero blocks and (3) come from `higher_id` on `Q̃(L)` and on the column-swapped `R̃(L)`;
+  - the shared block comes from `polarize`;
+  - `R_top,2 = 0` comes from `higher_id`, not from the polarization.
+- **`FORMALIZATION.md:362-366`** (Differences, item 1). Keep the sentence that the proof of Theorem 1.1 uses the
+  coordinate-free form. Replace "In place of the explicit block matrices …" and "Lemma 2.1 (3) is not formalized
+  separately" with a description of `twoSided_blocks`:
+  - it holds over any infinite field;
+  - it needs no `r ≥ 1`, `r_Q, r_R ≥ 1` or `b₁, c₁ > r`;
+  - the coordinate changes are linear equivalences, with the partition `r_Q | r_R | ε` built into the index type
+    `Fin r_Q ⊕ (Fin r_R ⊕ Fin ε)`;
+  - the blocks are read off by the readers.
+- **`FORMALIZATION.md:475`** (Not formalized). Delete the Lemma 2.1 item.
+- **Counts and file lists in `FORMALIZATION.md`:**
+  - `:29`: "39 modules" becomes 40;
+  - `:31-35`: add `AxiomsCheck/PaperVIIIBlocksAxioms.lean` (24 declarations);
+  - Build, `:481-484`: 184 modules becomes 186 (40 under `PaperVIII/` and a fourth axiom check).
+- **The release description.** Update:
+  - the Lemma 2.1 item ("(1)–(2) … in coordinate-free form");
+  - the second item of the "Not formalized" list;
+  - the module count ("39 modules", which appears twice);
+  - "three axiom-check files", and the lists of axiom-check files in the build and verify instructions.
+- **`NOVELTY.md:9`.** "Lemma 2.1 (1)–(2)" becomes "Lemma 2.1 (1)–(3)".
+
+**F2 (NIT): the `coordU` docstring** (`:185`). It reads "The coordinate change `U = diag(I, U₂⁻¹) U₁` …, from
+`U₁ = eW₀` and `U₂`", using `U₂` for the argument `U2`. The module docstring uses `U₂` for the paper's matrix:
+`U = diag(I, U₂) U₁` (`:20`), and says that the paper's `U₂` is `U2⁻¹` (`:26-27`). Read with the module's
+convention, `:185` gives the wrong formula. Suggested: "The coordinate change `U = diag(I, U2⁻¹) U₁` of `K^r`,
+from `U₁ = eW₀` and the argument `U2` (the paper's `U₂` is `U2⁻¹`)."
+
+**F3 (NIT): the module docstring** (`:7`). It says "`TwoSided.lean` proves Lemma 2.1 in coordinate-free form".
+`TwoSided.lean` proves (1)–(2) in that form, and not (3) (`FORMALIZATION.md:48`, `:362-366`). Suggested: "…
+proves Lemma 2.1 (1)–(2) in coordinate-free form."
+
+**F4 (NIT): the build record.** The logs come from compiling the module alone against the version 5 build. Its
+imports are unchanged in version 6 (section 2), so the result stands. Still, the release's clean from-scratch
+build (`FORMALIZATION.md:479-484`) should include `PaperVIII/TwoSidedBlocks.lean` and
+`AxiomsCheck/PaperVIIIBlocksAxioms.lean`, and the shipped `DEPS.txt` needs lines for both.
+
+**F5 (NIT, optional): the sizes.** The conclusion states `rQ + rR + ε = r` (`:368`), which the type of `U` also
+implies. It does not state `rQ + a = card n` and `rR + b' = card m`, which are implied by `VQ` and `WR` and give
+the paper's sizes `b₁ − r − r_Q` and `c₁ − r − r_R`. Consider adding them, or a sentence in the docstring, so
+that the sizes of `main.tex:155` can be read off the statement.
+
+**F6 (NIT, optional): duplication and names.**
+- `nfMat`, `nfMat_mulVec` and `nf_base` repeat, with general index types, the record's `nfLin`, `nfLin_mulVec`
+  and `nfLin_base` (`PaperVIII/PointedNF.lean`) and `psiOf` (`PaperIII/Lemma42.lean:118-122`). A cross-reference
+  in the docstring of `nfMat` ("`nfLin` with arbitrary index types") would help readers.
+- `blkQQ` also names a different object in the included Paper VII modules (`PaperVII.blkQQ`,
+  `PaperVII/Statements.lean:115`). There is no clash, because the namespaces differ. But a file that opens both
+  namespaces outside `namespace PaperVIII` would see an ambiguous `blkQQ`.
+
+## Final check
+
+Scope:
+- the delivery pack of version 7: `SHA256SUMS`, `paper8_lean.tar.gz`, `logs/full/`, `FORMALIZATION.md`,
+  `NOVELTY.md`, `AUDIT.md` and `AUDIT_RESOLUTION.md`;
+- the changes made to the Lean sources after the audit of Part 10, and the clean build of the final sources;
+- the release description of version 7, as a draft with placeholders, and the tool that fills them and writes the
+  release files (`CITATION.cff`, `lakefile.toml`, `LICENSE`, `lean-toolchain` and their `SHA256SUMS`), read as text;
+- the public wording of the pack and of the draft;
+- spot checks of `exists_twoSided_point` and `twoSided_blocks` against Lemma 2.1 of the paper (`main.tex`,
+  lines 137–158), as the documents describe them.
+
+Sources and method:
+- Besides the pack and the draft I used the final source tree; the unsanitized logs of the clean build of the final
+  sources, with the list of source hashes recorded with it; the logs and source hashes of the earlier clean build of
+  the version 7 tree with the audited module; the audited sources; the audit of Part 10 and its response in their
+  pre-release form; the pack and the release files of version 6, and the tool that wrote the latter.
+- I built nothing, ran no Lean or Lake and none of the record's tools, and made no web searches. All checks are
+  read-only: `sha256sum`, `cmp`, `diff`, GNU `tar`, `grep`, and short Python checks of my own, run with
+  `python3 -I` outside the source tree: a Lean comment and docstring stripper, a dependency-order checker for the
+  logs, a line counter with the tool's counting rule, a reader of tar and gzip headers, and wording, tag and
+  line-width scans.
+- I unpacked the tarballs of versions 6 and 7 into a fresh scratch folder. Line numbers are those of the shipped
+  files, and for the release description those of the draft, unless stated otherwise.
+
+### 1. The delivery pack: PASS
+
+- **`SHA256SUMS`.** 379 entries: the four documents, the tarball and the 374 files of `logs/full/`. They are exactly
+  the files of the pack other than `SHA256SUMS` itself, and all 379 hashes match.
+- **The tarball.** `paper8_lean.tar.gz` holds `lean/` with 10 directories and 187 files: the 186 Lean files and
+  `DEPS.txt`. Compared byte by byte they are exactly the final source tree, and their 187 hashes equal the list of
+  source hashes recorded with the clean build of the final sources. The archive is deterministic, as in version 6:
+  owner 0/0 with empty user and group names, every member dated 2026-12-23 00:00, gzip header time 0 and no file
+  name.
+- **Against version 6.** All 185 files of the version 6 tarball are byte-identical in version 7 except `DEPS.txt`.
+  Its 184 lines are unchanged, and two lines are appended (lines 185–186):
+  `PaperVIII/TwoSidedBlocks.lean PaperVIII/TwoSided.lean` and
+  `AxiomsCheck/PaperVIIIBlocksAxioms.lean PaperVIII/TwoSidedBlocks.lean`. They match the record imports of the two
+  new files (`TwoSidedBlocks.lean:1`, `PaperVIIIBlocksAxioms.lean:1`; the second import of `TwoSidedBlocks.lean` is
+  a Mathlib module). No other file is new.
+- **`logs/full/`.** 374 files: `RESULTS.txt`, `DEPS.txt` (identical to the tarball's), and a `.out` and a `.time`
+  file for each of the 186 modules. `RESULTS.txt` has 186 module lines, all with `rc=0`, whose names are exactly the
+  modules of the tree, each once, between `START` (line 1) and `ALLDONE` (line 188). Every `.time` file reports exit
+  status 0. The order respects `DEPS.txt`: for each of its 310 dependencies, the imported module ends no later than
+  the importing one starts; `PaperVIII_TwoSidedBlocks` (line 123) starts as `PaperVIII_TwoSided` (line 119) ends,
+  and the new check (line 126) as `PaperVIII_TwoSidedBlocks` ends.
+- **Sanitizing.** Against the unsanitized logs of the same build, the `.out` files are byte-identical; each `.time`
+  file differs only in its first line, where the command line now gives `lean` and relative build paths in place of
+  absolute ones; `RESULTS.txt` differs only in the host label (`build-machine`, line 1) and in the end-of-job marker
+  of the build harness after `ALLDONE`, which is now dropped (as finding 5 of the final check of Part 9 suggested).
+  No absolute path, host name or build name is left.
+- **Outputs.** Only the four axiom checks print. `AxiomsCheck_PaperIIIAxioms.out` (161 lines),
+  `AxiomsCheck_PaperVIIIAxioms.out` (106) and `AxiomsCheck_PaperVIIIDecAxioms.out` (36) are byte-identical to those
+  of version 6. `AxiomsCheck_PaperVIIIBlocksAxioms.out` has 24 lines, with the names and in the order of the 24
+  `#print axioms` lines of `AxiomsCheck/PaperVIIIBlocksAxioms.lean` (lines 3–26). Each lists a subset of `propext`,
+  `Classical.choice`, `Quot.sound`: all three for 16 of them, including `exists_twoSided_point` and
+  `twoSided_blocks`, and fewer for the eight `rfl` lemmas on `sumMapRight`, `swapEquiv`, `coordU` and
+  `coordUswap`. No output mentions `sorryAx`.
+
+### 2. The changes after the audit: PASS
+
+- The final `TwoSidedBlocks.lean` (412 lines) differs from the audited one (411 lines) in two places only: the module
+  docstring (lines 7–9, re-wrapped) and the docstring of `coordU` (line 185 of the audited file, lines 185–186 now).
+  With comments, docstrings and whitespace removed, the two files are identical (13,369 characters each).
+  `AxiomsCheck/PaperVIIIBlocksAxioms.lean` is byte-identical to the audited file. Neither file contains `sorry`,
+  `admit`, `axiom`, `native_decide`, `set_option`, `unsafe`, `opaque`, `extern`, `implemented_by`, `macro` or
+  `elab`.
+- The two new docstrings are accurate:
+  - `coordU` (lines 185–186): "`U v = ((eW₀ v)₁, U2⁻¹ (eW₀ v)₂)`, i.e. the paper's `U = diag(I, U₂) U₁` with
+    `U₁ = eW₀` and `U₂ = U2⁻¹`". The definition is `eW₀.trans (sumMapRight U2.symm)` (line 189), and `coordU_apply`
+    (lines 191–192, by `rfl`) is exactly this formula. `U2` maps the new coordinates to the old ones (`hMnf`,
+    lines 218–220, puts `W_R ∘ M₀ ∘ U2` in normal form), so the paper's `U₂` is `U2⁻¹`, in agreement with the
+    module docstring (lines 20 and 26–27). This settles F2.
+  - The module docstring (line 7): "`TwoSided.lean` proves Lemma 2.1 (1)–(2) in coordinate-free form".
+    `TwoSided.lean` labels its results (1) and (2) (its lines 11–12 and 117) and has no part of (3). This settles
+    F3.
+- The resolution's account of the builds holds: the earlier clean build of the version 7 tree, whose sources are the
+  final tree with the audited module, has 186 of 186 modules with `rc=0`, only the four axiom checks print, and the
+  three existing outputs are byte-identical to version 6's; the shipped build is that of the final sources (part 1).
+
+### 3. The documents in the pack: PASS with nits
+
+A diff of each document against its version 6 form shows only the changes discussed here.
+
+`FORMALIZATION.md`
+- The counts are right: 40 modules under `PaperVIII/` (line 29); the fourth axiom check (lines 34–35); and the
+  build of 186 modules (lines 501–503): 38 under `PaperIII/`, 40 under `PaperVIII/`, the 104 of the Paper VII record
+  (`PaperVII` 18, `TensorRanksII` 10, `MLNC` 37, `PaperIV` 21, `PaperVI` 14, `Bridge` 4) and the four axiom checks,
+  as in the tree. Line 504 (no compiler messages apart from the axiom output) holds (part 1), and the claim of
+  line 36 on the sources holds for the new file. On "the 24 declarations added in version 7" (line 34), see
+  finding 2.
+- The new row of the statements table (line 50) states (1)–(3) as `exists_twoSided_point` and `twoSided_blocks`
+  prove them: the point with both ranks; for every such point, `ε`, `U`, `V_Q`, `W_R` with `r_Q + r_R + ε = r`; the
+  two displays at `B₀`; the two block forms for every `B ∈ L`; the four identities, with the factors in the paper's
+  order. "none (infinite field)" is right: the theorems take only the hypotheses of the lemma itself. The supporting
+  lemmas it names exist. It does not name `nfMat` (finding 1).
+- Notes, item 2 (line 128) points to note 31. Note 31 (lines 362–376) follows the proof in the module:
+  `exists_normal_form_at` for `Q(B₀)` (`TwoSidedBlocks.lean:391`); `R(B₀)` vanishes on the first `r_Q`
+  coordinates of `U₁` (`blocks_R0v`, through `RQ_base`); the second normal form (lines 393–400);
+  `U = diag(I, U₂) U₁` (`coordU`); `higher_id` on `U Q(L) V_Q` (`blocks_Q`, lines 312–316) and on the
+  column-swapped `W_R R(L) U⁻¹` (`blocks_R`, lines 329–338); the shared block from `polarize` (`blocks_shared`,
+  line 290); and the zero blocks below `−R_{Q,1}` and to the right of `R₂₁`, the paper's `R_top,2` and `R₂₂`
+  (`main.tex`, lines 184 and 186), from `higher_id` (`blockForm_R`, lines 165–166). The block names are the
+  paper's.
+- Differences, item 1 (lines 380–387) keeps the coordinate-free form as the one the proof of Theorem 1.1 uses, and
+  describes `twoSided_blocks` as the audit asked: every infinite field, none of `r ≥ 1`, `r_Q, r_R ≥ 1`,
+  `b₁, c₁ > r`, linear equivalences, the partition built into `Fin r_Q ⊕ (Fin r_R ⊕ Fin ε)`, the readers
+  `blkPQ`, …, `blkR21`.
+- "Not formalized" (lines 492–497) no longer lists Lemma 2.1; its two remaining items are unchanged.
+
+`NOVELTY.md`
+- Line 9 now says "Lemma 2.1 (1)–(3)", and the new bullet (lines 35–37) claims no new mathematics. Both are
+  accurate. The dates in line 3 are unchanged (see the observations).
+
+`AUDIT.md`
+- Against version 6's `AUDIT.md` there are three changes: the new line 19 in the list of parts, the paragraph on the
+  logs (lines 25–29), and Part 10, appended (lines 6990–7219). Parts 1–9, with their final checks, are otherwise
+  byte-identical (one line further down). The new paragraph is right: the shipped logs are those of the clean build
+  of the final sources, the audit checked the builds of the audited sources, and these differ in comments,
+  docstrings and line breaks only (part 2). Its reference to "the final check of Part 10" anticipates this section.
+- Part 10 is a faithful public rendering of the audit. Compared line by line with its pre-release form, it is the
+  same text, apart from three substitutions: the file name of the release description becomes "the release
+  description" (lines 7005 and 7186),
+  and the two excluded terms that section 4 of the audit names become "wording that the record avoids"
+  (line 7147). Its line references are to the audited module, as the header says for every part (line 21).
+
+`AUDIT_RESOLUTION.md`
+- Parts 1–9 (lines 1–539) are byte-identical to version 6's. Part 10 (lines 540–575) is the response in its
+  pre-release form, apart from its title and the reference to the audit in its first sentence.
+- It matches what was done: F2 and F3 as quoted (part 2); F4 (parts 1 and 2); the changes listed under F1, in
+  `FORMALIZATION.md` and `NOVELTY.md` (above) and in the release description (part 4); F5, whose sizes do follow
+  from the types of `VQ` and `WR`. Two details are off: F1 is called applied (line 548), but the row does not name
+  `nfMat` (finding 1), and the reason given for F6 does not fit `nf_base` (finding 3).
+
+### 4. The release description draft: PASS
+
+- The title says version 7 (line 1). The counts and lists are right: 40 modules (lines 17 and 226); four axiom-check
+  files printing the axioms of 106, 36 and 24 declarations of `PaperVIII` and 161 of `PaperIII` (lines 24–26), as
+  the outputs show; the four files in Layout (lines 229–230) and Verify (lines 249–250), and "the four axiom-check
+  files" (line 256); "the independent audits (of versions 1–7)" (line 235).
+- "What is new in version 7" (lines 33–48) states (1), (2) and (3) as the Lean proves them, names
+  `exists_twoSided_point`, `twoSided_blocks`, the module and the check file, and says that the version 6 sources
+  are unchanged except `DEPS.txt` (true, part 1).
+- "What version 6 added" (lines 50–65) is version 6's section in the past tense; its last sentence now reads "Apart
+  from these, version 6 changed only `DEPS.txt`", like the older sections. Nothing else in it changed.
+- The Lemma 2.1 item of "What is formalized" (lines 207–211) adds the explicit form, and "Not formalized"
+  (lines 217–221) no longer lists Lemma 2.1, in agreement with `FORMALIZATION.md`. A diff against the release
+  description of version 6 shows no other change.
+- **Placeholders.** There are exactly nine, each once: `NLINES8` (line 17), `DOI_P7LEAN` (line 21), `NLINESALL`
+  (line 28) and `DOI_P8V1`…`DOI_P8V6` (lines 35–37). These are exactly the strings the tool replaces, and it
+  requires each to occur once. It inserts the DOIs of versions 1–6 bare (the draft supplies the backticks) and the
+  Paper VII DOI as "Zenodo `…`", as for version 6. Its counting rule gives 8,079 lines for `PaperVIII` and 39,962
+  in all on the final tree, and version 6's 7,667 and 39,524 on version 6's final tree. Filled in, no line exceeds
+  120 characters, and the draft contains none of the strings that the tool's final scan rejects.
+- **Release files.** The tool is version 6's, with the version 6 DOI and the new version numbers added. Its
+  templates differ from version 6's files only in `version = "0.7.0"` (`lakefile.toml`) and `version: "7"`
+  (`CITATION.cff`). It copies `LICENSE` and `lean-toolchain` from the same source as for version 6
+  (byte-identical to version 6's files; `leanprover/lean4:v4.35.0`). The nine libraries of `lakefile.toml` cover
+  the nine directories, so the new files are covered by the globs `PaperVIII.+` and `AxiomsCheck.+`.
+
+### 5. Public wording: PASS
+
+I scanned every file of the pack (the four documents, the 374 log files and the 187 files of the tarball) and the
+draft.
+- None of the terms excluded from the public record occurs, apart from one excluded phrase in Part 1 of `AUDIT.md`
+  (lines 212, 219, 464 and 546) and in the docstring of the included Paper III module
+  (`lean/PaperIII/Lemma41.lean:9`). These are exactly the occurrences of version 6 (there lines 211, 218, 463 and
+  545 of `AUDIT.md`), byte-identical. None is in text that is new in version 7; Part 10 describes the two terms that
+  the audit named instead of quoting them.
+- There is no absolute path, no host or machine name (the logs give `build-machine`, as in version 6), no build tag
+  and no internal name of a work folder, version, agent or session. The words "agent", "session", "round" and
+  "host" occur only as generic words, as often as in version 6, plus the generic list "work units, sessions or
+  machines" of Part 10 (line 7147); in the release description only in the acknowledgement and in "rounds to", as in
+  version 6. The tar headers carry no user or group name.
+
+### 6. Statement sanity: PASS
+
+| Paper, Lemma 2.1 (`main.tex`) | `TwoSidedBlocks.lean` |
+|---|---|
+| `L ⊆ Mat_{c₁×b₁}(F̄)`, `A = diag(I_r, 0) ∈ L`, `r = crk(L)`, `r_Q = crk(Q)`, `r_R = crk(R)` (lines 138–142) | `L : Submodule K (Matrix (Fin r ⊕ m) (Fin r ⊕ n) K)`, `[Infinite K]`, `hA`, `hcrk`, `hrQ`, `hrR` (lines 363–365), with `blkQ B = B.toBlocks₁₂` and `blkR B = B.toBlocks₂₁` (`PaperIII/Lemma41.lean:49–58`) |
+| (1), a point attaining both ranks (line 144) | `exists_twoSided_point` (lines 347–348), with no normal-form hypothesis |
+| (2), "for any such `B₀`" (line 145) | `hB₀`, `hQ₀`, `hR₀` (lines 365–366) |
+| `U`, `V_Q`, `W_R` and the partition of sizes `(r_Q, r_R, ε)` (line 145) | `∃ ε a b' U VQ WR` with `U : (Fin r → K) ≃ₗ[K] (Fin rQ ⊕ (Fin rR ⊕ Fin ε) → K)` and `rQ + rR + ε = r` (lines 367–369), chosen before `∀ B ∈ L` (line 372) |
+| the displays at `B₀` (lines 146–149) | lines 370–371 |
+| the displays for `B ∈ L` (lines 150–154) | lines 373–377; the block `−R_{Q,1}` of `W_R R(B) U⁻¹` is read from `U Q(B) V_Q` (line 375) |
+| (3) (line 156) | lines 378–381, with the same factors in the same order |
+
+- `nfMat Φ e₁ e₂ B` is the matrix of `e₂ ∘ Φ(B) ∘ e₁` (`nfMat_mulVec`, lines 108–109, a proved theorem). So
+  `nfMat Qlin VQ U B` is `U Q(B) V_Q` and `nfMat Rlin U.symm WR B` is `W_R R(B) U⁻¹`, with `Qlin` and `Rlin` the
+  maps of `Q(B)` and `R(B)` (`PaperIII/Blocks.lean:99–104`). The readers (lines 74–98) select the paper's blocks;
+  their sizes are the paper's because `VQ` and `WR` are linear equivalences.
+- The documents state the lemma as the Lean proves it (`FORMALIZATION.md:50`; the release description,
+  lines 39–45) and describe the generalization correctly (`FORMALIZATION.md`, lines 374–376 and 383–387): any
+  infinite field, where the record's `crk` (the largest rank of a member, `PaperIII/Defs.lean:28–29`) is the generic
+  rank; none of the paper's size conditions, so blocks may be empty, as in the paper's boundary cases (line 155).
+  In addition, the zero block of the decomposition (line 140) is not assumed: it follows from `hA` and `hcrk`.
+
+### Findings
+
+1. **NIT, `FORMALIZATION.md:50` and note 31 (lines 362–376): `nfMat` is not named.** `twoSided_blocks` writes
+   `U Q(B) V_Q` and `W_R R(B) U⁻¹` as `nfMat Qlin VQ U B` and `nfMat Rlin U.symm WR B`, and F1 of the audit asked
+   the new row to name `nfMat` and the readers. The readers are named in Differences, item 1 (line 387), but `nfMat`
+   is named neither in `FORMALIZATION.md` nor in the release description; it is explained only in the module
+   docstring (`TwoSidedBlocks.lean:17`) and in Part 10 of `AUDIT.md`.
+   `AUDIT_RESOLUTION.md:548` calls F1 applied; its item 1 (lines 552–562) describes the row correctly, without
+   these names.
+   - Fix: add to the row or to note 31 a clause such as "the matrices are `nfMat Qlin VQ U B` and
+     `nfMat Rlin U.symm WR B`, where `nfMat Φ e₁ e₂ B` is the matrix of `e₂ ∘ Φ(B) ∘ e₁`".
+2. **NIT, `FORMALIZATION.md:34`.** "those of the 24 declarations added in version 7". `TwoSidedBlocks.lean` adds
+   36 declarations: the 24 theorems, all of which the check prints, and 12 definitions (`sumMapRight`, `swapEquiv`,
+   the seven readers, `nfMat`, `coordU`, `coordUswap`), whose axioms show up in the theorems that use them.
+   Version 6's sentence had the same form, for 36 theorems and one definition.
+   - Fix (optional): "those of the 24 theorems added in version 7".
+3. **NIT, `AUDIT_RESOLUTION.md:573–575` (F6).** "`nfMat` and `nf_base` are needed for index types that are not of
+   the form `Fin k ⊕ Fin p`". This holds for `nfMat` (and `nfMat_mulVec`), whose index types in the theorem are not
+   of the form that `nfLin` requires. It does not hold for `nf_base` (`TwoSidedBlocks.lean:123–131`), which is
+   stated for `Fin k ⊕ Fin p` and `Fin k ⊕ Fin q`, as `nfLin_base` is (`PointedNF.lean:140–144`). What `nf_base`
+   adds is that it applies to a single linear map rather than to a value `Φ(B₀)`; it is used once, for the
+   restriction of `R(B₀) U₁⁻¹` to the last `r − r_Q` coordinates (`TwoSidedBlocks.lean:239`).
+   - Fix (optional): "`nfMat` is needed for index types that are not of the form `Fin k ⊕ Fin p`, which the
+     record's `nfLin` requires; `nf_base` is `nfLin_base` for a single linear map, used for the restriction of
+     `R(B₀)`".
+
+Observations (no finding):
+- When this section is added to Part 10, `AUDIT.md` (and `AUDIT_RESOLUTION.md`, if a response is added) must be
+  composed again and the pack's `SHA256SUMS` regenerated. The same holds if findings 1–3 are fixed. The tarball, the
+  logs and the release files are not affected.
+- `CITATION.cff` will give the release date 2026-12-23, as for version 6. Version 7 can only be published after
+  version 6 has its DOI; if that happens on a later day, the date must be changed.
+- `NOVELTY.md:3` names searches up to version 6. No search is claimed for version 7, and the new bullet claims no
+  novelty, so nothing rests on one. I made no web searches.
+
+### Verdict
+
+The pack is complete and consistent:
+- `SHA256SUMS` covers every file and matches.
+- The tarball holds exactly the final sources, whose hashes are those recorded with the shipped build, and it
+  contains version 6 byte for byte, apart from the two lines appended to `DEPS.txt`.
+- The shipped logs are those of the clean build of the final sources, changed only by sanitizing. All 186 modules
+  have `rc=0`, only the four axiom checks print, the three existing outputs equal version 6's, and the 24 new
+  theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
+- After the audit, `TwoSidedBlocks.lean` changed in two docstrings only, and both are now accurate.
+- The documents and the release description agree with the sources, the placeholders are exactly those the tool
+  fills, and `exists_twoSided_point` and `twoSided_blocks` state Lemma 2.1 of the paper as the documents say.
+
+There is no BLOCKER and no MINOR finding. Finding 1 is a one-clause addition that I recommend; findings 2 and 3 are
+optional. None is required for publication.
 
 Final check verdict: PASS with nits

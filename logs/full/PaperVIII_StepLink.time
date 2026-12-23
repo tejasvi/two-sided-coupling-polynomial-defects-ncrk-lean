@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVIII/StepLink.olean -i build/PaperVIII/StepLink.ilean PaperVIII/StepLink.lean"
-	User time (seconds): 4.93
-	System time (seconds): 0.90
+	User time (seconds): 5.08
+	System time (seconds): 0.94
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.83
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.03
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3282608
+	Maximum resident set size (kbytes): 3282960
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 71905
-	Voluntary context switches: 471
-	Involuntary context switches: 70
+	Minor (reclaiming a frame) page faults: 70763
+	Voluntary context switches: 469
+	Involuntary context switches: 53
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 0

@@ -6,7 +6,7 @@ slice rank, partition rank, compression, matrix spaces; for version 6: certified
 power, interval arithmetic). No statement of the paper was typed into a search.
 
 - The results formalized here are proved by hand in Paper VIII (Zenodo `10.5281/zenodo.25503975`):
-  - Lemma 2.1 (1)–(2), the simultaneous two-sided canonical form;
+  - Lemma 2.1 (1)–(3), the simultaneous two-sided canonical form;
   - Theorem 1.1 (1)–(2): `M(r), SR_F(T) ≤ 2r − c(α) r^α` for `α < α₁*`, and `≤ 2r − (3/4) r^{1/3}`; and the
     existence and uniqueness of the root `α₁*`;
   - the explicit bounds of Theorem 1.2 (1)–(2): `M(r), SR_F(T) ≤ 2r − (2/3) r^{3/8}` and
@@ -32,6 +32,9 @@ power, interval arithmetic). No statement of the paper was typed into a search.
   `norm_num`, are how Mathlib proves its bounds on `exp 1` and `log 2`, and Lean 4 packages for certified
   interval bounds on `exp`, `log` and real powers exist (for example LeanCert and `interval`). This package uses
   none of them; its tools (`DecTools.lean`) rest only on Mathlib.
+- Version 7 proves Lemma 2.1 of Paper VIII in its explicit block form, with the identities of Lemma 2.1 (3). The
+  lemma and its proof are the paper's own (a normal form of a pencil at a generic point, as in Paper III and
+  Paper VII); the formalization adds no new mathematical claim.
 - Our searches found no Lean formalization of results on the gap between commutative and non-commutative
   rank beyond the formalizations of other papers of this series, in particular of results of Paper III
   and Paper VII, which this package builds on.

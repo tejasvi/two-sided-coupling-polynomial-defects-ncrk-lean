@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperVIII/Roots2A.olean -i build/PaperVIII/Roots2A.ilean PaperVIII/Roots2A.lean"
-	User time (seconds): 9.87
+	User time (seconds): 10.05
 	System time (seconds): 0.91
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.78
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.97
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 3298692
+	Maximum resident set size (kbytes): 3353764
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 10
-	Minor (reclaiming a frame) page faults: 94531
-	Voluntary context switches: 541
-	Involuntary context switches: 92
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 86410
+	Voluntary context switches: 493
+	Involuntary context switches: 127
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 0

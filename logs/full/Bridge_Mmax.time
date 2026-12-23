@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/Bridge/Mmax.olean -i build/Bridge/Mmax.ilean Bridge/Mmax.lean"
-	User time (seconds): 2.77
-	System time (seconds): 0.60
+	User time (seconds): 2.63
+	System time (seconds): 0.69
 	Percent of CPU this job got: 100%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.37
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.33
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2571608
+	Maximum resident set size (kbytes): 2570812
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 58786
-	Voluntary context switches: 669
-	Involuntary context switches: 57
+	Minor (reclaiming a frame) page faults: 59961
+	Voluntary context switches: 673
+	Involuntary context switches: 77
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 0

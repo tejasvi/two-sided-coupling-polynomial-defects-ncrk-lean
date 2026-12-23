@@ -26,12 +26,13 @@ is standalone and depends only on Mathlib. It consists of three parts:
   paper's hypothesis in the encoding of the MLNC modules (`MLNC.thm_pr_ub`); these give the partition-rank bounds.
   Their definitions of `crk` and `ncrk` (`TensorRanksII`) are the same as those of the Paper III part, so statements
   transfer by `rfl` (`crk_eq_tr`, `ncrk_eq_tr` in `Coupled.lean`).
-- `PaperVIII/`, 39 modules for the results below.
+- `PaperVIII/`, 40 modules for the results below.
 
 `AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 106 declarations: the 16 of version 1, all named in
 `PaperVIII/Main.lean`, and the 90 added in versions 2–5, all named in the statements table.
-`AxiomsCheck/PaperVIIIDecAxioms.lean` prints those of the 36 declarations added in version 6 (the numerical
-values of the roots, note 30). Each depends only on `propext`, `Classical.choice` and `Quot.sound`.
+`AxiomsCheck/PaperVIIIDecAxioms.lean` prints those of the 36 theorems added in version 6 (the numerical values
+of the roots, note 30), and `AxiomsCheck/PaperVIIIBlocksAxioms.lean` those of the 24 theorems added in version 7
+(Lemma 2.1 in explicit form, note 31). Each depends only on `propext`, `Classical.choice` and `Quot.sound`.
 The `PaperIII` and `PaperVIII` sources contain no `sorry`, no `axiom`, no `native_decide` and no `set_option`.
 The included modules of the Paper VII record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 (`set_option linter.unusedSectionVars false` in `MLNC/TightSup.lean`).
@@ -46,6 +47,7 @@ The included modules of the Paper VII record contain no `sorry`, `axiom` or `nat
 | Theorem 1.1 (2) over every field `F`: `ncrk_F(L) ≤ 2r − (3/4) r^{1/3}` with `r = crk(L_{F̄})`, the commutative rank over the algebraic closure; hence `M(r) ≤ 2r − (3/4) r^{1/3}` | `cubeRoot_bound_anyField` (`CubeRoot.lean`) | none |
 | Theorem 1.1 (2) for slice rank over every field: `SR_F(T) ≤ 2r − (3/4) r^{1/3}` with `r = max_{x ∈ F̄^a} rank M(x)` | `sliceRank_cubeRoot` (`CubeRoot.lean`) | none |
 | Lemma 2.1 (1)–(2), the simultaneous two-sided canonical form, in coordinate-free form (see Differences); (1) is the common generic point `exists_generic_lin2` of the Paper III part | `twoSided_setup` (which states `ψ_Q`, `ψ_R` existentially; their link to `Q`, `R` and the point `B₀` is in `shared_block`, the `nfLin` lemmas and `exists_normal_form_at`), `shared_block`, `polarize`, `exists_normal_form_at` (`TwoSided.lean`, `PointedNF.lean`) | none (infinite field) |
+| **Lemma 2.1 (1)–(3) in the paper's explicit form** (new in version 7): (1) a point `B₀ ∈ L` with `rank Q(B₀) = crk Q(L)` and `rank R(B₀) = crk R(L)`; (2) for every such `B₀`, `ε` with `r_Q + r_R + ε = r` and coordinate changes `U` of `K^r` (coordinates `r_Q | r_R | ε`), `V_Q` of `K^n` and `W_R` of `K^m` with `U Q(B₀) V_Q = [[I, 0], [0, 0], [0, 0]]`, `W_R R(B₀) U⁻¹ = [[0, I, 0], [0, 0, 0]]` and, for every `B ∈ L`, `U Q(B) V_Q = [[P_Q, Q_Q], [R_{Q,1}, 0], [R_{Q,2}, 0]]` and `W_R R(B) U⁻¹ = [[−R_{Q,1}, R₁₁, R₁₂], [0, R₂₁, 0]]`; (3) `R_{Q,1} Q_Q = 0`, `R_{Q,2} Q_Q = 0`, `R₂₁ R_{Q,1} = 0`, `R₂₁ R₁₂ = 0`; the matrices `U Q(B) V_Q` and `W_R R(B) U⁻¹` are written `nfMat Qlin V_Q U B` and `nfMat Rlin U⁻¹ W_R B` (`nfMat Φ e₁ e₂ B` is the matrix of `e₂ ∘ Φ(B) ∘ e₁`) and their blocks are read off by `blkPQ`, …, `blkR21` | `exists_twoSided_point`, `twoSided_blocks` (`TwoSidedBlocks.lean`), with `blocks_Q`, `blocks_R`, `blocks_shared`, `blockForm_Q`, `blockForm_R` | none (infinite field) |
 | Paper VI, Lemma 3.1 (1), first inequality, in residual form (`crk(res)` in place of `r_min`; this form implies `p ≥ 2 crk(Q₁₂) − Δ_Q`), for a compression of `Q(L)`, and its transpose for a compression of `R(L)` | `ncrk_le_add_lncrk_resQ`, `lcrk_resQ_le`; `ncrk_le_add_lncrk_resR`, `lcrk_resR_le` (`Residual.lean`, `ResidualBound.lean`) | none (infinite field) |
 | The combinatorial core of the proof of Theorem 1.1: display (5) and the combinatorial inequalities behind displays (6), (7), in terms of commutative and non-commutative ranks of explicit matrix spaces | `core_numbers` (`Core.lean`) | none (infinite field) |
 | The induction step of Theorem 1.1 (2) at `r ≥ R₀ + 1 = 129`: the real inequalities (3), (4), (6), (7) and (1) | `step_contra` (`Analytic.lean`) | the induction hypothesis, as a hypothesis on an abstract predicate, and the numbers of `core_numbers` |
@@ -123,6 +125,7 @@ The included modules of the Paper VII record contain no `sorry`, `axiom` or `nat
      `R(B₀) Q(B) + R(B) Q(B₀) = 0` (`polarize`) of `R Q ≡ 0`, as in the paper. `τ` identifies the identity
      block of `Q̃` with columns of `R̃` (inside `ker R(B₀)`). `σ` maps the rows of `Q̃` outside `im Q(B₀)`
      onto the identity block of `R̃`, with kernel of dimension `ε = r − r_Q − r_R`.
+   - Version 7 proves the paper's explicit form of (1)–(3) (`TwoSidedBlocks.lean`, note 31).
 3. **The combinatorial core** (`core_numbers`). Take a minimal compression `(U₁, Y₁)` of the shared block
    (`p₁ = dim Y₁`, `q₁ = codim U₁`) and a complement `C₁` of `U₁`.
    - The blocks `R_{1,u}` (`R_{Q,1}` restricted to `U₁`) and `R_{2,c}` (`R_{Q,1}` on `C₁` modulo `Y₁`) have
@@ -356,14 +359,34 @@ The included modules of the Paper VII record contain no `sorry`, `axiom` or `nat
    `norm_num`. The margins at the endpoints are at least `4 · 10⁻⁷` in the value of the function (for `f_{2A}` and
    `v_lo` at the lower endpoint); the evaluation errors, mostly from the width of the bounds on `log 2`, are below
    `10⁻⁸`.
+31. **Lemma 2.1 in the paper's explicit form** (`TwoSidedBlocks.lean`; new in version 7). The coordinates are built
+   as in the paper: `exists_normal_form_at` gives `U₁` and `V_Q` with `U₁ Q(B₀) V_Q = diag(I_{r_Q}, 0)`; since
+   `R(B₀) Q(B₀) = 0`, `R(B₀)` vanishes on the first `r_Q` coordinates of `U₁`, and a second normal form gives `U₂` and
+   `W_R` for `R(B₀)` on the last `r − r_Q` coordinates; `U = diag(I, U₂) U₁` (`coordU`). Then:
+   - the displays at `B₀` (`blocks_QB0`, `blocks_RB0`) are direct computations;
+   - for `B ∈ L`, Paper III, Lemma 3.1 (1) (`higher_id`) applied to the matrix space `U Q(L) V_Q`, which is in normal
+     form, gives the zero blocks of `U Q(B) V_Q` and `[R_{Q,1}; R_{Q,2}] Q_Q = 0` (`blocks_Q`); applied to
+     `W_R R(L) U⁻¹` with its first two column blocks swapped, which is in normal form, it gives the zero blocks of
+     `W_R R(B) U⁻¹`, including `R₂₂ = 0`, and `R₂₁ [−R_{Q,1} | R₁₂] = 0` (`blocks_R`), as in the paper's proof of (3);
+   - the block `−R_{Q,1}` of `W_R R(B) U⁻¹` comes from the polarization `R(B₀) Q(B) + R(B) Q(B₀) = 0`
+     (`blocks_shared`); the zero block below it (the paper's `R_top,2 = 0`) comes from Paper III, Lemma 3.1 (1) as
+     above, not from the polarization.
+   The matrices are written with `nfMat` (`nfMat Φ e₁ e₂ B` is the matrix of `e₂ ∘ Φ(B) ∘ e₁`; like the record's
+   `nfLin`, but for arbitrary finite index types), and the bookkeeping of blocks is done once for an arbitrary matrix
+   (`blockForm_Q`, `blockForm_R`). The paper works over
+   `F̄` and assumes `r_Q, r_R ≥ 1` and `b₁, c₁ > r`; the Lean statement holds over every infinite field and allows
+   empty blocks.
 
 ## Differences from the paper
 
-1. **Lemma 2.1** is formalized in coordinate-free form. In place of the explicit block matrices of
-   Lemma 2.1 (2), the Lean has the normal forms `ψ_Q(L)`, `ψ_R(L)` at the common point `B₀` and the
-   shared-block identity `σ ∘ R(ψ_Q B) = Q(ψ_R B) ∘ τ`. This is the content of the paper's statement that
-   the block `R_{Q,1}` of `Q̃` appears as `−R_{Q,1}` in `R̃`, which is what the proof of Theorem 1.1 uses.
-   Lemma 2.1 (3) is not formalized separately; it is not used in the proof of Theorem 1.1.
+1. **Lemma 2.1** is formalized in two forms. The proof of Theorem 1.1 uses the coordinate-free form
+   (`TwoSided.lean`): the normal forms `ψ_Q(L)`, `ψ_R(L)` at the common point `B₀` and the shared-block identity
+   `σ ∘ R(ψ_Q B) = Q(ψ_R B) ∘ τ`, which is the content of the paper's statement that the block `R_{Q,1}` of `Q̃`
+   appears as `−R_{Q,1}` in `R̃`. Version 7 adds the paper's explicit form (`twoSided_blocks`,
+   `TwoSidedBlocks.lean`, note 31): the block matrices of Lemma 2.1 (2) and the identities of Lemma 2.1 (3). It holds
+   over every infinite field and needs none of `r ≥ 1`, `r_Q, r_R ≥ 1`, `b₁, c₁ > r` (empty blocks are allowed); the
+   coordinate changes are linear equivalences, with the partition `r_Q | r_R | ε` built into the index type
+   `Fin r_Q ⊕ (Fin r_R ⊕ Fin ε)`, and the blocks are read off by `blkPQ`, …, `blkR21`.
 2. **`r_min`.** The paper's quantities `r_{min,Q}`, `r_{min,R}` are defined through `M`. The Lean uses
    `min(crk(res), r_Q)` (resp. `r_R`) in their place: it satisfies the same two properties used in Steps 2 and 3
    (the induction hypothesis applies to it, and Paper VI's inequality holds with it).
@@ -472,13 +495,12 @@ The included modules of the Paper VII record contain no `sorry`, `axiom` or `nat
 
 - The limit arguments of the proofs of Theorem 1.1 (1) and Theorem 1.2 (1); the Lean derives these existence
   claims from explicit bounds (Differences, items 7 and 11).
-- Lemma 2.1 (3), and the explicit block matrices of Lemma 2.1 (2) (see Differences, item 1).
 - From Paper VI, Lemma 3.1 (1): the second inequality `p + 2q ≥ 2 r_Q − Δ_Q`, the "in particular" clause, and
   the statement in its `r_min`/`M` form. None of these is needed in the Lean proofs.
 
 ## Build
 
-Clean from-scratch build of 184 modules: 38 under `PaperIII/`, 39 under `PaperVIII/`, the 104 modules of the
-Paper VII record, and the axiom checks `AxiomsCheck/PaperIIIAxioms.lean`, `AxiomsCheck/PaperVIIIAxioms.lean` and
-`AxiomsCheck/PaperVIIIDecAxioms.lean`.
+Clean from-scratch build of 186 modules: 38 under `PaperIII/`, 40 under `PaperVIII/`, the 104 modules of the
+Paper VII record, and the axiom checks `AxiomsCheck/PaperIIIAxioms.lean`, `AxiomsCheck/PaperVIIIAxioms.lean`,
+`AxiomsCheck/PaperVIIIDecAxioms.lean` and `AxiomsCheck/PaperVIIIBlocksAxioms.lean`.
 All compile without error and with no compiler messages, apart from the `#print axioms` output (`logs/`).

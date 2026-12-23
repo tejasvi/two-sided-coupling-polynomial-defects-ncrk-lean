@@ -1,18 +1,18 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/MLNC/TightSup.olean -i build/MLNC/TightSup.ilean MLNC/TightSup.lean"
-	User time (seconds): 3.37
-	System time (seconds): 0.65
+	User time (seconds): 3.44
+	System time (seconds): 0.64
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.03
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.09
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2454576
+	Maximum resident set size (kbytes): 2454840
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 53323
-	Voluntary context switches: 592
-	Involuntary context switches: 54
+	Minor (reclaiming a frame) page faults: 57671
+	Voluntary context switches: 574
+	Involuntary context switches: 53
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 0

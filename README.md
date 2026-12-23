@@ -1,4 +1,4 @@
-# Lean 4 formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2 — version 6
+# Lean 4 formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2 — version 7
 
 **License:** Apache-2.0 (see `LICENSE`).
 
@@ -14,28 +14,43 @@ Non-Commutative Rank, Dimension-Dependent Bounds, and Tightness of the Multiline
 `10.5281/zenodo.25489400` and "Paper VII" is Zenodo `10.5281/zenodo.25496967`.
 
 The package depends only on Mathlib. It consists of:
-- the library `PaperVIII` (namespace `PaperVIII`): 39 modules, 7,667 lines;
+- the library `PaperVIII` (namespace `PaperVIII`): 40 modules, 8,079 lines;
 - the library `PaperIII` (namespace `PaperIII`): 38 modules. These, together with
   `AxiomsCheck/PaperIIIAxioms.lean`, are included byte-identically from version 6 of the Paper III Lean record
   (Zenodo `10.5281/zenodo.25500860`), whose documentation and audits cover them;
 - 104 modules of the Paper VII Lean record, version 1 (Zenodo `10.5281/zenodo.25508796`), included byte-identically:
   `PaperVII` (18 modules) and the parts of the libraries it builds on, `TensorRanksII` (10), `MLNC` (37),
   `PaperIV` (21), `PaperVI` (14) and `Bridge` (4). That record's documentation and audits cover them;
-- three axiom-check files: `AxiomsCheck/PaperVIIIAxioms.lean` and `AxiomsCheck/PaperVIIIDecAxioms.lean` print the
-  axioms of 106 and 36 declarations of `PaperVIII`, and `AxiomsCheck/PaperIIIAxioms.lean` those of 161
-  declarations of `PaperIII`.
+- four axiom-check files: `AxiomsCheck/PaperVIIIAxioms.lean`, `AxiomsCheck/PaperVIIIDecAxioms.lean` and
+  `AxiomsCheck/PaperVIIIBlocksAxioms.lean` print the axioms of 106, 36 and 24 declarations of `PaperVIII`, and
+  `AxiomsCheck/PaperIIIAxioms.lean` those of 161 declarations of `PaperIII`.
 
-In total there are 39,524 lines of Lean. Every printed declaration depends only on `propext`,
+In total there are 39,962 lines of Lean. Every printed declaration depends only on `propext`,
 `Classical.choice` and `Quot.sound`. The `PaperIII` and `PaperVIII` sources contain no `sorry`, no `axiom`
 declaration, no `native_decide` and no `set_option`; the included Paper VII record modules contain no `sorry`,
 `axiom` or `native_decide`, and one linter option (`MLNC/TightSup.lean`).
 
-## What is new in version 6
+## What is new in version 7
 
-Versions 1–5 of this record are Zenodo `10.5281/zenodo.25510861`, `10.5281/zenodo.25518595`,
-`10.5281/zenodo.25522257`, `10.5281/zenodo.25525402` and `10.5281/zenodo.25541182`. Version 6 proves, with no named
-input, the paper's numerical values of the four roots: each root lies within `5 · 10⁻⁷` of the printed value, so
-it rounds to the printed six decimals:
+Versions 1–6 of this record are Zenodo `10.5281/zenodo.25510861`, `10.5281/zenodo.25518595`,
+`10.5281/zenodo.25522257`, `10.5281/zenodo.25525402`, `10.5281/zenodo.25541182` and
+`10.5281/zenodo.25558891`. Version 7 proves, with no named input, Lemma 2.1 in the paper's explicit form:
+
+- **Lemma 2.1 (1)**: a point `B₀ ∈ L` at which `Q` and `R` attain their commutative ranks `r_Q` and `r_R`
+  (`exists_twoSided_point`).
+- **Lemma 2.1 (2)**: for every such `B₀` there are `ε` with `r_Q + r_R + ε = r` and coordinate changes `U`, `V_Q`,
+  `W_R` with `U Q(B₀) V_Q = [[I, 0], [0, 0], [0, 0]]`, `W_R R(B₀) U⁻¹ = [[0, I, 0], [0, 0, 0]]`, and, for every
+  `B ∈ L`, `U Q(B) V_Q = [[P_Q, Q_Q], [R_{Q,1}, 0], [R_{Q,2}, 0]]` and
+  `W_R R(B) U⁻¹ = [[−R_{Q,1}, R₁₁, R₁₂], [0, R₂₁, 0]]` (`twoSided_blocks`).
+- **Lemma 2.1 (3)**: `R_{Q,1} Q_Q = 0`, `R_{Q,2} Q_Q = 0`, `R₂₁ R_{Q,1} = 0` and `R₂₁ R₁₂ = 0` (`twoSided_blocks`).
+- The module `TwoSidedBlocks` and the axiom-check file `AxiomsCheck/PaperVIIIBlocksAxioms.lean`.
+
+All source files of version 6 are unchanged except `DEPS.txt` (new entries).
+
+## What version 6 added
+
+Version 6 proved, with no named input, the paper's numerical values of the four roots: each root lies within
+`5 · 10⁻⁷` of the printed value, so it rounds to the printed six decimals:
 
 - **`α₁* ≈ 0.354366`**: every positive root `α₁` of `f₁(α) = 1` satisfies `0.3543655 < α₁ < 0.3543665`
   (`alpha1_decimal`).
@@ -47,7 +62,7 @@ it rounds to the printed six decimals:
   `AxiomsCheck/PaperVIIIDecAxioms.lean`.
 
 The rational witnesses of these bounds were computed outside Lean; Lean checks every inequality between them
-(`FORMALIZATION.md`, note 30). All source files of version 5 are unchanged except `DEPS.txt` (new entries).
+(`FORMALIZATION.md`, note 30). Apart from these, version 6 changed only `DEPS.txt`.
 
 ## What version 5 added
 
@@ -192,7 +207,8 @@ input:
 - **Lemma 2.1 (1)–(2), the simultaneous two-sided canonical form**, in coordinate-free form (`TwoSided.lean`):
   a common point `B₀` at which `Q` and `R` attain their commutative ranks, normal forms of `Q(L)` and `R(L)` at
   `B₀`, and the shared block `R_{Q,1}` obtained by polarizing `R(B) Q(B) = 0` (`twoSided_setup`,
-  `shared_block`, `polarize`).
+  `shared_block`, `polarize`); and **Lemma 2.1 (1)–(3) in the paper's explicit form**, with the block matrices of
+  (2) and the identities of (3) (`exists_twoSided_point`, `twoSided_blocks`, `TwoSidedBlocks.lean`).
 - **The first inequality of Paper VI, Lemma 3.1 (1)**, in a residual form that implies it, in both orientations
   (`Residual.lean`, `ResidualBound.lean`).
 - **The combinatorial core and the induction step** of the proof of Theorem 1.1 (2) (`core_numbers`,
@@ -201,24 +217,22 @@ input:
 Not formalized are, in particular:
 - the limit arguments of the proofs of Theorem 1.1 (1) and Theorem 1.2 (1) (the Lean derives these existence
   claims from explicit bounds);
-- Lemma 2.1 (3) and the explicit block matrices of Lemma 2.1 (2) (the coordinate-free form proves what the
-  proof of Theorem 1.1 uses);
 - the second inequality and the "in particular" clause of Paper VI, Lemma 3.1 (1), and its statement in terms of
   `r_min`.
 
 ## Layout
 
 - `paper8_lean.tar.gz` contains:
-  - `lean/PaperVIII/*.lean`, the 39 modules of this record;
+  - `lean/PaperVIII/*.lean`, the 40 modules of this record;
   - `lean/PaperIII/*.lean`, the 38 modules of the Paper III record;
   - `lean/{PaperVII,TensorRanksII,MLNC,PaperIV,PaperVI,Bridge}/*.lean`, the 104 modules of the Paper VII record;
-  - `lean/AxiomsCheck/PaperVIIIAxioms.lean`, `lean/AxiomsCheck/PaperVIIIDecAxioms.lean` and
-    `lean/AxiomsCheck/PaperIIIAxioms.lean`;
+  - `lean/AxiomsCheck/PaperVIIIAxioms.lean`, `lean/AxiomsCheck/PaperVIIIDecAxioms.lean`,
+    `lean/AxiomsCheck/PaperVIIIBlocksAxioms.lean` and `lean/AxiomsCheck/PaperIIIAxioms.lean`;
   - `lean/DEPS.txt`, the import graph.
 - `logs/full/` holds the logs of the recorded clean build: per-module exit codes, compiler output, timings
   and the axiom outputs.
 - `FORMALIZATION.md`, `NOVELTY.md`, `AUDIT.md` and `AUDIT_RESOLUTION.md` are the documentation, the novelty
-  check, the independent audits (of versions 1–6) and the responses to them.
+  check, the independent audits (of versions 1–7) and the responses to them.
 - `lean-toolchain` and `lakefile.toml` are provided for building with Lake.
 
 ## Build and verify
@@ -233,13 +247,13 @@ Not formalized are, in particular:
   lake exe cache get && lake build
   ```
 - **Verify:** `lake env lean AxiomsCheck/PaperVIIIAxioms.lean` (and `AxiomsCheck/PaperVIIIDecAxioms.lean`,
-  `AxiomsCheck/PaperIIIAxioms.lean`) prints the axioms of each theorem.
+  `AxiomsCheck/PaperVIIIBlocksAxioms.lean`, `AxiomsCheck/PaperIIIAxioms.lean`) prints the axioms of each theorem.
 - **How this release was checked:**
   - every module was compiled from source with `lean`, in the dependency order of `DEPS.txt`, against a
     prebuilt Mathlib at the commit above;
   - the options were `-DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1`, from
     an empty output directory;
-  - the three axiom-check files were compiled in the same way, which prints the axioms of each declaration;
+  - the four axiom-check files were compiled in the same way, which prints the axioms of each declaration;
   - `lake` itself was not run in that check.
 - **Checksums:** `sha256sum -c SHA256SUMS`.
 
