@@ -488,3 +488,52 @@ nits, none required before publication.
 2. **Long lines in Parts 2–4 of `AUDIT.md` and in `AUDIT_RESOLUTION.md`** (nit 2) are byte-identical to version 4 and
    are kept, as decided before.
 
+---
+
+# Part 9: version 6
+
+# Audit resolution: Paper VIII, version 6 (the numerical values of the roots)
+
+The audit of version 6 found the statements, the soundness, the toolkit and the final steps correct
+(verdict PASS with nits) and raised four nits. All four are applied. The changes to the Lean files are to comments
+and docstrings and to line breaks: with comments, docstrings and whitespace removed, the final sources are identical
+to the audited ones.
+
+1. **F1, build provenance.** The whole version 6 tree (the version 5 tree with the six new files and the new
+   `DEPS.txt` lines) was built from an empty output directory: 184 of 184 modules compiled with exit code 0, and only
+   the three axiom checks print output. The output of `AxiomsCheck/PaperIIIAxioms.lean` and
+   `AxiomsCheck/PaperVIIIAxioms.lean` is byte-identical to that of the clean build of version 5, and that of
+   `AxiomsCheck/PaperVIIIDecAxioms.lean` lists the 36 new declarations, each depending on `propext`,
+   `Classical.choice` and `Quot.sound` only. The final sources are built from scratch again, and that build is the
+   one shipped.
+2. **F2, "to six decimals".** The module docstrings of `Dec1.lean`, `Dec2A.lean`, `DecVlo.lean` and `Dec2.lean` now
+   say that the root "rounded to six decimals is" the printed value, and the docstrings of the four `*_decimal`
+   theorems say that the root "rounds to" it. The release description says that each root lies within `5 · 10⁻⁷`
+   of the printed value, so it rounds to the printed six decimals, and `FORMALIZATION.md` (statements table and
+   Differences, items 12, 13 and 16) uses the same wording.
+3. **F3, line lengths.** The four generated files are rewrapped by a tool that only breaks lines inside
+   parentheses (outside `(by …)` groups) or after `:=`, `∧` or `≤`, with deeper indentation: every line is now at
+   most 110 characters, and the tokens are unchanged (checked by comparing the files with all whitespace removed).
+   The rewrapped files compiled with exit code 0 and no messages.
+4. **F4, documents.** The version 6 release description and `FORMALIZATION.md` list the four values as formalized
+   (new statements-table row, note 30, Differences items 12, 13 and 16), drop them from the lists of what is not
+   formalized, give 39 modules for `PaperVIII/` and 184 for the clean build, and list
+   `AxiomsCheck/PaperVIIIDecAxioms.lean`.
+
+## Final check
+
+The final check of the pack and the release files found every check passed (verdict PASS with nits) and raised two
+minor findings and three nits. All five are applied. The Lean sources, the tarball and the build are unchanged; the
+documents, the release description and `logs/full/RESULTS.txt` changed as follows, and the checksum lists were
+regenerated.
+
+1. **Note 30 of `FORMALIZATION.md`** (finding 1, minor) now says that the two rational points are one millionth
+   apart.
+2. **The header of `NOVELTY.md`** (finding 2, minor) now gives the date and the keywords of the search made for
+   version 6, after those of the earlier searches.
+3. **The phrase of finding 3** no longer occurs in `FORMALIZATION.md`: the seven table cells now list the arguments
+   alone, under the column heading "Inputs taken as arguments". The occurrences in Part 1 of `AUDIT.md`, the record of
+   an earlier audit, and in the included Paper III file, which stays byte-identical, are kept.
+4. **Line widths** (finding 4). The three lines are rewrapped; outside tables, no line of the documents added for
+   version 6 is longer than 120 characters.
+5. **The end-of-job marker** (finding 5) is dropped from `logs/full/RESULTS.txt` when the logs are sanitized.

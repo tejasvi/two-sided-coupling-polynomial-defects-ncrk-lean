@@ -1,8 +1,9 @@
 # Novelty check: Lean formalization of Paper VIII, Lemma 2.1, Theorem 1.1 and Theorem 1.2
 
-Date: 2026-12-22 (repeated for this version, version 5). Method: keyword-only web searches (Lean 4, Mathlib,
-non-commutative rank, commutative rank, rank gap, polynomial defect, slice rank, partition rank, compression,
-matrix spaces). No statement of the paper was typed into a search.
+Date: 2026-12-22 (repeated for version 5), with a further search on 2026-12-23 for version 6. Method:
+keyword-only web searches (Lean 4, Mathlib, non-commutative rank, commutative rank, rank gap, polynomial defect,
+slice rank, partition rank, compression, matrix spaces; for version 6: certified numerical bounds, exp, log, real
+power, interval arithmetic). No statement of the paper was typed into a search.
 
 - The results formalized here are proved by hand in Paper VIII (Zenodo `10.5281/zenodo.25503975`):
   - Lemma 2.1 (1)–(2), the simultaneous two-sided canonical form;
@@ -25,6 +26,12 @@ matrix spaces). No statement of the paper was typed into a search.
   of proofs of the Paper VII Lean record. The originals of the master step and of the chains are in the included
   modules of that record; that of the `δ_M` proof is in its module `PaperVII/PolyGeneral.lean`, which is not
   included.
+- Version 6 proves the paper's numerical values of the roots `α₁* ≈ 0.354366`, `α_{2A}* ≈ 0.384359`,
+  `α_vlo0 ≈ 0.396049` and `α₂* ≈ 0.394886` to the six printed decimals. The values are the paper's own, and we
+  claim no novelty for the method: bounds on `exp` from Taylor polynomials, with rational witnesses checked by
+  `norm_num`, are how Mathlib proves its bounds on `exp 1` and `log 2`, and Lean 4 packages for certified
+  interval bounds on `exp`, `log` and real powers exist (for example LeanCert and `interval`). This package uses
+  none of them; its tools (`DecTools.lean`) rest only on Mathlib.
 - Our searches found no Lean formalization of results on the gap between commutative and non-commutative
   rank beyond the formalizations of other papers of this series, in particular of results of Paper III
   and Paper VII, which this package builds on.

@@ -1,21 +1,21 @@
 	Command being timed: "nice -n 19 lean -DElab.async=false -DautoImplicit=false -DrelaxedAutoImplicit=false --threads=1 -o build/PaperIII/Lemma41Two.olean -i build/PaperIII/Lemma41Two.ilean PaperIII/Lemma41Two.lean"
-	User time (seconds): 31.15
-	System time (seconds): 1.32
-	Percent of CPU this job got: 32%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:41.17
+	User time (seconds): 15.52
+	System time (seconds): 0.60
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.12
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1801628
+	Maximum resident set size (kbytes): 1774184
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 69872
-	Voluntary context switches: 1647
-	Involuntary context switches: 6742
+	Minor (reclaiming a frame) page faults: 43215
+	Voluntary context switches: 903
+	Involuntary context switches: 57
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 6320
+	File system outputs: 0
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

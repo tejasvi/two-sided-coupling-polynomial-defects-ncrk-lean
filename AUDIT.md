@@ -15,15 +15,17 @@ checks, where there were any:
 - Part 7, version 4: the existence claim of Theorem 1.2 (2) for every `α < α₂*`, the root `α₂*`, and
   Theorem 1.2 (3) for these `α`;
 - Part 8, version 5: the uniqueness of `α_{2A}*`, the root `α_vlo0`, and the claims on `L` and `R`.
+- Part 9, version 6: the numerical values of the roots `α₁*`, `α_{2A}*`, `α_vlo0` and `α₂*`.
 
 Each part refers to the files and logs as they were at the time of its checks. In Part 1, `logs/full/` means
 the logs shipped with version 1, in Parts 2 and 3 those of version 2 (in Part 2, the logs of the final
 clean build of its first stage, which was not released on its own), and in Parts 4–6 those of version 3 (the
 clean builds checked in Parts 4 and 5 belong to earlier stages of version 3, which were not released on
-their own), and in Part 7 those of version 4. The logs shipped with this version, in `logs/full/`, are those of
-the clean build of the final sources of version 5. The audit in Part 8 checked the clean build of the audited
-sources; the final sources differ from them in comments and docstrings only (see the resolution of Part 8), and
-their build is checked in the final check of Part 8. The shipped logs are sanitized, and the internal checksum
+their own), in Part 7 those of version 4, and in Part 8 those of version 5. The logs shipped with this
+version, in `logs/full/`, are those of the clean build of the final sources of version 6. The audit in Part 9
+checked the builds of the audited sources; the final sources differ from them in comments, docstrings and line
+breaks only (see the resolution of Part 9), and their build is checked in the final check of Part 9. The
+shipped logs are sanitized, and the internal checksum
 list of the build and the list of source hashes recorded with it are not shipped.
 
 ---
@@ -6492,5 +6494,494 @@ within `propext`, `Classical.choice` and `Quot.sound`. The documents carry the f
 with the sources, and the release files are filled in correctly. The five main statements state what the release
 description and `FORMALIZATION.md` say. There is no BLOCKER, MAJOR or MINOR finding; the two NITs are not required
 before publication.
+
+Final check verdict: PASS with nits
+
+---
+
+# Part 9: version 6
+
+**Verdict: PASS with nits.** No BLOCKER, no MINOR. Four NITs (F1–F4), none of which affects the statements or the
+proofs.
+
+# Audit of version 6: Paper VIII, the numerical values of the roots `α₁*`, `α_{2A}*`, `α_vlo0` and `α₂*`
+
+How the audit was done: I am an independent auditor and read every file as text only. I did not build, run or `lake`
+anything. The build machine was busy when I started (over the agreed load limit), so I ran no numerical cross-check.
+All numbers below are pen-and-paper checks against the certificate log of the tool that generated the
+rational witnesses. The file-level checks (sha256, grep, line lengths) used standard text tools
+only; I ran no Lean and none of the record's tools. Date (UTC): 2026-12-23.
+
+## Files audited and provenance
+
+* The audited sources are `PaperVIII/{DecTools,Dec1,Dec2A,DecVlo,Dec2}.lean` and
+  `AxiomsCheck/PaperVIIIDecAxioms.lean`. Their sha256 values equal the source hashes recorded with the builds
+  of the new modules and of the check module (`d60c97e0…` for the check module). The four `Dec*.lean` files are
+  the unedited output of the generating tool, and the copy in the version 6 tree is byte-identical.
+* Apart from the six new files and the new `DEPS.txt` lines, the version 6 tree equals the sources of version 5.
+  The record modules used here (Exponents, Roots1, Roots2A, Roots2B, Alpha2, Alpha2U, Alpha2V) have the same
+  sha256 as in the clean build of version 5 (its recorded source hashes). The record is unchanged.
+
+## 1. Statements: PASS
+
+| theorem | statement | printed value | rounding interval |
+|---|---|---|---|
+| `alpha1_decimal` (Dec1.lean:91) | `0 < α₁ → f1 α₁ = 1 → 3543655/10⁷ < α₁ ∧ α₁ < 3543665/10⁷` | `α₁* ≈ 0.354366` (Thm 1.1) | (0.3543655, 0.3543665) |
+| `alpha2A_decimal` (Dec2A.lean:81) | `3843585/10⁷ < alpha2A ∧ alpha2A < 3843595/10⁷` | `α_{2A}* ≈ 0.384359` (Thm 1.2 (1)) | (0.3843585, 0.3843595) |
+| `alphaVlo0_decimal` (DecVlo.lean:67) | `3960485/10⁷ < alphaVlo0 ∧ alphaVlo0 < 3960495/10⁷` | `α_vlo0 ≈ 0.396049` (Thm 1.2 (2)) | (0.3960485, 0.3960495) |
+| `alpha2_decimal` (Dec2.lean:110) | `3948855/10⁷ < alpha2 ∧ alpha2 < 3948865/10⁷` | `α₂* ≈ 0.394886` (Thm 1.2 (2)) | (0.3948855, 0.3948865) |
+
+* **Endpoints.** Each pair of endpoints is printed value ± 5·10⁻⁷, with the 10⁷ denominators checked digit by digit.
+  Both inequalities are strict, so each theorem says exactly that the root rounds to the printed six decimals. The
+  printed values are the ones in the release description of version 5 (lines 181–185) and in `FORMALIZATION.md`
+  of version 5 (lines 410, 413, 444–445, 449–452).
+* **The record's own definitions are used.**
+  * The new files contain no `def` other than `PaperVIII.Dec.T16`. There is no `attribute`, `local`, `notation` or
+    `open … in`.
+  * None of the 36 new names (or `T16`) occurs anywhere in the sources of version 5. A clash with an imported name would
+    in any case stop compilation.
+  * `f1` (Exponents.lean:24), `f2A`/`teff` (Roots2A.lean:32/29), `alpha2A` (Roots2B.lean:118),
+    `bfun`/`vlo`/`Lfun`/`Rfun` (Alpha2.lean:23/26/29/32), `alphaVlo0` (Alpha2V.lean:101) and `alpha2` (Alpha2.lean:260)
+    are the record's declarations. They are reached only through the record's rewriting lemmas `f1_eq`, `f2A_eq`,
+    `bfun_eq` and `Rfun_eq`.
+* **The constants are the paper's roots.**
+  * `alpha2A` is the unique root in `(log₂(6/5), 1/2)` (`alpha2A_spec`, Roots2B.lean:122).
+  * `alphaVlo0` is the unique zero of `v_lo` in `(log₂(11/10), 1/2)` (`alphaVlo0_spec`, Alpha2V.lean:105).
+  * `alpha2` is the unique root of `L = R` in `(1/3, 1/2]` (`alpha2_unique`, Alpha2U.lean:145), and
+    `alpha2 < alphaVlo0` (Alpha2V.lean:120). So it is the paper's α₂* on `(1/3, α_vlo0)`.
+  * At both evaluation points of `Dec2`, `v_lo > 0`. Line 33 gives `v_lo(0.3948855) ≥ 0.00338`. And
+    `v_lo(0.3948865) > 0`, because `0.3948865 < α_vlo0` and `v_lo` is decreasing (`vlo_lt`). So
+    `Lfun = max(0, v_lo)^α` is the paper's `L` there.
+* **α₁\*.** Stating the result for every positive root is adequate. The hypotheses `0 < α₁ ∧ f1 α₁ = 1` are exactly the
+  predicate of `f1_root : ∃! α₁, 0 < α₁ ∧ f1 α₁ = 1` (Roots1.lean:150). So the theorem applies to the paper's unique
+  root, and `f1_root` supplies the existence, so the statement is not vacuous. It also matches the record's style for
+  α₁ (`thm11_1`, Exponents.lean:66, is quantified the same way).
+* **Consistency.** The four intervals give `α_{2A}* < α₂* < α_vlo0`, which agrees with `alpha2_lt_alphaVlo0`. Each
+  interval lies inside the record's coarse interval: `(1/3, 3/8)`, `(3/8, 39/100)`, `(1/3, 1/2)` and
+  `(39/100, 395/1000)`.
+
+## 2. Soundness: PASS
+
+* **Forbidden tokens.** None of `sorry`, `admit`, `axiom`, `native_decide`, `decide`, `set_option`, `unsafe`,
+  `implemented_by`, `extern`, `opaque` or `@[…]` occurs in the five new modules. In the check module, `axiom` occurs
+  only as `#print axioms`.
+* **Compilation.** The results of the build of the new modules (lines 2–6) show all five modules at rc=0, and each
+  `.time` says `Exit status: 0`. All five `.out` files are 0 bytes, so there were no messages and no warnings. The flags
+  were `-DautoImplicit=false -DrelaxedAutoImplicit=false -DElab.async=false`.
+* **Axiom check.** The results of the build of the check module (line 2) show it at rc=0. Its `.out` has exactly 36
+  lines, each `[propext, Classical.choice, Quot.sound]`. The 36 names agree in set and order with the 36 `theorem`
+  declarations of the new files (15 + 6 + 5 + 5 + 5), so none is missing.
+
+## 3. The toolkit (`DecTools.lean`): PASS
+
+* **Taylor polynomial.** `T16` (lines 26–29) is `∑_{m<16} y^m/m!`. All 16 factorials are correct, and `T16_sum`
+  (line 32) proves the identity.
+* **Remainder constant.**
+  * `abs_exp_sub_T16` (lines 37–43) is Mathlib's `Real.exp_bound` (Exponential.lean:517–518,
+    `|x|^n * (n.succ/(n! * n))`) with n = 16.
+  * 16! = 20922789888000 and 16!·16 = 334764638208000, so the constant `17/334764638208000` equals `17/(16!·16)`.
+  * The statement writes `y^16` for `|y|^16`, which is equal because 16 is even. The hypothesis `−1 ≤ y ≤ 1` is
+    `|y| ≤ 1`.
+* **The certificates.** `exp_eq_pow` (line 58) is `exp r = exp(r/k)^k` for `0 < k`. `exp_le_cert` and `le_exp_cert`
+  (lines 62–75) take the side conditions `|r/k| ≤ 1`, `0 < k`, and `0 ≤ l` for the lower certificate. Monotonicity of
+  `x ↦ x^k` is applied on the correct side in each.
+* **`log`/`exp` directions.**
+  * `rpow_le_of_exp` (78–83) uses `c ≤ exp ℓ ⇒ log c ≤ ℓ`.
+  * `le_rpow_of_exp` (86–91) uses `exp ℓ ≤ c ⇒ ℓ ≤ log c`.
+  * Both use `e ≥ 0` to keep the direction, then monotonicity of `exp`, with `c^e = exp(log c · e)` for `c > 0`.
+* **The 9-digit `log 2` bounds** (Mathlib ExponentialBounds.lean:83, 86) are used in the right direction in each lemma:
+  * `half_rpow_le` (upper bound on 2^{−a}) uses the lower bound (line 111).
+  * `le_half_rpow` uses the upper bound (line 119).
+  * `two_rpow_le` (upper bound on 2^a) uses the upper bound (line 126).
+  * `le_two_rpow` uses the lower bound (line 133).
+* **Docstrings.** Every docstring states its lemma's statement. No lemma is weaker than or different from what its
+  docstring says.
+
+## 4. The final steps: PASS
+
+Every `*_decimal` proof is a two-sided `by_contra` with an `lt_or_eq` split. Each use of the record's facts is correct:
+
+* **`alpha1_decimal`**
+  * Below: `f1_lt_of_lt h0 h' f1_cond_lo` (Dec1.lean:95). Its monotonicity premise at β = 0.3543655 is exactly
+    `f1_cond_lo` (line 22).
+  * Above: `f1_lt_one_of_lt` (line 101), which is Roots1.lean:172.
+* **`alpha2A_decimal`**
+  * Below: `f2A_lt_of_lt` with `log₂(6/5) < alpha2A` from `alpha2A_spec.1` and `logb_65_lt_38`, and `0.3843585 ≤ 1/2`
+    (Dec2A.lean:83, 87).
+  * Above: clause 5 of `alpha2A_spec`, `f2A < 1/4` below the root (line 93).
+* **`alphaVlo0_decimal`**
+  * Both sides use `vlo_lt` (DecVlo.lean:73, 79), with the bounds `1/3 < alphaVlo0 < 1/2` from `alphaVlo0_spec`.
+    The uniqueness clause is not needed, because `alphaVlo0` is a fixed constant.
+* **`alpha2_decimal`**
+  * Below: `LR_anti` on `[39/100, 2/5]` from `39/100 < alpha2` (Dec2.lean:115).
+  * Above: clause 5 of `alpha2_spec`, `R < L` on `[39/100, α₂*)` (line 121).
+
+Theorem names and docstrings match what is proved.
+
+**Numerical check (pen and paper).** The margins in the certificate log agree with the Lean literals I spot-checked.
+Some examples: `2^{0.3543655} ∈ [1.2784232045, 1.2784232048]`, `2^{−0.3843585} ≈ 0.7661196`, and
+`f1(lo) ≤ 0.9999933855 < 1 < 1.0000040823 ≤ f1(hi)`. The margins at the two endpoints are:
+
+* `f2A`: 4.42·10⁻⁷ and 2.55·10⁻⁶.
+* `b^{1/α}` against `1/4`: 4.10·10⁻⁷ and 2.51·10⁻⁶.
+* `L − R`: 2.86·10⁻⁵ and 7.96·10⁻⁶.
+
+All are positive, as the kernel-checked proofs require.
+
+## 5. Docstrings and wording: PASS (see F2, F3)
+
+* The module and theorem docstrings are accurate. Theorem numbering matches the record's release description: Theorem
+  1.1 for α₁*, Theorem 1.2 (1) for α_{2A}*, Theorem 1.2 (2) for α_vlo0 and α₂*.
+* No Lean file contains wording that the record avoids, a name of a machine or tool used to build it, or an absolute
+  path.
+* There are no TODO markers, tabs or trailing whitespace, and every file ends with a newline.
+
+## 6. Other: see F1, F4
+
+Nothing else to flag. The decimals add new declarations only and do not touch any record theorem.
+
+## Findings
+
+**F1 (NIT, build provenance).** The two builds checked here compiled only the new files.
+* The dependency list of the first lists `DecTools` as the only dependency (lines 2–5). The record imports
+  (`Roots1`, `Roots2B`, `Alpha2V`) are absent there but present in `DEPS.txt` of the version 6 tree
+  (lines 180–183).
+* The recorded source hashes and the internal checksum list of the build pin only the new sources. Neither the
+  record `.olean`s nor, for the build of the check module, the `.olean`s of the first build are recorded.
+* This does not threaten correctness. The proofs use names that exist only from record version 5 on
+  (`alphaVlo0_spec`, `vlo_lt`, `f2A_lt_of_lt`, the five-part `alpha2A_spec`), so the compile could only succeed against
+  a version 5-level build. The record sources are byte-identical to the version 5 full build (see Provenance).
+
+Recommendation: before delivery, build the whole version 6 tree once (184 modules, check modules included), as
+was done for version 5.
+
+**F2 (NIT, wording "to six decimals").** The module docstrings say "so `α₁* = 0.354366` to six decimals"
+(Dec1.lean:9), and the same for α_{2A}* (Dec2A.lean:8–9), α_vlo0 (DecVlo.lean:9) and α₂* (Dec2.lean:8–9).
+* The theorems prove the rounding reading, which is the right one. However, linear interpolation of the margins in the
+  certificate log puts α_{2A}* ≈ 0.38435865 and α_vlo0 ≈ 0.39604864, only about 1.5·10⁻⁷ above the lower endpoints. By
+  this estimate, their truncated six decimals would be 0.384358 and 0.396048. The paper's values are correctly rounded,
+  not truncated.
+* For the other two roots, α₁* ≈ 0.3543661 and α₂* ≈ 0.3948863, the two readings agree.
+* This is an estimate only: it is not proved in Lean and not needed.
+
+Suggestion (optional): write "rounds to 0.384359 (six decimal places)", or similar, in the docstrings and in the version
+6 release description, so that nobody reads the claim as truncation.
+
+**F3 (NIT, style).** The four generated files have 89 lines longer than 120 characters: Dec1 22, Dec2 33, Dec2A 20,
+DecVlo 14. The longest is 237 characters (Dec2.lean:47; Dec1.lean:44 has 234). The PaperVIII record modules have 8 such
+lines, with a maximum of 148, and `DecTools.lean` has none. Optional: wrap the certificate terms in the generating tool.
+
+**F4 (NIT, integration; not a defect of the new files).** The record documents still list the four values as not
+formalized: the release description of version 5 (lines 180–185) and its `FORMALIZATION.md` (lines 410, 418,
+444–445, 449–452). The version 6 documents
+should:
+* move the four values to the formalized list, citing `alpha1_decimal` together with `f1_root`, `alpha2A_decimal`,
+  `alphaVlo0_decimal` and `alpha2_decimal`;
+* update the module count ("the 34 modules of this record"; 39 PaperVIII modules in version 6);
+* list `AxiomsCheck/PaperVIIIDecAxioms.lean`;
+* keep `α_{R min} ≈ 0.376701` (`FORMALIZATION.md` of version 5, line 439) described as not needed by the Lean proof.
+
+## Final check
+
+Scope:
+- the delivery pack of version 6: `SHA256SUMS`, `paper8_lean.tar.gz`, `logs/full/`, `FORMALIZATION.md`,
+  `NOVELTY.md`, `AUDIT.md` and `AUDIT_RESOLUTION.md`;
+- the changes made to the Lean sources after the audit of Part 9, and the clean build of the final sources;
+- the release files: the release description, `CITATION.cff`, `lakefile.toml`, `LICENSE`, `lean-toolchain` and
+  their `SHA256SUMS`;
+- the public wording of all of these;
+- spot checks of `alpha1_decimal`, `alpha2A_decimal`, `alphaVlo0_decimal` and `alpha2_decimal` against the printed
+  values of Theorem 1.1 and Theorem 1.2 (1)–(2), as the documents describe them.
+
+Sources and method:
+- Besides the pack and the release files I used the final source tree; the unsanitized logs of the clean build of
+  the final sources, with the list of source hashes recorded with it; the logs of the earlier clean build of the
+  audited version 6 tree; the audited sources; the audit of Part 9 and its response in their pre-release form; the
+  certificate log of the tool that generated the rational witnesses; and the pack, the release files and the
+  clean-build logs of version 5.
+- I built nothing, ran no Lean or Lake and none of the record's tools, and made no web searches. All checks are
+  read-only: `sha256sum`, `cmp`, `diff`, GNU `tar`, `grep`, and short Python checks of my own, run with
+  `python3 -I` outside the source tree: a Lean comment stripper and tokenizer, a word-level comparison of
+  documents, a log and dependency-order checker, wording and line-width scans, a count of the rational witnesses
+  and of the ranges of the `exp` certificates, and a 40-digit evaluation of the four defining functions with
+  Python's `decimal` module.
+- I unpacked the tarballs of versions 5 and 6 into a fresh scratch folder. Line numbers are those of the shipped
+  files unless stated otherwise.
+
+### 1. The delivery pack: PASS
+
+- **`SHA256SUMS`.** 375 entries: the four documents, the tarball and the 370 files of `logs/full/`. They are exactly
+  the files of the pack other than `SHA256SUMS` itself, and all 375 hashes match.
+- **The tarball.** `paper8_lean.tar.gz` holds `lean/` with 10 directories and 185 files: the 184 Lean files and
+  `DEPS.txt`. Compared byte by byte they are exactly the final source tree, and their 185 hashes equal the list of
+  source hashes recorded with the clean build of the final sources. The archive is deterministic: owner 0/0, every
+  member dated 2026-12-23 00:00, members in sorted order, gzip header time 0.
+- **Against version 5.** All 179 files of the version 5 tarball are byte-identical in version 6 except
+  `lean/DEPS.txt`. Its 178 lines of version 5 are an exact prefix of the 184 lines of version 6, and the six new
+  lines (179–184) list the six new files with exactly their local imports: `DecTools` for each `Dec*` module, plus
+  `Roots1` (`Dec1`), `Roots2B` (`Dec2A`) and `Alpha2V` (`DecVlo`, `Dec2`), and the five new modules for the check
+  file. The only other differences are the six new files `lean/PaperVIII/{DecTools,Dec1,Dec2A,DecVlo,Dec2}.lean`
+  and `lean/AxiomsCheck/PaperVIIIDecAxioms.lean`.
+- **`logs/full/`.** 370 files: 184 `.out`, 184 `.time`, `DEPS.txt` and `RESULTS.txt`. It is the log set of the clean
+  build of the final sources, sanitized. The 184 `.out` files and `DEPS.txt` are byte-identical to the unsanitized
+  logs. Each `.time` file differs only in its first line, where the path of the compiler and the output folder are
+  reduced to `lean` and `build/`. `RESULTS.txt` differs only in the host name on line 1 (`build-machine`). The
+  internal checksum list and the list of source hashes are not shipped, as the header of `AUDIT.md` says.
+  - `RESULTS.txt` lists the 184 modules of the tree, each with `rc=0`. Every `.time` file ends with
+    `Exit status: 0` and shows the same options (`-DElab.async=false -DautoImplicit=false
+    -DrelaxedAutoImplicit=false --threads=1`, output to `build/`). No module starts before a module that it
+    imports (by `DEPS.txt`) has finished.
+  - Only three `.out` files are non-empty, those of the three axiom checks. `AxiomsCheck_PaperIIIAxioms.out`
+    (161 lines) and `AxiomsCheck_PaperVIIIAxioms.out` (106 lines) are byte-identical to those of version 5.
+    `AxiomsCheck_PaperVIIIDecAxioms.out` has 36 lines, each ending `depends on axioms: [propext, Classical.choice,
+    Quot.sound]`. The 36 names are, in order, those of the 36 `#print axioms` lines of
+    `lean/AxiomsCheck/PaperVIIIDecAxioms.lean` (lines 7–42) and of the 36 theorems of the new modules (15 in
+    `DecTools.lean`, 6 in `Dec1.lean`, 5 each in `Dec2A.lean`, `DecVlo.lean` and `Dec2.lean`). All 303 axiom lines
+    of the three checks are within `propext`, `Classical.choice` and `Quot.sound`.
+  - `RESULTS.txt:187`, after the `ALLDONE` line, is a second end-of-job marker of the build harness, which the log
+    set of version 5 does not have (finding 5).
+
+### 2. The changes after the audit: PASS
+
+- The final tree differs from the audited version 6 tree in exactly four files: `Dec1.lean`, `Dec2A.lean`,
+  `DecVlo.lean` and `Dec2.lean`. `DecTools.lean` and `lean/AxiomsCheck/PaperVIIIDecAxioms.lean` are byte-identical
+  to the audited ones, and the 178 Lean files of version 5 are unchanged (part 1).
+- With nested block comments, docstrings and line comments removed, each of the four files equals the audited one,
+  both with all whitespace removed and as a sequence of tokens (1661, 1613, 1176 and 2027 tokens), so no space
+  between two names or numbers was lost or added. The rewrap took the files from 106, 98, 84 and 126 lines to 139,
+  127, 105 and 166 lines. Lines over 120 characters went from 22, 20, 14 and 33 to none; the longest line now has
+  110 characters (the resolution says at most 111).
+- In each of the four files exactly two comments changed, the module docstring and the docstring of the
+  `*_decimal` theorem:
+  - the module docstrings now say that the root "rounded to six decimals is" the printed value (`Dec1.lean:9`,
+    `Dec2A.lean:8–9`, `DecVlo.lean:9`, `Dec2.lean:8–9`), in place of "= … to six decimals";
+  - the theorem docstrings add "so … rounds to" the printed value (`Dec1.lean:121–122`, `Dec2A.lean:108–109`,
+    `DecVlo.lean:86–87`, `Dec2.lean:149`).
+
+  Both say what the theorems prove. Each theorem gives strict bounds at the printed value ± 5 · 10⁻⁷, which is
+  the rounding reading asked for in finding F2 of Part 9. The docstring of `alpha1_decimal` keeps "every positive
+  root", matching its statement.
+- The final sources compiled in the shipped clean build with `rc=0` and no messages (part 1).
+
+### 3. The documents in the pack: PASS with nits
+
+`FORMALIZATION.md`
+- Against version 5, exactly these parts changed: the module count (line 29), the new check file (lines 33–34),
+  the new row of the statements table (line 94), note 30 (lines 340–358), Differences items 12, 13 and 16
+  (lines 428–432, 433–441 and 462–469), "Not formalized", which loses its two items on the numerical values
+  (lines 471–477), and the build section (lines 481–483).
+- Counts: `lean/PaperVIII/` has 39 modules, and the build has 184 = 38 (`PaperIII/`) + 39 (`PaperVIII/`) + 104 (the
+  Paper VII record: 18 + 10 + 37 + 21 + 14 + 4) + 3 axiom checks. The check files print 106 and 36 declarations
+  (lines 31–34), as their `#print axioms` lines show.
+- Row 94 states the four theorems exactly: the one on `α₁` for every positive root of `f₁(α) = 1`, the other three
+  for the record's constants `alpha2A`, `alphaVlo0` and `alpha2`. It also gives their files and the eight endpoint
+  bounds: `f1_lo` (`Dec1.lean:38`), `f1_hi` (`:85`), `f2A_lo` (`Dec2A.lean:25`), `f2A_hi` (`:72`), `vlo_lo`
+  (`DecVlo.lean:25`), `vlo_hi` (`:61`), `LR_lo` (`Dec2.lean:25`) and `LR_hi` (`:93`). Its inputs column says
+  "none", which is right: three of the theorems have no arguments, and the only arguments of `alpha1_decimal`,
+  `0 < α₁` and `f1 α₁ = 1`, define the roots that its statement is about.
+- Note 30 matches the Lean:
+  - the Taylor bound is `abs_exp_sub_T16` (`DecTools.lean:37`), degree 15, with constant `17/(16! · 16)`;
+  - the bounds on `log 2` are those of `log_two_bounds` (`DecTools.lean:94`);
+  - the bases are the record's rewritten forms (`f1_eq`, `f2A_eq`, `bfun_eq`, `Rfun_eq`): `x(1 + x)/5`,
+    `(10 − x − 11x²)/5`, `(20 − 31x − 18x² + 33x³)/5`, `y − 1` and `2y² − y − 1`. I re-derived the first three from
+    `t_eff = (5 − x − 6x²)/5`;
+  - "`|r/k| ≤ 1/2`": the 44 uses of `exp_le_cert` and `le_exp_cert` have `k` in `{1, 2, 4, 8, 16}`, and the
+    largest `|r/k|` is 0.451 (in `Dec1.lean`, `r ≈ −3.608`, `k = 8`), while the lemmas allow `|r/k| ≤ 1`;
+  - "156 fractions, with numerators and denominators of up to 25 digits": summed over the 17 bound theorems of the
+    four files, the number of distinct witness fractions (all fractions other than the endpoints, `1/2` and `1/4`)
+    is 156 (154 distinct in all, 178 occurrences), and the longest numerators and denominators have 25 digits;
+  - "at least `4 · 10⁻⁷` … (for `f_{2A}` and `v_lo` at the lower endpoint)": the certified margins (the sums of
+    the bounds in the Lean files) are 4.42 · 10⁻⁷ and 4.10 · 10⁻⁷ there, and at least 2.5 · 10⁻⁶ at the other six
+    points;
+  - "the evaluation errors … are below `10⁻⁸`": against my 40-digit values, the certified margins fall short of the
+    true ones by at most 5.5 · 10⁻⁹ for `L − R`, 2.1 · 10⁻⁹ for `f₁` and 3.1 · 10⁻¹⁰ for `f_{2A}` and `v_lo`;
+  - "versions 3–5": `f1_lt_of_lt` and `f1_lt_one_of_lt` come with the root `α₁*` in version 3, `LR_anti` and
+    `alpha2_spec` with `α₂*` in version 4, and `f2A_lt_of_lt`, the five-part `alpha2A_spec`, `vlo_lt` and
+    `alphaVlo0_spec` with version 5 (Parts 5, 7 and 8 of `AUDIT.md`).
+
+  One phrase is wrong: line 341 says that the two rational points are "ten millionths apart". They are one
+  millionth (10⁻⁶) apart, at the printed value ± 5 · 10⁻⁷ (finding 1).
+- Differences items 12, 13 and 16 now state the six-decimal intervals and the rounding, with the theorem names,
+  where version 5 located the roots "in place of" the numerical values; the rest of their text is that of
+  version 5. "Not formalized" keeps its three other items unchanged. Item 16 still describes the paper's split at
+  `α_{R min} ≈ 0.376701` as replaced by the Lean's split.
+- Line 34 is a new line of 138 characters (finding 4).
+
+`NOVELTY.md`
+- The new bullet (lines 28–33) is accurate as far as the package goes: `DecTools.lean` imports only two Mathlib
+  modules, `lakefile.toml` requires only Mathlib, and the values are the paper's. I made no web searches and cannot
+  confirm the cited external packages.
+- Line 3 still reads "Date: 2026-12-22 (repeated for this version, version 5)", and its keyword list has none of
+  the terms behind the new bullet (finding 2).
+
+`AUDIT.md`
+- Parts 1–8, with the final check of Part 8, are byte-identical to `AUDIT.md` of version 5. The header adds Part 9
+  to the list (line 18) and updates the paragraph on the logs (lines 22–28) correctly. The shipped logs are those
+  of the clean build of the final sources, the audit checked the builds of the audited sources, and the final
+  sources differ from them in comments, docstrings and line breaks only (part 2). Its reference to "the final check
+  of Part 9" anticipates this section. Line 27 has 146 characters (finding 4).
+- Part 9 (lines 6501–6681) is a faithful public rendering of the audit. A word-level comparison with its pre-release
+  form shows 60 edits, all of one kind:
+  - internal paths, folder names, build names and the names of the generating tool and of its certificate file are
+    replaced by descriptions ("the source hashes recorded with the builds of the new modules", "the certificate
+    log", "the version 6 tree", "the release description of version 5", and so on);
+  - the title names version 6;
+  - the load figures of the build machine are summarized as "over the agreed load limit".
+
+  The verdict, the six sections, all numbers, all Lean line references and findings F1–F4 with their
+  recommendations are unchanged. Its references to the release description of version 5 (lines 180–185 and
+  181–185) and to `FORMALIZATION.md` of version 5 (lines 410, 413, 418, 439, 444–445 and 449–452) are correct for
+  the published files.
+- As the header says, Part 9 describes the files at the time of the audit. Its line numbers in the four `Dec*`
+  files are those before the rewrap: for example, it gives `alpha1_decimal` at `Dec1.lean:91`, while in the shipped
+  files the four theorems are at `Dec1.lean:123`, `Dec2A.lean:110`, `DecVlo.lean:88` and `Dec2.lean:150`. Likewise,
+  "the copy in the version 6 tree" means the tree at the time of the audit. `DecTools.lean` is unchanged, so its
+  line numbers hold.
+
+`AUDIT_RESOLUTION.md`
+- Parts 1–8 are byte-identical to version 5. Part 9 (lines 493–521) is the response to the audit, with the title and
+  first words adapted. Each item matches what was done:
+  1. A clean build of the audited version 6 tree (its recorded source hashes match that tree) compiled 184 of 184
+     modules with `rc=0`. Only the three axiom checks print, the Paper III and Paper VIII outputs are
+     byte-identical to those of version 5, and the new output lists the 36 declarations, within the three axioms.
+     The final sources were built again from scratch, and that build is the one shipped (part 1).
+  2. The docstrings are as described (part 2). The release description says "within `5 · 10⁻⁷` of the printed
+     value, so it rounds to the printed six decimals" (lines 37–38), and `FORMALIZATION.md` uses "rounded to six
+     decimals" in row 94 and in items 12, 13 and 16.
+  3. The rewrap changed only whitespace, the longest line has 110 characters, and the rewrapped files compiled with
+     no messages (part 2).
+  4. The documents are updated as stated (this part and part 4).
+
+### 4. The release files: PASS with nits
+
+- `SHA256SUMS` has five entries, one per release file, and all match.
+- The release description is that of version 6 (title, line 1). Lines 35–36 give the DOIs of versions 1–4 exactly
+  as in the description of version 5 (`10.5281/zenodo.25510861`, `10.5281/zenodo.25518595`,
+  `10.5281/zenodo.25522257` and `10.5281/zenodo.25525402`) and version 5 as `10.5281/zenodo.25541182`. No
+  placeholder is left.
+- The counts agree with the tree: `PaperVIII` has 39 modules and 7,667 lines (line 17), and there are 39,524 lines
+  of Lean in all (line 28). The check files print 106, 36 and 161 declarations (lines 24–26). The included modules
+  number 38 and 104, with the counts per library (lines 18–23). The layout (lines 212–216) and the build notes
+  (lines 235–243) name the three check files.
+- "What is new in version 6" (lines 33–50) states the four theorems with the same intervals as the Lean and names
+  the new modules and the check file. It says correctly that all files of version 5 are unchanged except
+  `DEPS.txt`. The former section is renamed "What version 5 added". The summary has a new item (lines 179–181).
+  "Not formalized" (lines 201–207) no longer lists the four values, and its other three items are unchanged. The
+  audits are now "of versions 1–6" (line 221).
+- The statements on the sources (lines 28–31) hold for the tree. `PaperIII` and `PaperVIII` contain no `sorry`, no
+  `axiom` declaration, no `native_decide` and no `set_option`. The included Paper VII record modules contain one
+  linter option, in `MLNC/TightSup.lean:14`.
+- `CITATION.cff` differs from version 5 only in `version: "6"` and `date-released: "2026-12-23"`. `lakefile.toml`
+  differs only in `version = "0.6.0"`. Its nine libraries are unchanged, and the globs `PaperVIII.+` and
+  `AxiomsCheck.+` cover the new modules. `LICENSE` and `lean-toolchain` (`leanprover/lean4:v4.35.0`) are
+  byte-identical to those of version 5.
+- Line 36 of the release description has 134 characters (finding 4).
+
+### 5. Public wording: PASS with nits
+
+I scanned every file of the pack (the four documents, the 370 log files and the 185 files of the tarball) and the
+six release files, with line breaks normalized.
+- None of the terms excluded from the public record occurs, apart from the phrase of finding 3. Results without
+  inputs are described as having "no named input", and there is no generic reference to AI developers. There is no
+  absolute path, no host or machine name (the logs give `build-machine`), no build tag and no internal name of a
+  work folder or version.
+- The words "agent" and "session" occur only as generic words, never as names: in Parts 1 and 3–7 of `AUDIT.md`,
+  where earlier checks describe this same scan, and in the acknowledgement of the release description, unchanged
+  since version 2.
+- The fourth excluded phrase ("as" followed by "hypotheses") occurs 12 times, all inherited verbatim from version 5.
+  Seven are in the inputs column of the statements table (`FORMALIZATION.md:60, 69, 73, 75, 85, 86, 87`), four in
+  Part 1 of `AUDIT.md` (lines 210, 217, 462 and 544) and one in the docstring of an included Paper III module
+  (`lean/PaperIII/Lemma41.lean:9`). None is in text that is new in version 6 (finding 3).
+- The marker line of part 1 (finding 5).
+
+### 6. Statement sanity: PASS
+
+| Theorem (shipped file) | Statement | Printed value |
+|---|---|---|
+| `alpha1_decimal` (`Dec1.lean:123–124`) | `0 < α₁ → f1 α₁ = 1 → 3543655/10⁷ < α₁ ∧ α₁ < 3543665/10⁷` | `α₁* ≈ 0.354366` (Theorem 1.1) |
+| `alpha2A_decimal` (`Dec2A.lean:110`) | `3843585/10⁷ < alpha2A ∧ alpha2A < 3843595/10⁷` | `α_{2A}* ≈ 0.384359` (Theorem 1.2 (1)) |
+| `alphaVlo0_decimal` (`DecVlo.lean:88`) | `3960485/10⁷ < alphaVlo0 ∧ alphaVlo0 < 3960495/10⁷` | `α_vlo0 ≈ 0.396049` (Theorem 1.2 (2)) |
+| `alpha2_decimal` (`Dec2.lean:150`) | `3948855/10⁷ < alpha2 ∧ alpha2 < 3948865/10⁷` | `α₂* ≈ 0.394886` (Theorem 1.2 (2)) |
+
+- Each pair of endpoints is the printed value ± 5 · 10⁻⁷, with strict inequalities. So each root rounds to the
+  printed six decimals, as the release description (lines 37–44), row 94 and Differences items 12, 13 and 16 of
+  `FORMALIZATION.md` say.
+- The constants are the record's:
+  - `f1` (`Exponents.lean:23`) has a unique positive root (`f1_root`, `Roots1.lean:150`), so `alpha1_decimal` is
+    about the paper's `α₁*` and is not vacuous;
+  - `alpha2A` (`Roots2B.lean:118`) is the unique root of `f_{2A} = 1/4` in `(log₂(6/5), 1/2)` (`alpha2A_spec`);
+  - `alphaVlo0` (`Alpha2V.lean:101`) is the unique zero of `v_lo` in `(log₂(11/10), 1/2)` (`alphaVlo0_spec`);
+  - `alpha2` (`Alpha2.lean:260`) is the unique root of `L = R` in `(1/3, 1/2]` (`alpha2_unique`,
+    `Alpha2U.lean:145`).
+
+  The new modules add no definition other than the Taylor polynomial `T16`.
+- The four intervals give `α_{2A}* < α₂* < α_vlo0`, in agreement with `alpha2_lt_alphaVlo0`, and each lies inside the
+  record's earlier interval for the same root.
+- My 40-digit evaluation gives the roots `α₁* ≈ 0.3543661`, `α_{2A}* ≈ 0.3843586`, `α_vlo0 ≈ 0.3960486` and
+  `α₂* ≈ 0.3948863`, each of which rounds to the printed value. At the endpoints the functions have the signs that
+  `f1_lo`, `f1_hi`, `f2A_lo`, `f2A_hi`, `vlo_lo`, `vlo_hi`, `LR_lo` and `LR_hi` state, with margins that agree with
+  the certificates. As the audit noted, `α_{2A}*` and `α_vlo0` lie only about 1.5 · 10⁻⁷ above the lower
+  endpoints, so the rounding wording, rather than truncation, is the right one.
+
+### Findings
+
+1. **MINOR, `FORMALIZATION.md:341` (note 30).** "Each root is placed between two rational points `a < b`, ten
+   millionths apart": the points are one millionth apart (`b − a = 10/10⁷ = 10⁻⁶`, the printed value ± 5 · 10⁻⁷),
+   while "ten millionths" is `10⁻⁵`. The statements table and the Differences items give the exact intervals, so
+   no result is misstated, but the sentence is wrong as written.
+   - Fix: "one millionth apart (the printed value ± 5 · 10⁻⁷)".
+2. **MINOR, `NOVELTY.md:3`.** "Date: 2026-12-22 (repeated for this version, version 5)". In the version 6 pack
+   "this version" is version 6. This line and the keyword list after it describe the searches for version 5, while
+   the new bullet (lines 28–33) reports a search made for version 6, on certified bounds for `exp`, `log` and real
+   powers.
+   - Fix: say "version 6" and give the date and the keywords of the search for version 6 (for example: Lean 4,
+     Mathlib, certified numerical bounds, exp, log, real power, interval arithmetic), keeping the earlier searches
+     as they are.
+3. **NIT (carried over), the excluded phrase of part 5.** It occurs 12 times, all byte-identical to version 5:
+   `FORMALIZATION.md:60, 69, 73, 75, 85, 86, 87`, `AUDIT.md:210, 217, 462, 544` (Part 1) and
+   `lean/PaperIII/Lemma41.lean:9`. Each occurrence describes arguments of an intermediate lemma (an induction
+   hypothesis, a base range, the outputs of earlier steps), not an external input, and the results themselves are
+   described as having "no named input". The Lean file belongs to the included Paper III record and must stay
+   byte-identical, and Part 1 is the record of an earlier audit.
+   - Fix: none required for this version. Optionally reword the seven table cells (for example "as arguments") in
+     a later version.
+4. **NIT, line widths.** Three new lines exceed 120 characters: `FORMALIZATION.md:34` (138), `AUDIT.md:27` (146)
+   and line 36 of the release description (134). In version 5, `FORMALIZATION.md` (outside tables) and the release
+   description had no such line. Nothing shows when the Markdown is rendered.
+   - Fix: optionally re-wrap them when the documents are composed again.
+5. **NIT, `logs/full/RESULTS.txt:187`.** After `ALLDONE` comes a second end-of-job marker of the build harness,
+   with the same time, which the log set of version 5 does not have. It names no host, folder or build and adds no
+   information.
+   - Fix: optionally drop it in the sanitization.
+
+Observations (no finding):
+- When this section is added to Part 9, `AUDIT.md` (and `AUDIT_RESOLUTION.md`, if a response is added) must be
+  composed again and the pack's `SHA256SUMS` regenerated. The same holds if findings 1 and 2 are fixed. The tarball,
+  the logs and the release files are not affected.
+- The tar members now have modes 0644 and 0755 (version 5: 0664 and 0775). This changes nothing in the extracted
+  sources.
+- `CITATION.cff` gives the release date 2026-12-23, which is right if version 6 is published on that date.
+- Not all of the 36 new declarations are named in the documents (for example `T16_sum`, `exp_eq_pow`, `log_half`
+  and the bounds on `2^{±a}` at the endpoints). `FORMALIZATION.md` does not claim that they are, and all 36 are in
+  the check output.
+- As noted since Part 6, the logs do not record the commit of the prebuilt Mathlib.
+
+### Verdict
+
+The pack is complete and consistent:
+- `SHA256SUMS` covers every file and matches.
+- The tarball holds exactly the final sources, whose hashes are those recorded with the shipped build, and it
+  contains version 5 byte for byte, apart from the six lines appended to `DEPS.txt`.
+- The shipped logs are those of the clean build of the final sources, changed only by the sanitizing
+  substitutions. All 184 modules have `rc=0`, only the three axiom checks print, the Paper III and Paper VIII
+  outputs equal those of version 5, and all 36 new declarations depend only on `propext`, `Classical.choice` and
+  `Quot.sound`.
+- After the audit, the four `Dec*` files changed in docstrings and line breaks only, and the new docstrings state
+  the rounding reading.
+- The documents and the release files agree with the sources, and the four statements say what the release
+  description and `FORMALIZATION.md` claim.
+
+There is no BLOCKER. The two MINOR findings are one-line corrections in `FORMALIZATION.md` and `NOVELTY.md`. I
+recommend making them before publication and then regenerating `SHA256SUMS`. The three NITs are not required.
 
 Final check verdict: PASS with nits

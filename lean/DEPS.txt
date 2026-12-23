@@ -176,3 +176,9 @@ PaperVIII/Alpha2U.lean PaperVIII/Alpha2.lean
 PaperVIII/PartitionGen.lean PaperVIII/CoupledGen.lean PaperVIII/PartitionInf.lean
 PaperVIII/Roots2B.lean PaperVIII/Alpha2U.lean
 PaperVIII/Alpha2V.lean PaperVIII/Roots2B.lean
+PaperVIII/DecTools.lean
+PaperVIII/Dec1.lean PaperVIII/DecTools.lean PaperVIII/Roots1.lean
+PaperVIII/Dec2A.lean PaperVIII/DecTools.lean PaperVIII/Roots2B.lean
+PaperVIII/DecVlo.lean PaperVIII/DecTools.lean PaperVIII/Alpha2V.lean
+PaperVIII/Dec2.lean PaperVIII/DecTools.lean PaperVIII/Alpha2V.lean
+AxiomsCheck/PaperVIIIDecAxioms.lean PaperVIII/DecTools.lean PaperVIII/Dec1.lean PaperVIII/Dec2A.lean PaperVIII/DecVlo.lean PaperVIII/Dec2.lean

@@ -26,13 +26,14 @@ is standalone and depends only on Mathlib. It consists of three parts:
   paper's hypothesis in the encoding of the MLNC modules (`MLNC.thm_pr_ub`); these give the partition-rank bounds.
   Their definitions of `crk` and `ncrk` (`TensorRanksII`) are the same as those of the Paper III part, so statements
   transfer by `rfl` (`crk_eq_tr`, `ncrk_eq_tr` in `Coupled.lean`).
-- `PaperVIII/`, 34 modules for the results below.
+- `PaperVIII/`, 39 modules for the results below.
 
 `AxiomsCheck/PaperVIIIAxioms.lean` prints the axioms of 106 declarations: the 16 of version 1, all named in
 `PaperVIII/Main.lean`, and the 90 added in versions 2–5, all named in the statements table.
-Each depends only on `propext`, `Classical.choice` and `Quot.sound`. The `PaperIII` and `PaperVIII` sources
-contain no `sorry`, no `axiom`, no `native_decide` and no `set_option`. The included modules of the Paper VII
-record contain no `sorry`, `axiom` or `native_decide`, and one linter option
+`AxiomsCheck/PaperVIIIDecAxioms.lean` prints those of the 36 declarations added in version 6 (the numerical
+values of the roots, note 30). Each depends only on `propext`, `Classical.choice` and `Quot.sound`.
+The `PaperIII` and `PaperVIII` sources contain no `sorry`, no `axiom`, no `native_decide` and no `set_option`.
+The included modules of the Paper VII record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 (`set_option linter.unusedSectionVars false` in `MLNC/TightSup.lean`).
 
 ## Statements
@@ -56,7 +57,7 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 | **Theorem 1.1, the root `α₁*`**: `f₁(α) = 1` has a unique positive root `α₁*`, it satisfies `1/3 < α₁* < 3/8`, and `f₁(α) < 1` for every `0 < α < α₁*` | `f1_root`, `f1_root_bounds`, `f1_lt_one_of_lt` (`Roots1.lean`) | none |
 | **Theorem 1.2 (1), the existence claim**: for every root `α_{2A}` of `f_{2A}(α) = 1/4` in `(log₂(6/5), 1/2)` and every `0 < α < α_{2A}`, `M(r), SR_F(T) ≤ 2r − (1/2) r^α`; over an infinite field, over every field and for slice rank | `thm12_1`, `thm12_1_anyField`, `thm12_1_sliceRank` (`Roots2A.lean`) | none |
 | Theorem 1.2 (1), analytic statements on `f_{2A}`: both bases `1 − x² ∓ t_eff` of `f_{2A}` are positive for every `α > log₂(6/5)`; `f_{2A}(α) = 1/4` has a root in `(3/8, 39/100)`, and every root in `(log₂(6/5), 1/2)` lies in `(3/8, 39/100)` | `f2A_bases_pos`, `f2A_root`, `f2A_root_bounds` (`Roots2A.lean`) | none |
-| The induction of Theorem 1.2 (1) for given `(α, c, R₀)`: base range `r ≤ R₀` and thresholds for `r > R₀` imply the bound | `coupled_bound` (`Coupled.lean`), with the step `coupled_step` | `0 < α < 1`, `0 < c ≤ 1`, the base range and `Thr2A α u` for every `r > R₀`, as hypotheses |
+| The induction of Theorem 1.2 (1) for given `(α, c, R₀)`: base range `r ≤ R₀` and thresholds for `r > R₀` imply the bound | `coupled_bound` (`Coupled.lean`), with the step `coupled_step` | `0 < α < 1`, `0 < c ≤ 1`, the base range and `Thr2A α u` for every `r > R₀` |
 | Steps 1–3 of the proof of Theorem 1.1 for a general exponent: `T < γ c r^α`, `0 < A − t` and `β_R < (A − t)^{1/α} + (B + t)^{1/α}` with `t = T/(c r^α)`, displays (2)–(7) | `step_gen` (`StepGen.lean`) | the induction hypothesis on an abstract predicate, and the numbers of `core_numbers` |
 | The master step of Paper VII for a space in normal form, with the commutative ranks of the blocks recorded | `core_normalized_link` (`StepLink.lean`) | none (infinite field) |
 | Display (10), the imbalance cap, in the form `5T + 6φ < (4 + γ − 5β^α − (β − u)^α) c r^α` | `tcap_bound` (`TCap.lean`) | the data of the master step with the induction hypothesis, and the first three conditions of (8) |
@@ -65,13 +66,13 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 | **Theorem 1.2 (2)**, explicit bound, over an infinite field: `ncrk X ≤ 2r − (1/2) r^{39/100}` with `r = crk X`, for every `r ≥ 0` | `coupled39` (`Coupled39.lean`) | none (its base range `r ≤ 4096` uses Theorem 1.2 (1), `coupled38`, as in the paper) |
 | Theorem 1.2 (2), explicit bound, over every field and for slice rank | `coupled39_anyField`, `sliceRank39` (`Coupled39.lean`) | none |
 | The bound `2r − (1/2) r^α` for every `0 < α ≤ 39/100`, over an infinite field, over every field and for slice rank (the existence claims of Theorem 1.2 (1)–(2) for these `α`, with `c(α) = 1/2`) | `defect_le39`, `defect_le39_anyField`, `sliceRank_le39` (`Partition39.lean`) | none |
-| The induction of Theorem 1.2 (2) for `0 < c ≤ 1/2`: the base range `1 ≤ r ≤ 4096` implies the bound `2r − c r^{39/100}`; the step at `r > 4096` | `coupled39_fin`, `coupled39_step` (`Coupled39.lean`) | the base range, resp. the induction hypothesis, as hypotheses |
+| The induction of Theorem 1.2 (2) for `0 < c ≤ 1/2`: the base range `1 ≤ r ≤ 4096` implies the bound `2r − c r^{39/100}`; the step at `r > 4096` | `coupled39_fin`, `coupled39_step` (`Coupled39.lean`) | the base range, resp. the induction hypothesis |
 | The base range of Theorem 1.2 (2): `(1/2) t^{39/100} ≤ (2/3) t^{3/8}` for `0 ≤ t ≤ 4096` | `half39_le` (`Coupled39.lean`) | none |
 | The combinatorial core of Section 4, part (2) (items 1–3): a minimal compression of the shared block with `q₁` maximal, the numbers of `core_numbers` for it and, when `1 ≤ u₁ < p₁`, the data of Proposition 2.2 for the transposed block `Q₀` together with the lifted inequality | `core_numbers2`, `lift_bound` (`Core2.lean`, with `Lift.lean`) | none (infinite field) |
 | Steps 1–3 with the intermediate bounds `2v₁ − q₁ < A W − T`, `r_Q − (min(c₄', r_Q) + c_{QQ}) < A W − T`, `2u₁ − p₁ < B W + T` and `β_R r < u₁ + v₁` (`W = c r^α`) | `step_gen2` (`StepGen.lean`) | the induction hypothesis on an abstract predicate, and the numbers of `core_numbers2` |
-| The four-line chain of Paper VII, Section 3, Step 3, for `Q₀` (item 4) | `chain4` (`Chain2.lean`) | the data of Proposition 2.2 with the induction hypothesis, and the lifted inequality, as hypotheses |
+| The four-line chain of Paper VII, Section 3, Step 3, for `Q₀` (item 4) | `chain4` (`Chain2.lean`) | the data of Proposition 2.2 with the induction hypothesis, and the lifted inequality |
 | The thresholds of Theorem 1.2 (2) at `α = 39/100` for every `0 < u ≤ 0.00313`, i.e. for every `r > 4096` when `c ≤ 1/2`; the contradiction with display (12) | `thr39`, `u_le_39`, `contra39` (`Thr39.lean`) | none |
-| The end of the induction step of Theorem 1.2 (2): the outputs of `step_gen2`, `tcap_bound` and `core_numbers2` with the induction hypothesis are contradictory | `final39` (`Final39.lean`) | these outputs and the induction hypothesis, as hypotheses |
+| The end of the induction step of Theorem 1.2 (2): the outputs of `step_gen2`, `tcap_bound` and `core_numbers2` with the induction hypothesis are contradictory | `final39` (`Final39.lean`) | these outputs and the induction hypothesis |
 | **Theorem 1.2 (3)**, first claim: `δ_M(r) ≥ (2/3) r^{3/8}`, `δ_M(r) ≥ (1/2) r^{39/100}`, and `δ_M(r) ≥ (1/2) r^α` for every `0 < α ≤ 39/100`, for `r ≥ 2` | `deltaM38` (`Partition.lean`); `deltaM39`, `deltaM_half39` (`Partition39.lean`); `deltaM_half` (`Partition.lean`, `0 < α ≤ 3/8`) | none |
 | **Theorem 1.2 (3)**, the partition-rank bounds for an `𝓜_d`-matrix `M` over a finite field `F` with `r = CR(M) ≥ 2` and `MRk_F(M) = r`: `PR_F(M) ≤ 4r − (2/3) r^{3/8}` (`d = 2`) and `PR_F(M) ≤ 2^d r − (2/3) d r^{3/8}` (`d ≥ 3`), and the same with `(1/2) r^{39/100}` | `pr38` (`Partition.lean`), `pr39` (`Partition39.lean`) | none (Paper III, Theorem 1.3 (2) from the included modules) |
 | `M(r) ≤ 2r − c r^α` (`r ≥ 1`) from the bound for every space over every algebraically closed field; `δ_M(r) ≥ c r^α` (`r ≥ 2`) from `M(t) ≤ 2t − c t^α` (`t ≥ 1`) | `mmax_le_of_bound`, `deltaM_ge_of_bound` (`Partition.lean`) | the bound, as a hypothesis, and `0 ≤ c ≤ 1`, `α ≤ 1` (for `deltaM_ge_of_bound` also `0 < α`) |
@@ -81,15 +82,16 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 | The monotonicity used for `α₂*`: `L − R` is strictly decreasing on `[39/100, 2/5]`; `L` is nonincreasing on `[1/3, 1/2]`; `R` is strictly increasing on `[39/100, 1/2]` | `LR_anti` (`Alpha2.lean`); `Lfun_anti_wide`, `Rfun_lt_wide` (`Alpha2U.lean`) | none |
 | The limiting auxiliary inequalities at `u = 0` (labelled as in note 23): (L1), (L2), (L4)–(L6) for `0 < α ≤ 395/1000`; `v_lo(α) > 0` and `L(α) > R(α)` for `39/100 ≤ α < α₂*` | `lim_conds`, `lim_L` (`ThrGen.lean`) | none |
 | The constants of the contradiction for `39/100 ≤ α < α₂*`: for some `ε > 0`, `(β̄, Ā, B̄, t̄, X̄) = (1/4 − ε, 1 − x² + ε, 1 − x² + ε, t_eff + ε, ε)` satisfies the explicit forms of (11) and (12) (`ContraPack`); and there is `u₀ > 0` such that for every `0 < u ≤ u₀` the first three conditions of (8) hold and `β_R ≥ β̄`, `A ≤ Ā`, `B ≤ B̄`, `0 ≤ B`, `t_cap ≤ t̄`, `(B̄ + t̄) u ≤ X̄` (`ThrAt`) | `exists_pack`, `thrGen` (`ThrGen.lean`) | none |
-| The concavity argument of item (iv) for a general exponent: for the constants of a `ContraPack`, `2v^α + 5((w − X)/2)^α + ((w − 3X)/2)^α < 2Ā + 4B̄ + 2t̄` is impossible when `v_lo < v < v_hi`, `w > β̄ − v` and `0 ≤ X ≤ X̄` | `contraGen` (`FinalGen.lean`) | the `ContraPack` and the inequalities, as hypotheses |
-| The end of the induction step of Theorem 1.2 (2) for a general exponent `0 < α < 1`: the outputs of `step_gen2`, `tcap_bound` and `core_numbers2` with the induction hypothesis are contradictory | `finalGen` (`FinalGen.lean`) | the `ContraPack`, the bounds of `ThrAt` at `u`, these outputs and the induction hypothesis, as hypotheses |
-| The induction of Theorem 1.2 (2) for a general exponent: the step at rank `r` when `c r^α ≤ u₀ r`; the base range `1 ≤ r ≤ R₀` implies the bound when every `r > R₀` has `c r^α ≤ u₀ r` | `coupledGen_step`, `coupledGen_fin` (`CoupledGen.lean`) | `0 < α < 1`, `0 < c ≤ 1`, a `ContraPack` with `ThrAt` for every `0 < u ≤ u₀` (as given by `thrGen`), the base range, resp. the induction hypothesis, as hypotheses |
+| The concavity argument of item (iv) for a general exponent: for the constants of a `ContraPack`, `2v^α + 5((w − X)/2)^α + ((w − 3X)/2)^α < 2Ā + 4B̄ + 2t̄` is impossible when `v_lo < v < v_hi`, `w > β̄ − v` and `0 ≤ X ≤ X̄` | `contraGen` (`FinalGen.lean`) | the `ContraPack` and the inequalities |
+| The end of the induction step of Theorem 1.2 (2) for a general exponent `0 < α < 1`: the outputs of `step_gen2`, `tcap_bound` and `core_numbers2` with the induction hypothesis are contradictory | `finalGen` (`FinalGen.lean`) | the `ContraPack`, the bounds of `ThrAt` at `u`, these outputs and the induction hypothesis |
+| The induction of Theorem 1.2 (2) for a general exponent: the step at rank `r` when `c r^α ≤ u₀ r`; the base range `1 ≤ r ≤ R₀` implies the bound when every `r > R₀` has `c r^α ≤ u₀ r` | `coupledGen_step`, `coupledGen_fin` (`CoupledGen.lean`) | `0 < α < 1`, `0 < c ≤ 1`, a `ContraPack` with `ThrAt` for every `0 < u ≤ u₀` (as given by `thrGen`), the base range, resp. the induction hypothesis |
 | `R₀` with `r^α ≤ u₀ r` for every integer `r > R₀` (`α < 1`, `u₀ > 0`) | `exists_R0` (`CoupledGen.lean`) | none |
 | **Theorem 1.2 (3), first claim, for every `0 < α < α₂*`**: there is `c(α) ∈ (0, 1]` with `δ_M(r) ≥ c(α) r^α` for every `r ≥ 2` | `thm12_3_deltaM` (`PartitionGen.lean`) | none |
 | Theorem 1.2 (3), the partition-rank bounds with defect `c(α) r^α` for every `0 < α < α₂*` (the paper states them for `3/8` and `39/100`), under the paper's hypothesis, in the encoding of the MLNC modules: `PR_F(M) ≤ 4r − c(α) r^α` (`d = 2`), `PR_F(M) ≤ 2^d r − c(α) d r^α` (`d ≥ 3`) | `thm12_3_pr` (`PartitionGen.lean`) | none (Paper III, Theorem 1.3 (2) from the included modules, `MLNC.thm_pr_ub`) |
 | **Theorem 1.2 (1), the root `α_{2A}*`** (new in version 5): `f_{2A}` is strictly increasing on `(log₂(6/5), 1/2]`; `f_{2A}(α) = 1/4` has a unique root `α_{2A}*` (`alpha2A`) in `(log₂(6/5), 1/2)`, it lies in `(3/8, 39/100)`, and `f_{2A}(α) < 1/4` for `log₂(6/5) < α < α_{2A}*`; with it, the existence claim of Theorem 1.2 (1) for `0 < α < α_{2A}*`, over an infinite field | `f2A_lt_of_lt`, `f2A_root_unique`, `alpha2A_spec`, `thm12_1_final` (`Roots2B.lean`), with `apow_eq`, `apow_lt`, `bpow_lt_full` | none |
 | **Theorem 1.2 (2), the root `α_vlo0`** (new in version 5): `v_lo(α) = 0`, i.e. `b(α)^{1/α} = 1/4`, has a unique root `α_vlo0` (`alphaVlo0`) in `(log₂(11/10), 1/2)`, and it lies in `(1/3, 1/2)`; `v_lo` is strictly decreasing on `(log₂(11/10), 1/2]`; `α₂* < α_vlo0` | `alphaVlo0_spec`, `vlo_lt`, `vlo_third_pos`, `vlo_half_neg`, `alpha2_lt_alphaVlo0` (`Alpha2V.lean`) | none |
 | The analytic claims of the proof of Theorem 1.2 (2) on `L` and `R` (new in version 5): `L` is strictly decreasing on `(1/3, α_vlo0]`, and `L(α) > R(α)` for every `1/3 < α < α₂*` | `Lfun_lt_of_lt`, `LR_gt_of_lt` (`Alpha2V.lean`) | none |
+| **The numerical values of the roots** (new in version 6): every positive root `α₁` of `f₁(α) = 1` satisfies `0.3543655 < α₁ < 0.3543665`; `0.3843585 < α_{2A}* < 0.3843595`; `0.3960485 < α_vlo0 < 0.3960495`; `0.3948855 < α₂* < 0.3948865`. So the paper's values `α₁* ≈ 0.354366`, `α_{2A}* ≈ 0.384359`, `α_vlo0 ≈ 0.396049` and `α₂* ≈ 0.394886` are the roots rounded to six decimals | `alpha1_decimal` (`Dec1.lean`), `alpha2A_decimal` (`Dec2A.lean`), `alphaVlo0_decimal` (`DecVlo.lean`), `alpha2_decimal` (`Dec2.lean`), from the bounds `f1_lo`, `f1_hi`, `f2A_lo`, `f2A_hi`, `vlo_lo`, `vlo_hi`, `LR_lo`, `LR_hi` at the endpoints and the interval tools of `DecTools.lean` | none |
 
 ## Proofs: notes
 
@@ -335,6 +337,25 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
    `α₂* < α_vlo0` (`alpha2_lt_alphaVlo0`). `L = v_lo^α` is strictly decreasing on `(1/3, α_vlo0]`, where
    `0 ≤ v_lo ≤ 1/4` (`Lfun_lt_of_lt`), and `L > R` on `(1/3, α₂*)`: on `(1/3, 39/100)` by `R ≤ 1/5 < L(39/100) ≤ L`,
    and on `[39/100, α₂*)` by `alpha2_spec` (`LR_gt_of_lt`).
+30. **The numerical values of the roots** (`DecTools.lean`, `Dec1.lean`, `Dec2A.lean`, `DecVlo.lean`,
+   `Dec2.lean`; new in version 6). Each root is placed between two rational points `a < b`, one millionth apart,
+   by evaluating its defining function at `a` and `b` with explicit error bounds; the monotonicity and uniqueness
+   facts of versions 3–5 (`f1_lt_of_lt`, `f1_lt_one_of_lt`, `f2A_lt_of_lt`, `alpha2A_spec`, `vlo_lt`,
+   `alphaVlo0_spec`, `LR_anti`, `alpha2_spec`) then put the root in `(a, b)`. The evaluation uses:
+   - `exp`: for `|y| ≤ 1`, `|exp y − T(y)| ≤ y^16 · 17/(16! · 16)`, where `T` is the Taylor polynomial of degree 15
+     (`abs_exp_sub_T16`, from Mathlib's `Real.exp_bound`), applied at `r/k` with `exp r = exp(r/k)^k` and
+     `|r/k| ≤ 1/2` (`exp_le_cert`, `le_exp_cert`);
+   - `2^{−a} = exp(−a log 2)` and `2^a`, with Mathlib's `0.6931471803 < log 2 < 0.6931471808` (`half_rpow_le`,
+     `le_half_rpow`, `two_rpow_le`, `le_two_rpow`);
+   - `c^e = exp(e log c)` for a rational `c > 0`, with `log c ≤ ℓ` certified by `c ≤ exp ℓ`, resp. `ℓ ≤ log c` by
+     `exp ℓ ≤ c` (`rpow_le_of_exp`, `le_rpow_of_exp`);
+   - the bases (`x(1 + x)/5`, `(10 − x − 11x²)/5`, `R = (20 − 31x − 18x² + 33x³)/5`, `y − 1`, `2y² − y − 1`)
+     bounded term by term from bounds on `x = 2^{−a}` or `y = 2^a` and their powers.
+   The rational witnesses (156 fractions, with numerators and denominators of up to 25 digits) were computed by a
+   program outside Lean and are written into the four files; Lean checks every inequality between them by
+   `norm_num`. The margins at the endpoints are at least `4 · 10⁻⁷` in the value of the function (for `f_{2A}` and
+   `v_lo` at the lower endpoint); the evaluation errors, mostly from the width of the bounds on `log 2`, are below
+   `10⁻⁸`.
 
 ## Differences from the paper
 
@@ -407,7 +428,8 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 12. **The root `α₁*`.** The paper shows that `f₁` increases where `2y² − y − 1 ≤ 1` (`y = 2^α`) by differentiating
    `log b(y)/log y` for each base `b` of `f₁`; the Lean compares the bases and the exponents directly
    (`f1_lt_of_lt`). The existence of the root comes from the intermediate value theorem on `[1/3, 3/8]`, and the
-   Lean locates the root in `(1/3, 3/8)` in place of the paper's numerical value `α₁* ≈ 0.354366`.
+   Lean locates the root in `(1/3, 3/8)`; version 6 proves the paper's numerical value: every positive root lies in
+   `(0.3543655, 0.3543665)`, so `α₁*` rounded to six decimals is `0.354366` (`alpha1_decimal`, note 30).
 13. **The root `α_{2A}*`.** The paper proves that both terms of `f_{2A}` increase on `(log₂(11/10), 1/2]` by
    differentiating `log a(y)/log y` and `log b(y)/log y` for its two bases, and that the root is unique, with
    `α_{2A}* ≈ 0.384359`. The Lean proves that a root exists and that every root in `(log₂(6/5), 1/2)` lies in
@@ -415,7 +437,8 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
    strictly increasing on `(log₂(6/5), 1/2]` by comparing bases and exponents directly (note 28), so the root is unique
    (`alpha2A`).
    Theorem 1.2 (1) is stated for every root (version 3) and for `α_{2A}*` over an infinite field (`thm12_1_final`).
-   The Lean locates `α_{2A}*` in `(3/8, 39/100)` in place of the numerical value.
+   The Lean locates `α_{2A}*` in `(3/8, 39/100)`, and version 6 in `(0.3843585, 0.3843595)`, so `α_{2A}*`
+   rounded to six decimals is the paper's value `0.384359` (`alpha2A_decimal`, note 30).
 14. **The existence claim of Theorem 1.2 (2) for `39/100 < α < α₂*`.** The paper fixes `α ∈ [α_{2A}*, α₂*)`,
    chooses `R₀` such that (8), (11) and (12) hold at `r₀ = R₀ + 1` with `c = 1`, sets `c(α) = R₀^{−α}`,
    and shows that lowering `c` preserves these conditions. The Lean instead:
@@ -440,16 +463,13 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
    Lean splits at `39/100` and `395/1000`, with explicit rational bounds (note 22), and proves uniqueness on
    `(1/3, 1/2]`. This contains `(1/3, α_vlo0)`, since the paper defines `α_vlo0` as a root in
    `(log₂(11/10), 1/2)`. The Lean's `L` agrees with the paper's where `v_lo ≥ 0`. Version 5 formalizes `α_vlo0`
-   (`alphaVlo0`, note 29): it is the unique root of `v_lo` in `(log₂(11/10), 1/2)`, it lies in `(1/3, 1/2)` (in place
-   of the paper's value `α_vlo0 ≈ 0.396049`), and `α₂* < α_vlo0`. The Lean locates `α₂*` in `(39/100, 395/1000)` in
-   place of the numerical value `α₂* ≈ 0.394886`.
+   (`alphaVlo0`, note 29): it is the unique root of `v_lo` in `(log₂(11/10), 1/2)`, it lies in `(1/3, 1/2)`, and
+   `α₂* < α_vlo0`. The Lean locates `α₂*` in `(39/100, 395/1000)`. Version 6 locates them in `(0.3960485, 0.3960495)`
+   and `(0.3948855, 0.3948865)`, so rounded to six decimals they are the paper's values `α_vlo0 ≈ 0.396049` and
+   `α₂* ≈ 0.394886` (`alphaVlo0_decimal`, `alpha2_decimal`, note 30).
 
 ## Not formalized
 
-- The numerical values `α_{2A}* ≈ 0.384359`, `α_vlo0 ≈ 0.396049` and `α₂* ≈ 0.394886` in Theorem 1.2 (the Lean
-  proves the existence and uniqueness of the three roots and locates them in `(3/8, 39/100)`, `(1/3, 1/2)` and
-  `(39/100, 395/1000)`).
-- The numerical value `α₁* ≈ 0.354366` (the Lean proves `1/3 < α₁* < 3/8`).
 - The limit arguments of the proofs of Theorem 1.1 (1) and Theorem 1.2 (1); the Lean derives these existence
   claims from explicit bounds (Differences, items 7 and 11).
 - Lemma 2.1 (3), and the explicit block matrices of Lemma 2.1 (2) (see Differences, item 1).
@@ -458,6 +478,7 @@ record contain no `sorry`, `axiom` or `native_decide`, and one linter option
 
 ## Build
 
-Clean from-scratch build of 178 modules: 38 under `PaperIII/`, 34 under `PaperVIII/`, the 104 modules of the
-Paper VII record, and the axiom checks `AxiomsCheck/PaperIIIAxioms.lean` and `AxiomsCheck/PaperVIIIAxioms.lean`.
+Clean from-scratch build of 184 modules: 38 under `PaperIII/`, 39 under `PaperVIII/`, the 104 modules of the
+Paper VII record, and the axiom checks `AxiomsCheck/PaperIIIAxioms.lean`, `AxiomsCheck/PaperVIIIAxioms.lean` and
+`AxiomsCheck/PaperVIIIDecAxioms.lean`.
 All compile without error and with no compiler messages, apart from the `#print axioms` output (`logs/`).
